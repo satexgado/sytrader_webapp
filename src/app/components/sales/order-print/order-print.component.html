@@ -1,0 +1,253 @@
+<!-- TICKET FORMAT BILL -->
+<div *ngIf="order && service.PRINT_FORMAT == 'TICKET'" class="row">
+    <div class="col-md-12 ticket-customer-info">
+        <h1 class="border-dotted pb-3 text-center">S.Y TRADER</h1>
+        <div> Order N°: {{order?.id}} </div>
+        <div> Date: {{order?.created_at | date:'short'}}</div>
+        <div class="border-bottom-dotted pb-2">
+            Customer: <b>
+                {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
+            </b>
+        </div>
+    </div>
+    <div *ngIf="order" class="col-md-12">
+
+        <!-- COMPLETE TICKET BILL -->
+        <table *ngIf="service.PRINT_BLOCK == 'GLOBAL_BILL'" class="table table-sm upper-case ticket">
+            <thead>
+                <tr>
+                    <th>Qty</th>
+                    <th>Pkg</th>
+                    <th>Product</th>
+                    <th *ngIf="service.WITH_PRICE">Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr *ngFor="let item of order.details">
+                    <td>
+                        <ng-container *ngIf="item?.packaging?.id != 22">
+                            {{item?.package_quantity | money }}
+                        </ng-container>
+                        {{item?.packaging?.id | abbrPackageName}}
+                    </td>
+                    <td>
+                        <!-- CARTON & 1/2 CARTON -->
+                        <ng-container *ngIf="item?.packaging_id == 11 || item?.packaging_id ==  22">
+                            {{item?.product.article_per_package | money }}
+                        </ng-container>
+                        <!-- PAQUET -->
+                        <ng-container *ngIf="item?.packaging_id == 13">
+                            {{item?.product.article_per_custom_package | money }}
+                        </ng-container>
+                        <!-- DOUZAINE -->
+                        <ng-container *ngIf="item?.packaging_id == 12">
+                            12
+                        </ng-container>
+                        <!-- DOUZAINE -->
+                        <ng-container *ngIf="item?.packaging_id == 10">
+                            1
+                        </ng-container>
+                    </td>
+                    <td> {{ item?.product?.name }} </td>
+                    <td *ngIf="service.WITH_PRICE">
+                        {{(item?.unit_price*item?.package_quantity) | money }}
+                    </td>
+                </tr>
+                <ng-container *ngIf="service.WITH_PRICE">
+                    <tr class="text-bold border-top-dotted">
+                        <td colspan="3"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} ) </td>
+                        <td> {{order?.fixed_amount | money}} </td>
+                    </tr>
+                    <tr *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                        <td colspan="3"> DISCOUNT ( {{order?.currency?.symbol}} ) </td>
+                        <td>
+                            {{(order?.fixed_amount - order?.final_amount) | money}}
+                        </td>
+                    </tr>
+                    <tr class="text-bold border-top-dotted" *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                        <td colspan="3"> TOTAL AFTER DISCOUNT ( {{order?.currency?.symbol}} ) </td>
+                        <td> {{order?.final_amount | money}} </td>
+                    </tr>
+                    <tr *ngIf="order?.customer?.total_debts>0" class="text-bolds">
+                        <td colspan="3"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                        <td> {{order?.customer?.total_debts | money}} </td>
+                    </tr>
+                </ng-container>
+            </tbody>
+        </table>
+
+        <!-- WHE MAKE ADVANCE PAYMENT WE SHOW THIS BILL -->
+        <table *ngIf="service.PRINT_BLOCK == 'ADVANCE_BILL' && service.WITH_PRICE" class="table table-sm upper-case ticket">
+            <thead>
+                <tr>
+                    <th>DEBT </th>
+                    <th>AMOUNT PAID</th>
+                    <th>REMAINING DEBT</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>
+                        {{order?.customer?.total_debts | money}} {{order?.currency?.symbol}}
+                    </td>
+                    <td>
+                        {{service.ADVANCE_ITEM?.advanced_amount | money }} {{order?.currency?.symbol}}
+                    </td>
+                    <td>
+                        {{service.ADVANCE_ITEM?.remaining_amount | money }} {{order?.currency?.symbol}}
+                    </td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="text-center text-light">
+            <br><br><br><br>
+            PHONE: 7777770 / 3503150
+        </div>
+
+    </div>
+</div>
+
+<!-- A4 FORMAT BILL -->
+
+<div *ngIf="order && service.PRINT_FORMAT == 'A4'" class="upper-case">
+    <div class="row mb-3">
+        <div class="col-6">
+            <h1>S.Y TRADER</h1>
+        </div>
+        <div class="col-6 text-right">
+            {{order?.created_at | date:'short'}}
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 text-center text-primary">
+            <h3 class="border border-primary  py-2">
+                <b>ORDER</b>
+            </h3>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-12 mb-1">
+            Customer:
+            <span class="text-warning">
+                {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
+            </span>
+        </div>
+        <div class="col-12 mb-1">
+            Order N°: <span class="text-warning">{{order?.id}}</span>
+        </div>
+        <div class="col-12">
+            Date: <span class="text-warning"> {{order?.created_at | date:'short'}} </span>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <table class="table text-black table-bordered table-sm">
+                <thead>
+                    <tr class="text-black">
+                        <th>Quantity</th>
+                        <th>Product</th>
+                        <th>Packing</th>
+                        <ng-container *ngIf="service.WITH_PRICE">
+                            <th>Unit price</th>
+                            <th>Box unit price</th>
+                            <th>Total</th>
+                        </ng-container>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr *ngFor="let item of order.details">
+                        <td>
+                            <ng-container *ngIf="item?.packaging?.id != 22">
+                                {{item?.package_quantity | money }}
+                            </ng-container>
+                            {{item?.packaging?.id | abbrPackageName}}
+                        </td>
+                        <td> {{ item?.product?.name }} </td>
+                        <td>
+                            <!-- CARTON & 1/2 CARTON -->
+                            <ng-container *ngIf="item?.packaging_id == 11 || item?.packaging_id ==  22">
+                                {{item?.product.article_per_package | money }}
+                            </ng-container>
+                            <!-- PAQUET -->
+                            <ng-container *ngIf="item?.packaging_id == 13">
+                                {{item?.product.article_per_custom_package | money }}
+                            </ng-container>
+                            <!-- DOUZAINE -->
+                            <ng-container *ngIf="item?.packaging_id == 12">
+                                12
+                            </ng-container>
+                            <!-- UNITE -->
+                            <ng-container *ngIf="item?.packaging_id == 10">
+                                1
+                            </ng-container>
+                        </td>
+                        <ng-container *ngIf="service.WITH_PRICE">
+                            <td>
+                                <!-- CARTON -->
+                                <ng-container *ngIf="item?.packaging?.id == 11">
+                                    {{(item?.unit_price |
+                                    unitPrice:item?.product?.article_per_package)
+                                    | money }}
+                                </ng-container>
+                                <!-- DEMI CARTON -->
+                                <ng-container *ngIf="item?.packaging?.id == 22">
+                                    {{(item?.unit_price |
+                                    unitPrice:(item?.product?.article_per_package/2))
+                                    | money }}
+                                </ng-container>
+                                <!-- DOUZAINE -->
+                                <ng-container *ngIf="item?.packaging?.id == 12">
+                                    {{(item?.unit_price |
+                                    unitPrice:12)
+                                    | money }}
+                                </ng-container>
+                                <!-- PAQUET -->
+                                <ng-container *ngIf="item?.packaging?.id == 13">
+                                    {{(item?.unit_price |
+                                    unitPrice:item?.product?.article_per_custom_package)
+                                    | money }}
+                                </ng-container>
+                                <!-- UNITE -->
+                                <ng-container *ngIf="item?.packaging?.id == 10">
+                                    {{item?.unit_price | money }}
+                                </ng-container>
+                            </td>
+                            <td>
+                                {{item?.unit_price | money }}
+                            </td>
+                            <td>
+                                {{(item?.unit_price*item?.package_quantity) | money }}
+                            </td>
+                        </ng-container>
+                    </tr>
+                    <ng-container *ngIf="service.WITH_PRICE">
+                        <tr class=" border-top border-top-primary">
+                            <td class="" colspan="5" class="text-primary"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} )
+                            </td>
+                            <td class="text-bold"> {{order?.fixed_amount | money}} </td>
+                        </tr>
+                        <tr *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                            <td colspan="5" class="text-success"> DISCOUNT ( {{order?.currency?.symbol}} ) </td>
+                            <td class="text-bold">
+                                {{(order?.fixed_amount - order?.final_amount) | money}}
+                            </td>
+                        </tr>
+                        <tr class=" border-top border-top-primary" *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                            <td class="" colspan="5" class="text-primary"> TOTAL AFTER DISCOUNT ( {{order?.currency?.symbol}} )
+                            </td>
+                            <td class="text-bold"> {{order?.final_amount | money}} </td>
+                        </tr>
+                        <tr *ngIf="order?.customer?.total_debts>0">
+                            <td colspan="5" class="text-danger"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                            <td class="text-bold"> {{order?.customer?.total_debts | money}} </td>
+                        </tr>
+                    </ng-container>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>

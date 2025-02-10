@@ -1,0 +1,284 @@
+import { BaseComponent } from 'src/app/shared-module/base.component';
+import { ActivatedRoute } from '@angular/router';
+import { FormBuilder, Validators, FormControl } from '@angular/forms';
+import { Component, OnInit } from '@angular/core';
+import { OrderService } from 'src/app/services/sales/order.service';
+import { UtilService } from 'src/app/services/config/util.service';
+
+declare var $: any;
+
+@Component({
+  selector: 'app-order-details',
+  templateUrl: './order-details.component.html',
+  styleUrls: ['./order-details.component.css']
+})
+export class OrderDetailsComponent extends BaseComponent implements OnInit {
+
+  conversion_currency: any;
+  selected_amount: number;
+  debt_in_converted_currency: number = 0;
+  remaining_debt: number;
+  constructor(
+    public service: OrderService,
+    public utilService: UtilService,
+    private formBuilder: FormBuilder,
+    private routeObserver: ActivatedRoute
+  ) {
+    super(service, 'sales/order/details', '', routeObserver);
+    this.canInitData = false;
+    this.canSubscribeToData = false;
+    this.canGetById = true;
+    // free cache
+    this.service.single = null;
+
+  }
+
+  ngOnInit() {
+    super.ngOnInit();
+  }
+
+  printTicketBill(block: string, price = true) {
+    this.service.ADVANCE_ITEM = null;
+    this.service.PRINT_BLOCK = 'GLOBAL_BILL';
+    this.service.PRINT_FORMAT = 'TICKET';
+    this.service.WITH_PRICE = price;
+
+    setTimeout(() => {
+      window.print();
+    }, 500);
+  }
+
+
+  printAdvanceTicketBill(advance_item: any, price = true) {
+    this.service.ADVANCE_ITEM = advance_item;
+    this.service.PRINT_BLOCK = 'ADVANCE_BILL';
+    this.service.PRINT_FORMAT = 'TICKET';
+    this.service.WITH_PRICE = price;
+
+    setTimeout(() => {
+      window.print();
+    }, 500);
+
+  }
+
+  printA4Bill(block: string, price = true) {
+    this.service.ADVANCE_ITEM = null;
+    this.service.PRINT_BLOCK = 'GLOBAL_BILL';
+    this.service.PRINT_FORMAT = 'A4';
+    this.service.WITH_PRICE = price;
+
+    setTimeout(() => {
+      window.print();
+    }, 500);
+  }
+
+  cancel() {
+    this.requesting = true;
+
+    this.service.put(this.service.getServerUrl() + '/cancel/' + this.id).subscribe(
+      (res: any) => {
+        if (res.success) {
+          this.utilService.getProducts();
+          this.requesting = false;
+          this.service.create_notification('success', 'Commande annulée', true, 5000);
+          this.service.toggleModal('#cancelModal');
+          this.service.getById(this.id, true);
+        } else {
+          this.service.notify('error', 'ERROR');
+          this.requesting = false;
+        }
+      },
+      (error) => {
+        this.service.notify('error', 'serverError');
+        this.requesting = false;
+      }
+    );
+  }
+
+  accept() {
+    this.requesting = true;
+
+    this.service.put(this.service.getServerUrl() + '/accept/' + this.id).subscribe(
+      (res: any) => {
+        if (res.success) {
+          this.utilService.getProducts();
+          this.requesting = false;
+          this.service.create_notification('success', 'Commande validée', true, 5000);
+          this.service.toggleModal('#acceptOrderModal');
+          this.service.getById(this.id, true);
+        } else {
+          this.service.notify('error', 'ERROR');
+          this.requesting = false;
+        }
+      },
+      (error) => {
+        this.service.notify('error', 'serverError');
+        this.requesting = false;
+      }
+    );
+  }
+
+  setAsDelivered() {
+    this.requesting = true;
+
+    this.service.put(this.service.getServerUrl() + '/set-as-delivered/' + this.id).subscribe(
+      (res: any) => {
+        if (res.success) {
+          this.requesting = false;
+          this.service.create_notification('success', 'Commande marquée comme livrée', true, 5000);
+          this.service.getById(this.id, true);
+          this.service.single = res.data;
+          this.service.toggleModal('#deliveredModal');
+        } else {
+          this.service.notify('error', 'ERROR');
+          this.requesting = false;
+        }
+      },
+      (error) => {
+        this.service.notify('error', 'serverError');
+        this.requesting = false;
+      }
+    );
+  }
+
+  initAddForm() {
+    this.destroyPreviousForms();
+    this.modalTitle = 'Nouveau versement';
+    this.forms.add = this.formBuilder.group({
+      currency_id: [this.service.single.currency_id, Validators.required],
+      advanced_amount: [
+        this.service.single.remaining_debt,
+        [Validators.required, Validators.min(1), Validators.max(this.service.single.remaining_debt)]],
+    });
+    this.selected_amount = this.service.single.remaining_debt;
+    this.service.toggleModal('#modal__form');
+  }
+
+  onSelectPayingCurrency($event: any) {
+    let selected_conversion_currency: number = $event?.target?.value || $event;
+    if (selected_conversion_currency) {
+      // recuperation d'infos supplementaires sur la devise selectionnée
+      this.conversion_currency = this.utilService.CURRENCIES.find(item => item?.id == selected_conversion_currency);
+      //conversion de la dette totale à la nouvelle devise
+      this.debt_in_converted_currency = parseFloat(this.utilService.convertToAnyCurrency(this.service.single.currency_id, this.service.single.remaining_debt, this.conversion_currency.id).toFixed(2));
+      //conversion du montant defini par défaut dans le champ de versement
+      this.selected_amount = this.debt_in_converted_currency;
+      this.convertAmountToSelectedCurrency();
+    }
+  }
+
+  onSettingAmount($event: any) {
+    this.selected_amount = $event?.target?.value
+    this.convertAmountToSelectedCurrency(false);
+  }
+
+  convertAmountToSelectedCurrency(update_input: boolean = true) {
+    if (this.selected_amount && this.conversion_currency) {
+      //calcul de la dette restante en monaie initiale de l'achat
+      this.remaining_debt = parseFloat(this.utilService.convertToAnyCurrency(this.conversion_currency.id, (this.debt_in_converted_currency - this.selected_amount), this.service.single.currency_id).toFixed(2));
+      //update form input with converted amount
+      if (update_input) {
+        this.forms.add.removeControl('advanced_amount');
+        this.forms.add.addControl('advanced_amount',
+          new FormControl(this.debt_in_converted_currency,
+            [Validators.required, Validators.min(1), Validators.max(this.debt_in_converted_currency)])
+        );
+      }
+
+
+    }
+  }
+
+  add() {
+    const formValue = this.forms.add.value;
+    formValue.order_id = this.id;
+    //en cas de paiement dans une autre devise
+    if (formValue.currency_id != this.service.single.currency_id) {
+      //ajout des metadonnées concernant la nouvelle devise utilisée pour payer
+      formValue.used_currency_id = formValue.currency_id;
+      formValue.amount_in_converted_currency = formValue.advanced_amount;
+      delete formValue.currency_id;
+      //prise en compte du montant payé en monnaie d'achat initiale
+      let advanced_amount: number = this.service.single.remaining_debt - this.remaining_debt;
+      if (advanced_amount) {
+        formValue.advanced_amount = advanced_amount;
+      }
+      else {
+        formValue.advanced_amount = this.service.single.remaining_debt;
+      }
+    }
+
+    this.requesting = true;
+
+    this.service.post('payment', formValue).subscribe(
+      (res: any) => {
+        if (res.success) {
+          this.service.toggleModal('#modal__form');
+          this.requesting = false;
+          this.service.notify('success', 'paymentDone');
+          this.utilService.getCurrencies();
+          this.service.getById(this.id, true);
+        } else {
+          this.service.notify('error', 'ERROR');
+          this.requesting = false;
+        }
+      },
+      (error) => {
+        this.service.notify('error', 'serverError');
+        this.requesting = false;
+      }
+    );
+  }
+
+  initEditForm(item: any) {
+    this.currentItem = item;
+    this.destroyPreviousForms();
+    //set Modal Title Form
+    this.modalTitle = "Modification d'un versement";
+    //init our edit form
+    this.forms.edit = this.formBuilder.group({
+      advanced_amount: [
+        this.currentItem.advanced_amount,
+        [Validators.required, Validators.min(1), Validators.max(this.service.single.remaining_debt)]
+      ]
+    });
+    this.service.toggleModal('#modal__form');
+  }
+
+  edit() {
+    let formValue = this.forms.edit.value;
+    formValue.order_id = this.id;
+    this.requesting = true;
+    this.service
+      .put('payment/' + this.currentItem.id, formValue)
+      .subscribe(
+        (res: any) => {
+          if (res.success) {
+            this.service.toggleModal('#modal__form');
+            this.requesting = false;
+            this.service.notify('success', 'paymentDone');
+            this.service.getById(this.id, true);
+          } else {
+            this.service.notify('error', 'ERROR');
+            this.requesting = false;
+          }
+        },
+        (error) => {
+          this.service.notify('error', 'serverError');
+          this.requesting = false;
+        }
+      );
+  }
+
+  private destroyPreviousForms() {
+    this.forms.add = null;
+    this.forms.edit = null;
+    this.conversion_currency=null
+    this.selected_amount = 0;
+    this.debt_in_converted_currency = 0;
+    this.remaining_debt=0;
+  }
+
+}
+
+

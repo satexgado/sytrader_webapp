@@ -1,0 +1,136 @@
+import { NgModule } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { HttpClientModule } from '@angular/common/http';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
+//COMPONENTS
+import { PaginationComponent } from './pagination/pagination.component';
+
+// DOWNLOADED
+import { TranslateModule } from '@ngx-translate/core';
+import { NgxPicaModule } from 'ngx-pica';
+import { AngularEditorModule } from '@kolkov/angular-editor';
+
+//CREATED
+import { AffectateurComponent } from './affectateur/affectateur.component';
+import { AgePipe } from '../pipes/age.pipe';
+import { FooterComponent } from './footer/footer.component';
+import { HeaderComponent } from './header/header.component';
+import { NodataComponent } from './nodata/nodata.component';
+import { LoadingComponent } from './loading/loading.component';
+import { TruncateStrPipe } from '../pipes/truncate-str.pipe';
+import { FileManagerComponent } from './file-manager/file-manager.component';
+import { DragDropDirective } from './file-manager/dragfile.directive';
+import { InlineEditComponent } from './inline-edit/inline-edit.component';
+import { TranlateObjectPipe } from '../pipes/tranlate-object.pipe';
+import { JumbotromComponent } from './jumbotrom/jumbotrom.component';
+import { AdminMenuComponent } from './admin-menu/admin-menu.component';
+import { UnavaibleComponent } from './unavaible/unavaible.component';
+import { SidebarComponent } from './sidebar/sidebar.component';
+import { SidebarRightComponent } from './sidebar-right/sidebar-right.component';
+// CONCERIGERIE
+import { ColorPipe } from '../pipes/color.pipe';
+import { GenerateBackgroundPipe } from '../pipes/generate-background.pipe';
+import { SearchResultHeaderComponent } from './search-result-header/search-result-header.component';
+import { NumberAbbrPipe } from '../pipes/number-abbr.pipe';
+import { MoneyPipe } from '../pipes/money.pipe';
+import { internationalPhoneNumberPipe } from '../pipes/international-number.pipe';
+import { IsAuthorizedPipe } from '../pipes/is-authorized.pipe';
+import { SumPipe } from '../pipes/sum.pipe';
+import { totalProductPerPackagePipe } from '../pipes/total-product-per-package.pipe';
+import { packageQuantityOnTotalProductPipe } from '../pipes/package-quantity-on-total-product.pipe';
+import { PackageNameAbbreviationPipe } from '../pipes/package-name-abbreviation.pipe';
+import { UnitPricePipe } from '../pipes/unit.price.pipe';
+import { ProductSearchInputComponent } from './product-search-input/product-search-input.component';
+import { SelectFirstOptionDirective } from '../directives/select-first-option.directive';
+
+
+@NgModule({
+  imports: [
+    CommonModule,
+    RouterModule,
+    FormsModule,
+    ReactiveFormsModule,
+    TranslateModule,
+    NgxPicaModule,
+    AngularEditorModule
+  ],
+  declarations: [
+    PaginationComponent,
+    AgePipe,
+    TruncateStrPipe,
+    TranlateObjectPipe,
+    GenerateBackgroundPipe,
+    DragDropDirective,
+    SelectFirstOptionDirective,
+    AffectateurComponent,
+    FileManagerComponent,
+    FooterComponent,
+    HeaderComponent,
+    NodataComponent,
+    LoadingComponent,
+    InlineEditComponent,
+    JumbotromComponent,
+    AdminMenuComponent,
+    UnavaibleComponent,
+    SidebarComponent,
+    SidebarRightComponent,
+    MoneyPipe,
+    ColorPipe,
+    NumberAbbrPipe,
+    SearchResultHeaderComponent,
+    internationalPhoneNumberPipe,
+    IsAuthorizedPipe,
+    SumPipe,
+    totalProductPerPackagePipe,
+    packageQuantityOnTotalProductPipe,
+    PackageNameAbbreviationPipe,
+    UnitPricePipe,
+    ProductSearchInputComponent
+
+  ],
+
+  exports: [
+    PaginationComponent,
+    AffectateurComponent,
+    FileManagerComponent,
+    AngularEditorModule,
+    FooterComponent,
+    HeaderComponent,
+    CommonModule,
+    HttpClientModule,
+    FormsModule,
+    ReactiveFormsModule,
+    RouterModule,
+    NodataComponent,
+    LoadingComponent,
+    AgePipe,
+    DragDropDirective,
+    SelectFirstOptionDirective,
+    TruncateStrPipe,
+    TranlateObjectPipe,
+    GenerateBackgroundPipe,
+    TranslateModule,
+    JumbotromComponent,
+    AdminMenuComponent,
+    UnavaibleComponent,
+    SearchResultHeaderComponent,
+    MoneyPipe,
+    //custom
+    SidebarComponent,
+    SidebarRightComponent,
+    ColorPipe,
+    NumberAbbrPipe,
+    internationalPhoneNumberPipe,
+    IsAuthorizedPipe,
+    SumPipe,
+    totalProductPerPackagePipe,
+    packageQuantityOnTotalProductPipe,
+    PackageNameAbbreviationPipe,
+    UnitPricePipe,
+
+    //into this project only
+    ProductSearchInputComponent
+  ],
+})
+export class SharedModule { }

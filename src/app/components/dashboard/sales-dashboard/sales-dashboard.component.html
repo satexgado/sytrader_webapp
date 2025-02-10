@@ -1,0 +1,167 @@
+<app-header [title]="'C.A Dashboard'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="row">
+            <div class="col-12">
+                <div class="d-flex flex-wrap align-items-center mb-4">
+                    <div class="mr-auto mb-2 pr-2">
+                        <h6 class="text-black fs-16 font-w600 mb-1"> Vos ventes </h6>
+                        <span class="fs-14">
+                            Stats sur les ventes
+                        </span>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">
+                            Ventes quotidiennes : {{months[current_month-1]?.name}}
+                        </h4>
+                        <div class="dropdown">
+                            <form [formGroup]="forms.daily" (ngSubmit)="filter_daily()" class="form-inline">
+                                <div class="form-group">
+                                    <select formControlName="currency_id" class="form-control form-control-sm">
+                                        <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                            <option *ngIf="item?.id == 5 || item?.id == 6" [value]="item?.id">
+                                                {{item?.name}} ({{item?.symbol}})
+                                            </option>
+                                        </ng-container>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select formControlName="month" class="form-control form-control-sm">
+                                        <option *ngFor="let item of months" [value]="item.id">{{item.name}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select formControlName="year" class="form-control form-control-sm">
+                                        <option *ngFor="let item of years" [value]="item">{{item}}</option>
+                                    </select>
+                                </div>
+                                <button type="submit" [disabled]="requestings.daily" class="btn btn-primary">
+                                    <i *ngIf="!requestings.daily" class="fas fa-check-circle"></i>
+                                    <i *ngIf="requestings.daily" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="daily_income"></canvas>
+                        <div class="row">
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.daily"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">
+                            Ventes mensuelles : {{current_year}}
+                        </h4>
+                        <div class="dropdown">
+                            <form [formGroup]="forms.monthly" (ngSubmit)="filter_monthly()" class="form-inline">
+                                <div class="form-group">
+                                    <select formControlName="currency_id" class="form-control form-control-sm">
+                                        <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                            <option *ngIf="item?.id == 5 || item?.id == 6" [value]="item?.id">
+                                                {{item?.name}} ({{item?.symbol}})
+                                            </option>
+                                        </ng-container>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select formControlName="year" class="form-control form-control-sm">
+                                        <option *ngFor="let item of years" [value]="item">{{item}}</option>
+                                    </select>
+                                </div>
+                                <button type="submit" [disabled]="requestings.monthly" class="btn btn-primary">
+                                    <i *ngIf="!requestings.monthly" class="fas fa-check-circle"></i>
+                                    <i *ngIf="requestings.monthly" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="monthly_income"></canvas>
+                        <div class="row">
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.daily"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title">
+                            Ventes annuelles : {{ params?.end_year}} - {{ params?.start_year }}
+                        </h4>
+                        <div class="dropdown">
+                            <form [formGroup]="forms.yearly" (ngSubmit)="filter_yearly()" class="form-inline">
+                                <div class="form-group">
+                                    <select formControlName="currency_id" class="form-control form-control-sm">
+                                        <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                            <option *ngIf="item?.id == 5 || item?.id == 6" [value]="item?.id">
+                                                {{item?.name}} ({{item?.symbol}})
+                                            </option>
+                                        </ng-container>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select formControlName="start_year" class="form-control form-control-sm">
+                                        <option *ngFor="let item of years" [value]="item">{{item}}</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <select formControlName="end_year" class="form-control form-control-sm">
+                                        <option *ngFor="let item of years" [value]="item">{{item}}</option>
+                                    </select>
+                                </div>
+                                <button type="submit" [disabled]="requestings.yearly" class="btn btn-primary">
+                                    <i *ngIf="!requestings.yearly" class="fas fa-check-circle"></i>
+                                    <i *ngIf="requestings.yearly" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <canvas id="yearly_income"></canvas>
+                        <div class="row">
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.yearly"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+
+    </div>
+
+</div>
+
+<app-footer></app-footer>

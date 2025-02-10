@@ -1,0 +1,55 @@
+<app-header [title]="'Finance Dashboard'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title"> Repartition des impayés par devise </h4>
+                        <button routerLink="/sales/debt" class="btn btn-outline-primary btn-sm">
+                            Explorer en détails
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        
+                        <div class="row">
+                            <div class="offset-md-2 col-md-8">
+                                <canvas id="debt_repartition_chart"></canvas>
+                            </div>
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.debt_repartition_chart"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title"> Trésorerie par devise </h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="offset-md-2 col-md-8">
+                                <canvas id="cashflow_repartition_chart"></canvas>
+                            </div>
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.debt_repartition_chart"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

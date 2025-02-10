@@ -1,0 +1,115 @@
+<app-header [title]="'Stats sur les dépenses'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="row">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title"> Dépenses par catégorie </h4>
+
+                        <div class="dropdown">
+                            <form [formGroup]="forms.grouped" (ngSubmit)="submit_expense_grouped_form()"
+                                class="form-inline">
+                                <div class="form-group">
+                                    <input type="date" formControlName="start_date" class="form-control form-control-sm">
+                                </div>
+                                <div class="form-group">
+                                    <input type="date" formControlName="end_date" class="form-control form-control-sm">
+                                </div>
+                                <button type="submit" [disabled]="requestings.grouped" class="btn btn-primary">
+                                    <i *ngIf="!requestings.grouped" class="fas fa-check-circle"></i>
+                                    <i *ngIf="requestings.grouped" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+
+                        <div class="custom-tab-1">
+                            <ul class="nav nav-tabs">
+                                <li class="nav-item">
+                                    <a class="nav-link active" data-toggle="tab" href="#gmd">
+                                        Montant en GMD
+                                    </a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link" data-toggle="tab" href="#fcfa">
+                                        Montant en FCFA
+                                    </a>
+                                </li>
+                            </ul>
+                            <div class="tab-content">
+
+                                <div class="tab-pane fade active show" id="gmd">
+                                    <div class="row">
+                                        <div class="offset-md-2 col-md-8">
+                                            <canvas id="expense_grouped_chart_for_gmd"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <div class="tab-pane fade" id="fcfa">
+                                    <div class="row">
+                                        <div class="offset-md-2 col-md-8">
+                                            <canvas id="expense_grouped_chart_for_xof"></canvas>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.grouped"></app-loading>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-header">
+                        <h4 class="card-title"> Montant total dépensé </h4>
+
+                        <div class="dropdown">
+                            <form [formGroup]="forms.total" (ngSubmit)="submit_expense_total_form()"
+                                class="form-inline">
+                                <div class="form-group">
+                                    <input type="date" formControlName="start_date" class="form-control form-control-sm">
+                                </div>
+                                <div class="form-group">
+                                    <input type="date" formControlName="end_date" class="form-control form-control-sm">
+                                </div>
+                                <button type="submit" [disabled]="requestings.total" class="btn btn-primary">
+                                    <i *ngIf="!requestings.total" class="fas fa-check-circle"></i>
+                                    <i *ngIf="requestings.total" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="offset-md-2 col-md-8">
+                                <canvas id="expense_total_chart"></canvas>
+                            </div>
+                            <div class="col-12">
+                                <app-loading *ngIf="requestings.total"></app-loading>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</div>

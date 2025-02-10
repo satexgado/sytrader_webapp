@@ -1,0 +1,11 @@
+<div class="dropdown custom-dropdown mb-0 mr-4 mt-3 mt-sm-0 mb-2">
+  <button class="btn border border-white text-black btn-rounded bg-white" data-toggle="dropdown">
+    <i class=" {{SOURCE[active]?.icon}} mr-2"></i> {{ SOURCE[active]?.name }}
+    <i class="ti-angle-down scale5 text-primary ml-3"></i>
+  </button>
+  <div class="dropdown-menu dropdown-menu-right">
+    <a *ngFor="let item of SOURCE; let i=index" (click)="setActiveMenu(i)" [routerLink]="item?.link" [ngClass]="{'dropdown-item': true, 'active': i == active}">
+      <i class=" {{item?.icon}} mr-2"></i> {{ item?.name }}
+    </a>
+  </div>
+</div>

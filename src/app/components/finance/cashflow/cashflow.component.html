@@ -1,0 +1,287 @@
+<app-header [title]="'Trésorerie'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container">
+
+        <div class="row">
+            <!-- DEBUT TRESORERIE -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header justify-content-center bg-light">
+                        <h5 class="card-title"> Trésorerie </h5>
+                    </div>
+                    <div class="card-body">
+
+                        <div *ngIf="CASHFLOW &&  !cashflowService.isLoading()" class="table-responsive">
+                            <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
+                                <thead>
+                                    <tr class="border-top-primary">
+                                        <th> DEVISE </th>
+                                        <th> CASH DISPONIBLE </th>
+                                        <th> DETTES IMPAYEES </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr>
+                                        <td> XOF </td>
+                                        <td>
+                                            <span class="text-primary">{{ CASHFLOW?.in_xof?.cashflow | money }} </span>
+                                            XOF
+                                        </td>
+                                        <td>
+                                            <span class="text-danger">
+                                                {{ CASHFLOW?.in_xof?.remaining_debt | money
+                                                }}</span> XOF
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td> GMD </td>
+                                        <td>
+                                            <span class="text-primary">{{ CASHFLOW?.in_gmd?.cashflow | money }}</span>
+                                            GMD
+                                        </td>
+                                        <td>
+                                            <span class="text-danger">{{ CASHFLOW?.in_gmd?.remaining_debt | money
+                                                }}</span> GMD
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td> EURO </td>
+                                        <td>
+                                            <span class="text-primary">{{ CASHFLOW?.in_euro?.cashflow | money }}</span>
+                                            €
+                                        </td>
+                                        <td>
+                                            <span class="text-danger">{{ CASHFLOW?.in_euro?.remaining_debt | money
+                                                }}</span> €
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td> USD </td>
+                                        <td> <span class="text-primary">{{ CASHFLOW?.in_usd?.cashflow | money }}</span>
+                                            $ </td>
+                                        <td>
+                                            <span class="text-danger">{{ CASHFLOW?.in_usd?.remaining_debt | money
+                                                }}</span> $
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+                    <div class="text-center">
+
+                    </div>
+                    <app-loading *ngIf="cashflowService.isLoading()"></app-loading>
+                </div>
+            </div>
+
+            <!-- FIN TRESORERIE -->
+            <!-- DEBUT CAISSES PERSONALISEES -->
+            <div class="col-lg-6">
+                <div class="card">
+                    <div class="card-header bg-light">
+                        <h5 class="card-title"> Mes caisses </h5>
+                        <button (click)="initAddForm()" class="btn btn-outline-primary btn-sm">
+                            <i class="mr-2 fas fa-plus-circle"></i> créer
+                        </button>
+                    </div>
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-xl-12 col-xxl-12">
+                                <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
+                                    <div class="col-12">
+                                        <div class="table-responsive">
+                                            <table
+                                                class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                                id="example-5">
+                                                <thead>
+                                                    <tr class="border-top-primary">
+                                                        <th> CAISSE </th>
+                                                        <th> SOLDE </th>
+                                                        <th> ACTIONS </th>
+                                                    </tr>
+                                                </thead>
+                                                <tbody>
+                                                    <tr *ngFor="let item of SOURCE.data.data; let i=index">
+                                                        <td>{{item?.name}} </td>
+                                                        <td class="text-primary">
+                                                            {{item?.balance | money}} {{ item?.currency?.symbol }}
+                                                        </td>
+                                                        <td>
+                                                            <div class="dropdown dropup">
+                                                                <button type="button" class="btn btn-light btn-sm"
+                                                                    data-toggle="dropdown">
+                                                                    <svg width="20px" height="20px" viewBox="0 0 24 24"
+                                                                        version="1.1">
+                                                                        <g stroke="none" stroke-width="1" fill="none"
+                                                                            fill-rule="evenodd">
+                                                                            <rect x="0" y="0" width="24" height="24" />
+                                                                            <circle fill="#000000" cx="5" cy="12"
+                                                                                r="2" />
+                                                                            <circle fill="#000000" cx="12" cy="12"
+                                                                                r="2" />
+                                                                            <circle fill="#000000" cx="19" cy="12"
+                                                                                r="2" />
+                                                                        </g>
+                                                                    </svg>
+                                                                </button>
+                                                                <div class="dropdown-menu">
+                                                                    <a (click)="initEditForm(item, i)"
+                                                                        class="dropdown-item"> <i
+                                                                            class="ti-pencil mr-2"></i>
+                                                                        Modifier
+                                                                    </a>
+                                                                    <div class="dropdown-divider"></div>
+                                                                    <a (click)="initDelete(item?.id, i);"
+                                                                        data-toggle="modal" data-target="#modal__flat"
+                                                                        class="dropdown-item"><i
+                                                                            class="ti-trash mr-2"></i>
+                                                                        Supprimer
+                                                                    </a>
+                                                                </div>
+                                                            </div>
+                                                        </td>
+
+                                                </tbody>
+                                            </table>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-xl-12 col-xxl-12">
+                                <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+                                <app-loading *ngIf="service.isLoading()"></app-loading>
+                            </div>
+
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- FIN CAISSES PERSONALISEES -->
+
+        </div>
+
+    </div>
+
+
+    <!-- FORM MODAL MODAL -->
+    <div class="modal fade" id="modal__form" data-backdrop="static">
+        <div class="modal-dialog modal-md" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"> {{modalTitle}} </h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                    <div *ngIf="forms.add" class="col-md-12">
+                        <div class="basic-form">
+                            <form [formGroup]="forms.add" (ngSubmit)="add()">
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Désignation </label>
+                                        <input formControlName="name" type="text" placeholder="EX: Habillement"
+                                            class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Devise* </label>
+                                        <select formControlName="currency_id" class="form-control">
+                                            <option></option>
+                                            <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                <option [value]="item?.id">
+                                                    {{item?.name}} ({{item?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12 text-center">
+                                        <button [disabled]="forms.add.invalid || requesting" type="submit"
+                                            class="btn btn-primary shadow-primary">
+                                            {{'ADD' | translate}}
+                                            <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div *ngIf="forms.edit" class="col-md-12">
+                        <div class="basic-form">
+                            <form [formGroup]="forms.edit" (ngSubmit)="edit()">
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Désignation </label>
+                                        <input formControlName="name" type="text" placeholder="EX: Habillement"
+                                            class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Devise* </label>
+                                        <select formControlName="currency_id" class="form-control">
+                                            <option></option>
+                                            <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                <option [value]="item?.id">
+                                                    {{item?.name}} ({{item?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </select>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12 text-center">
+                                        <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                                            class="btn btn-primary shadow-primary">
+                                            {{'VALIDATE' | translate}}
+                                            <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE Modal-->
+    <div class="modal fade" id="modal__flat" data-backdrop="static" tabindex="-1" role="dialog"
+        aria-labelledby="modal__flat" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body py-4">
+                    <p class="text-center">
+                        Voulez-vous vraiment supprimer cet élement ?
+                    </p>
+                    <div class="mt-2 text-center">
+                        <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                        <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                            (click)="delete('#modal__flat')">
+                            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

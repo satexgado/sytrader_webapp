@@ -1,0 +1,847 @@
+<app-header *ngIf="service.isLoading()" [title]="'Articles Masqués'"></app-header>
+<app-header *ngIf="!service.isLoading()" [title]="'Articles Masqués: '+(SOURCE?.data?.total | money)"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="col-xl-12 col-xxl-12">
+            <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                            <thead>
+                                <tr class="border-top-primary">
+                                    <!-- <th> <i class="fas fa-image"></i> </th> -->
+                                    <th class="handMe" (click)="sortProductByName()"
+                                        title="Trier pa ordre alphabetique">
+                                        DESIGNATION
+                                        <a class="ml-2">
+                                            <i *ngIf="params?.sort_product_asc"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="!params?.sort_product_asc"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th> STOCK </th>
+                                    <th> P.GROS </th>
+                                    <th> 1/2 CARTON </th>
+                                    <th> P.DOUZAINE </th>
+                                    <th> P.PAQUET </th>
+                                    <th> P.UNITAIRE </th>
+                                    <th> ACTIONS </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of SOURCE.data.data; let i=index"
+                                    [ngClass]="{'bg-light': item?.parent}">
+                                    <!-- <td>
+                                        <img *ngIf="item?.image" width="50"
+                                            [src]="accountService.getApiFileLocation()+item?.image?.url">
+                                        <img *ngIf="!item?.image" width="50" src="assets/images/no_image.jpg">
+                                    </td> -->
+                                    <td class="handMe" [routerLink]="'/stock/product/details/'+item?.slug">
+                                        {{item?.name}} [Masquer]
+                                    </td>
+                                    <td>
+                                        <!-- CARTON -->
+                                        <ng-container>
+                                            <span *ngIf="item.stock" [ngClass]="{
+                                                'text-success': item.stock > item.stock_treshold, 
+                                                'text-danger': item.stock < item.stock_treshold}">
+                                                {{(item?.stock | packageQuantity: item?.article_per_package) | money }}
+                                                cts
+                                            </span>
+                                            <span class="text-danger" *ngIf="!item.stock">0 cts</span>
+                                        </ng-container> <br>
+
+                                        <!-- PIECES -->
+                                        <ng-container>
+                                            <span *ngIf="item.stock" [ngClass]="{
+                                                'text-info': item.stock > item.stock_treshold, 
+                                                'text-danger': item.stock < item.stock_treshold}">
+                                                {{item?.stock | money }} pcs
+                                            </span>
+                                            <span class="text-danger" *ngIf="!item.stock">0 pcs</span>
+                                        </ng-container>
+                                    </td>
+                                    <td>
+                                        {{item?.wholesale_selling_price | money }} GMD <br>
+                                        {{item?.wholesale_selling_price_in_xof | money }} XOF <br>
+                                        {{item?.article_per_package }} pcs
+                                    </td>
+                                    <td>
+                                        {{item?.wholesale_half_selling_price | money }} GMD <br>
+                                        {{item?.wholesale_half_selling_price_in_xof | money }} XOF <br>
+                                        {{(item?.article_per_package/2) }} pcs
+                                    </td>
+                                    <td>
+                                        {{item?.dozen_selling_price | money }} GMD <br>
+                                        {{item?.dozen_selling_price_in_xof | money }} XOF
+                                    </td>
+                                    <td>
+                                        {{item?.package_selling_price | money }} GMD <br>
+                                        {{item?.package_selling_price_in_xof | money }} XOF <br>
+                                        {{item?.article_per_custom_package }} pcs
+                                    </td>
+                                    <td>
+                                        {{item?.retail_price | money }} GMD <br>
+                                        {{item?.retail_price_in_xof | money }} XOF
+                                    </td>
+
+                                    <td>
+                                        <button *ngIf="profile?.user_type_id == 2 || profile?.user_type_id == 3"
+                                            [routerLink]="'/stock/product/details/'+item?.slug" type="button"
+                                            class="btn btn-light btn-lg" data-toggle="dropdown">
+                                            <i class="ti-file mr-2"></i>
+                                        </button>
+                                        <div *ngIf="profile?.user_type_id == 1" class="dropdown dropup">
+                                            <button type="button" class="btn btn-light btn-lg" data-toggle="dropdown">
+                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
+                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
+                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
+                                                    </g>
+                                                </svg>
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                <a [routerLink]="'/stock/product/details/'+item?.slug"
+                                                    class="dropdown-item">
+                                                    <i class="ti-file mr-2"></i> Détails
+                                                </a>
+                                                <a [routerLink]="'/stock/entrance/search/'+item?.name"
+                                                    class="dropdown-item">
+                                                    <i class="ti-pencil mr-2"></i> Historique des entrées
+                                                </a>
+                                                <a [routerLink]="'/stock/movement/search/'+item?.name"
+                                                    class="dropdown-item">
+                                                    <i class="ti-pencil mr-2"></i> Sortie de stock
+                                                </a>
+                                                <a (click)="initArchive(item?.id, i);" data-toggle="modal"
+                                                    data-target="#confirmArchiveModal" class="dropdown-item text-info">
+                                                    <i class="ti-eye mr-2"></i> Exposer
+                                                </a>
+                                                <div class="dropdown-divider"></div>
+                                                <a (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                    data-target="#confirmModal" class="dropdown-item text-danger">
+                                                    <i class="ti-trash mr-2"></i> Supprimer
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <app-pagination *ngIf="!service.isLoading()"></app-pagination>
+            </div>
+        </div>
+
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+    </div>
+
+</div>
+
+
+
+<!-- FORM MODAL -->
+<div class="modal fade" id="modal__form" data-backdrop="static">
+    <div class="modal-dialog modal-xl">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"> {{modalTitle}} </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body bg-light">
+                <div *ngIf="forms.add" class="col-md-12">
+                    <form [formGroup]="forms.add" (ngSubmit)="add()">
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Informations sur l'article</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+
+                                            <div class="form-group col-md-6">
+                                                <label> Désignation </label>
+                                                <input formControlName="name" type="text"
+                                                    placeholder="Ex: Lait en poudre" class="form-control">
+                                            </div>
+
+                                            <div class="form-group col-md-6">
+                                                <label> Catégorie </label>
+                                                <select formControlName="category_id" class="form-control">
+                                                    <option *ngFor="let item of utilService.CATEGORIES"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group col-md-6">
+                                                <label> Fournisseur </label>
+                                                <select formControlName="supplier_id" class="form-control">
+                                                    <option *ngFor="let item of utilService.SUPPLIERS"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group col-md-6">
+                                                <label> Produit parent </label>
+                                                <app-product-search-input (product)="onSelectParentProduct($event)"
+                                                    [useLikeInput]="true"></app-product-search-input>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Prix d'achat</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+
+                                            <div class="form-group col-md-6">
+                                                <label> Devise d'achat </label>
+                                                <select formControlName="buying_currency_id"
+                                                    (change)="whenSelectBuyingCurrency($event)" class="form-control">
+                                                    <option *ngIf="!params?.buying_currency_id"></option>
+                                                    <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                        <option *ngIf="item?.id != 6" [value]="item.id">
+                                                            {{item?.name}}
+                                                        </option>
+                                                    </ng-container>
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Prix d'achat unitaire </label>
+                                                <input formControlName="buying_price"
+                                                    (keyup)="whenSettingBuyingPrice($event)"
+                                                    (change)="whenSettingBuyingPrice($event)" type="number" min="0"
+                                                    class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Prix de revient </label>
+                                                <input formControlName="cost_price" type="number" min="0"
+                                                    class="form-control bg-light" disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title"> Packaging </h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            <div class="form-group col-md-4">
+                                                <label> Conditionne. </label>
+                                                <select formControlName="packaging_type_id"
+                                                    (change)="whenSelectPackagingType($event)" class="form-control">
+                                                    <option *ngFor="let item of utilService.PACKAGING_TYPES"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group col-md-4">
+                                                <label> Colisage </label>
+                                                <input formControlName="article_per_package"
+                                                    (keyup)="whenSettingArticlePerPackageQuantity($event)"
+                                                    (change)="whenSettingArticlePerPackageQuantity($event)"
+                                                    type="number" min="1" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-4">
+                                                <label> Seuil d'alerte. </label>
+                                                <input formControlName="stock_treshold" type="number" min="1"
+                                                    class="form-control">
+                                            </div>
+
+                                            <div class="form-group col-md-4">
+                                                <label> Référence </label>
+                                                <input formControlName="reference" type="text" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Stock 1/2 Carton </label>
+                                                <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
+                                                    <option *ngFor="let item of utilService.half_package_stock_question"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12 text-center">
+                                <button [disabled]="forms.add.invalid || requesting" type="submit"
+                                    class="btn btn-primary shadow-primary">
+                                    {{'ADD' | translate}}
+                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div *ngIf="forms.edit" class="col-md-12">
+                    <form [formGroup]="forms.edit" (ngSubmit)="edit()" class="form">
+
+                        <div class="row">
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Informations sur l'article</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            <div class="form-group col-md-6">
+                                                <label> Désignation </label>
+                                                <input formControlName="name" type="text"
+                                                    placeholder="Ex: Lait en poudre" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Catégorie </label>
+                                                <select formControlName="category_id" class="form-control">
+                                                    <option *ngFor="let item of utilService.CATEGORIES"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                            <div *ngIf="!parent_product" class="form-group col-md-6">
+                                                <label> Référence </label>
+                                                <input formControlName="reference" type="text" class="form-control">
+                                            </div>
+                                            <div *ngIf="parent_product" class="form-group col-md-6">
+                                                <label> Produit parent </label>
+                                                <app-product-search-input (product)="onSelectParentProduct($event)"
+                                                    [useLikeInput]="true" [defaultValue]="parent_product?.name">
+                                                </app-product-search-input>
+                                                <!-- [editable]="parent_product.edit" -->
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Fournisseur </label>
+                                                <select formControlName="supplier_id" class="form-control">
+                                                    <option *ngFor="let item of utilService.SUPPLIERS"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Prix d'achat</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+
+                                            <div class="form-group col-md-6">
+                                                <label> Devise d'achat </label>
+                                                <select disabled formControlName="buying_currency_id"
+                                                    (change)="whenSelectBuyingCurrency($event)"
+                                                    class="form-control bg-light">
+                                                    <option *ngIf="!params?.buying_currency_id"></option>
+                                                    <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                        <option *ngIf="item?.id != 6" [value]="item.id">
+                                                            {{item?.name}}
+                                                        </option>
+                                                    </ng-container>
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label> Prix d'achat unitaire </label>
+                                                <input disabled formControlName="buying_price"
+                                                    (keyup)="whenSettingBuyingPrice($event)"
+                                                    (change)="whenSettingBuyingPrice($event)" type="number" min="0"
+                                                    class="form-control bg-light">
+                                            </div>
+                                            <div class="form-group col-md-6">
+                                                <label *ngIf="!currentItem?.old_cost_price"> Prix de revient </label>
+                                                <label *ngIf="currentItem?.old_cost_price">
+                                                    P.R Moyen
+                                                </label>
+                                                <input formControlName="cost_price"
+                                                    (keyup)="whenSettingCostPrice($event)"
+                                                    (change)="whenSettingCostPrice($event)" type="number" min="0"
+                                                    class="form-control text-danger">
+                                            </div>
+
+                                            <div *ngIf="currentItem?.old_cost_price" class="form-group col-md-6">
+                                                <label class="text-warning"> Ancien P.R </label>
+                                                <input type="text" class="form-control bg-light text-warning"
+                                                    value="{{currentItem?.old_cost_price | money}} {{currentItem?.buying_currency.symbol}}"
+                                                    disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-4">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Packaging</h5>
+                                    </div>
+                                    <div class="card-body">
+                                        <div class="form-row">
+                                            <div class="form-group col-md-4">
+                                                <label> Conditionne. </label>
+                                                <select formControlName="packaging_type_id"
+                                                    (change)="whenSelectPackagingType($event)" class="form-control">
+                                                    <option *ngFor="let item of utilService.PACKAGING_TYPES"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+
+                                            <div class="form-group col-md-4">
+                                                <label> Colisage </label>
+                                                <input disabled formControlName="article_per_package"
+                                                    (keyup)="whenSettingArticlePerPackageQuantity($event)"
+                                                    (change)="whenSettingArticlePerPackageQuantity($event)"
+                                                    type="number" min="1" class="form-control bg-light">
+                                            </div>
+
+                                            <div class="form-group col-md-4">
+                                                <label> Seuil d'alerte </label>
+                                                <input formControlName="stock_treshold" type="number" min="1"
+                                                    class="form-control">
+                                            </div>
+
+                                            <div *ngIf="parent_product" class="form-group col-md-6">
+                                                <label> Référence </label>
+                                                <input formControlName="reference" type="text" class="form-control">
+                                            </div>
+
+                                            <div class="form-group col-md-6">
+                                                <label> Stock 1/2 Carton </label>
+                                                <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
+                                                    <option *ngFor="let item of utilService.half_package_stock_question"
+                                                        [value]="item.id">
+                                                        {{item?.name}}
+                                                    </option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="col-md-12">
+                                <div class="card">
+                                    <div class="card-header border-0 pb-0">
+                                        <h5 class="card-title">Prix de vente & Marges</h5>
+                                    </div>
+                                    <div class="card-body">
+
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label> Devise de vente </label>
+                                                <select formControlName="selling_currency_id"
+                                                    (change)="whenSelectingSellingCurrency($event)"
+                                                    class="form-control">
+                                                    <option *ngIf="!params?.selling_currency_id"></option>
+                                                    <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                        <option *ngIf="item?.id == 5 || item?.id == 6"
+                                                            [value]="item.id">
+                                                            {{item?.name}}
+                                                        </option>
+                                                    </ng-container>
+                                                </select>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Coût de revient </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="cost_prices?.value | money " disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Coût de revient (GMD) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="cost_prices?.in_gmd | money" disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Coût de revient (XOF) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="cost_prices?.in_xof | money" disabled>
+                                            </div>
+                                        </div>
+
+                                        <!-- WHOLESALE SELLING PRICE -->
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label>
+                                                    Prix de vente en gros en
+                                                    <span
+                                                        class="text-warning upper-case">{{params?.selling_currency_name}}</span>
+                                                </label>
+                                                <input [hidden]="params?.selling_currency_id != 6"
+                                                    formControlName="wholesale_selling_price"
+                                                    (keyup)="set_wholesale_selling_price($event, 'wholesale_selling_price')"
+                                                    (change)="set_wholesale_selling_price($event, 'wholesale_selling_price')"
+                                                    type="number" min="1" class="form-control">
+
+                                                <input [hidden]="params?.selling_currency_id != 5"
+                                                    formControlName="wholesale_selling_price_in_xof"
+                                                    (keyup)="set_wholesale_selling_price($event, 'wholesale_selling_price')"
+                                                    (change)="set_wholesale_selling_price($event, 'wholesale_selling_price')"
+                                                    type="number" min="1" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Marge </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.margin | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux rent (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.profit_rate | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux marge (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.margin_rate | money"
+                                                    disabled>
+                                            </div>
+                                        </div>
+
+                                        <!-- HALF WHOLESALE SELLING PRICE -->
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label>
+                                                    Prix du Demi carton en
+                                                    <span
+                                                        class="text-warning upper-case">{{params?.selling_currency_name}}</span>
+                                                </label>
+                                                <input [hidden]="params?.selling_currency_id != 6"
+                                                    formControlName="wholesale_half_selling_price"
+                                                    (keyup)="set_wholesale_half_selling_price($event, 'wholesale_half_selling_price')"
+                                                    (change)="set_wholesale_half_selling_price($event, 'wholesale_half_selling_price')"
+                                                    type="number" min="1" class="form-control">
+
+                                                <input [hidden]="params?.selling_currency_id != 5"
+                                                    formControlName="wholesale_half_selling_price_in_xof"
+                                                    (keyup)="set_wholesale_half_selling_price($event, 'wholesale_half_selling_price')"
+                                                    (change)="set_wholesale_half_selling_price($event, 'wholesale_half_selling_price')"
+                                                    type="number" min="1" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Marge </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_half_selling_price[params?.selling_currency_name]?.margin | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux rent (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_half_selling_price[params?.selling_currency_name]?.profit_rate | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux marge (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.wholesale_half_selling_price[params?.selling_currency_name]?.margin_rate | money"
+                                                    disabled>
+                                            </div>
+                                        </div>
+
+                                        <!-- PACKAGE SELLING PRICE -->
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <div class="row">
+                                                    <div class="col-md-3">
+                                                        <label> Qte </label>
+                                                        <input formControlName="article_per_custom_package"
+                                                            (keyup)="nombreArticleParPaquet($event)"
+                                                            (change)="nombreArticleParPaquet($event)" type="number"
+                                                            min="1" class="form-control">
+                                                    </div>
+                                                    <div class="col-md-9">
+                                                        <label>
+                                                            P.Vente par paquet en
+                                                            <span
+                                                                class="text-warning upper-case">{{params?.selling_currency_name}}</span>
+                                                        </label>
+                                                        <input [hidden]="params?.selling_currency_id != 6"
+                                                            formControlName="package_selling_price"
+                                                            (keyup)="set_package_selling_price($event, 'package_selling_price')"
+                                                            (change)="set_package_selling_price($event, 'package_selling_price')"
+                                                            type="number" min="1" class="form-control">
+
+                                                        <input [hidden]="params?.selling_currency_id != 5"
+                                                            formControlName="package_selling_price_in_xof"
+                                                            (keyup)="set_package_selling_price($event, 'package_selling_price')"
+                                                            (change)="set_package_selling_price($event, 'package_selling_price')"
+                                                            type="number" min="1" class="form-control">
+                                                    </div>
+                                                </div>
+                                            </div>
+
+                                            <div class="form-group col-md-3">
+                                                <label> Marge </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.package_selling_price[params?.selling_currency_name]?.margin | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux rent (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.package_selling_price[params?.selling_currency_name]?.profit_rate | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux marge (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.package_selling_price[params?.selling_currency_name]?.margin_rate | money"
+                                                    disabled>
+                                            </div>
+                                        </div>
+
+                                        <!-- DOZEN SELLING PRICE -->
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label>
+                                                    Prix de vente en douzaine en
+                                                    <span
+                                                        class="text-warning upper-case">{{params?.selling_currency_name}}</span>
+                                                </label>
+                                                <input [hidden]="params?.selling_currency_id != 6"
+                                                    formControlName="dozen_selling_price"
+                                                    (keyup)="set_dozen_selling_price($event, 'dozen_selling_price')"
+                                                    (change)="set_dozen_selling_price($event, 'dozen_selling_price')"
+                                                    type="number" min="1" class="form-control">
+
+                                                <input [hidden]="params?.selling_currency_id != 5"
+                                                    formControlName="dozen_selling_price_in_xof"
+                                                    (keyup)="set_dozen_selling_price($event, 'dozen_selling_price')"
+                                                    (change)="set_dozen_selling_price($event, 'dozen_selling_price')"
+                                                    type="number" min="1" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Marge </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.dozen_selling_price[params?.selling_currency_name]?.margin | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux rent (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.dozen_selling_price[params?.selling_currency_name]?.profit_rate | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux marge (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.dozen_selling_price[params?.selling_currency_name]?.margin_rate | money"
+                                                    disabled>
+                                            </div>
+                                        </div>
+
+                                        <!-- RETAIL PRICE -->
+                                        <div class="form-row">
+                                            <div class="form-group col-md-3">
+                                                <label>
+                                                    Prix de vente unitaire en
+                                                    <span
+                                                        class="text-warning upper-case">{{params?.selling_currency_name}}</span>
+                                                </label>
+                                                <input [hidden]="params?.selling_currency_id != 6"
+                                                    formControlName="retail_price"
+                                                    (keyup)="set_retail_price($event, 'retail_price')"
+                                                    (change)="set_retail_price($event, 'retail_price')" type="number"
+                                                    min="1" class="form-control">
+
+                                                <input [hidden]="params?.selling_currency_id != 5"
+                                                    formControlName="retail_price_in_xof"
+                                                    (keyup)="set_retail_price($event, 'retail_price')"
+                                                    (change)="set_retail_price($event, 'retail_price')" type="number"
+                                                    min="1" class="form-control">
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Marge </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.retail_price[params?.selling_currency_name]?.margin | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux rent (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.retail_price[params?.selling_currency_name]?.profit_rate | money"
+                                                    disabled>
+                                            </div>
+                                            <div class="form-group col-md-3">
+                                                <label> Taux marge (%) </label>
+                                                <input type="text" class="form-control bg-light"
+                                                    [value]="price_and_profit?.retail_price[params?.selling_currency_name]?.margin_rate | money"
+                                                    disabled>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12 text-center">
+                                <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                                    class="btn btn-md btn-primary shadow-primary">
+                                    {{'VALIDATE' | translate}}
+                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<!-- EXCEL IMPORT MODAL -->
+<div class="modal fade" id="modal__excel" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" *ngIf="modalTitle"> {{ modalTitle }} </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <div *ngIf="!requesting" class="basic-form">
+                        <form>
+                            <div class="form-row">
+                                <div *ngIf="params?.createProductViaExcelFileImport" class="form-group col-md-12">
+                                    <label> Insérer le fichier Excel contenant les produits </label>
+                                    <input class="form-control" type="file" (change)="createProductViaExcelImport()"
+                                        id="myInput">
+                                </div>
+
+                                <div *ngIf="params?.editPricetViaExcelFileImport" class="form-group col-md-12">
+                                    <label> Insérer le fichier Excel contenant les prix </label>
+                                    <input class="form-control" type="file" (change)="editPricesFromExcelFile()"
+                                        id="priceInput">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <app-loading *ngIf="requesting"></app-loading>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="confirmModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment supprimer cet élément ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                        (click)="delete('#confirmModal')">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="confirmArchiveModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="confirmArchiveModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment <span class="text-info">exposer</span> cet élément ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                        (click)="archive('#confirmArchiveModal',0)">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- IMAGE MODAL -->
+<div class="modal fade" id="modal__file" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"> {{ modalTitle }} </h5>
+            </div>
+            <div class="modal-body">
+
+                <div class="row">
+                    <div class="col-md-12">
+                        <app-file-manager *ngIf="currentItem" [fileConfig]=" utilService.FILE_CONFIG">
+                        </app-file-manager>
+
+                        <p class="text-center">
+                            <button
+                                (click)="service.toggleModal('#modal__file');setPropertieValue('currentItem', null);init()"
+                                class="btn btn-md btn-primary ">
+                                Terminer
+                            </button>
+                        </p>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>

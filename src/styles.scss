@@ -1,0 +1,29 @@
+/* You can add global styles to this file, and also import other style files */
+
+@import "~ng-snotify/styles/material";
+
+body a:hover {
+  cursor: pointer;
+}
+
+
+/* hide the printing components from @media screen */
+app-order-print {
+  display: none;
+}
+
+@media print {
+  body{
+    background-color: #fff;
+  }
+  /* invert the display (show/hide) properties of the main */
+  /* aplication component and the printing component       */
+
+  app-order-print {
+    display: block;
+  }
+
+  app-header, app-sidebar, .content-body{
+    display: none;
+  }
+}

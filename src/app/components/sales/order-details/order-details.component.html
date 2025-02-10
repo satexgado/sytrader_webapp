@@ -1,0 +1,481 @@
+<app-header *ngIf="!service?.single?.id" title="Details de la commande"></app-header>
+<app-header *ngIf="service?.single?.id" [title]="'Commande No #'+service?.single?.id "></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container">
+
+        <div class="row" *ngIf="service?.single?.id">
+            {{ service.setPageTitle('Commande No '+service?.single?.id) }}
+            <!-- SERVICE INFOS -->
+            <div class="col-md-3">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-6">
+                        <div class="card  flex-lg-column flex-md-row ">
+                            <div class="text-center p-3 overlay-box "
+                                style="background-image: url(assets/images/default.PNG);">
+                                <div class="profile-photo">
+                                    <img src="assets/images/profile.png" width="100" class="img-fluid rounded-circle"
+                                        alt="">
+                                </div>
+                                <h3 class="mt-3 mb-1 text-white">
+                                    {{service?.single?.customer?.name}} {{service?.single?.customer?.first_name}}
+                                </h3>
+                                <p class="text-white mb-0">
+                                    Client
+                                </p>
+                            </div>
+                            <div class="card-body card-body  text-center border-bottom profile-bx pb-0">
+                                <p class="mb-2">
+                                    Le {{service?.single?.created_at | date:'medium'}} <br>
+
+                                    <span *ngIf="service?.single?.status_id == 19">
+                                        <i class="text-success fas fa-check-circle mr-2"></i> Payé
+                                    </span>
+
+                                    <span *ngIf="service?.single?.status_id == 21" class="text-danger">
+                                        Impayé
+                                    </span>
+
+                                    <span *ngIf="service?.single?.status_id == 18" class="text-warning">
+                                        En attente
+                                    </span>
+
+                                    <span *ngIf="service?.single?.status_id == 20" class="text-danger">
+                                        Annulé
+                                    </span>
+
+                                    <span *ngIf="service?.single?.status_id == 23" class="text-warning">
+                                        Validé et En attente de paiement
+                                    </span>
+
+                                    <!-- DEBT AMOUNT -->
+                                    <button
+                                        *ngIf="service?.single?.remaining_debt > 0 && service?.single?.status_id !=  20 && profile?.user_type_id == 1"
+                                        class="btn btn-light mr-2">
+                                        {{service?.single?.remaining_debt | money}}
+                                        {{service?.single?.currency?.symbol}}
+                                    </button>
+                                </p>
+                            </div>
+                            <div class="card-body  border-left">
+                                <div *ngIf="service?.single?.customer?.phone" class="d-flex mb-3 align-items-center">
+                                    <a class="contact-icon mr-3" href="tel:{{service?.single?.customer?.phone}}">
+                                        <i class="fa fa-phone"></i>
+                                    </a>
+                                    <span class="text-black">
+                                        {{service?.single?.customer?.phone}}
+                                    </span>
+                                </div>
+                                <div *ngIf="profile?.user_type_id == 1"
+                                    class="row text-center mt-2 mt-md-4 border-top py-4 bg-light">
+                                    <div class="col text-center">
+                                        <a [routerLink]="'/sales/customer/'+service?.single?.customer?.slug"
+                                            class="btn btn-outline-primary">
+                                            Relevé du client
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- SERVICE DEPENDANCES -->
+            <div class="col-xl-9">
+                <div class="row">
+                    <div class="col-xl-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <!-- Nav tabs -->
+                                <div class="custom-tab-1">
+                                    <ul class="nav nav-tabs">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#new">
+                                                Articles
+                                            </a>
+                                        </li>
+                                        <li *ngIf="profile?.user_type_id == 1" class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#paiement">
+                                                Paiements
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content">
+
+                                        <div class="tab-pane fade active show" id="new">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="table-responsive">
+                                                        <table
+                                                            class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                                            id="example-5">
+                                                            <thead>
+                                                                <tr class="border-top-primary">
+                                                                    <th> ARTICLE </th>
+                                                                    <th> QUANTITE </th>
+                                                                    <th> P.UNITAIRE </th>
+                                                                    <th> S.TOTAL </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr
+                                                                    *ngFor="let item of service?.single?.details; let i=index">
+                                                                    <td>{{item?.product?.name}} </td>
+                                                                    <td>
+                                                                        <ng-container *ngIf="item?.packaging?.id != 22">
+                                                                            {{item?.package_quantity | money }}
+                                                                        </ng-container>
+                                                                        {{item?.packaging?.id | abbrPackageName }}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{item?.unit_price | money }}
+                                                                        {{service?.single?.currency?.symbol}}
+                                                                    </td>
+                                                                    <td>
+                                                                        {{item?.sub_total | money }}
+                                                                        {{service?.single?.currency?.symbol}}
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                </div>
+
+                                                <div class="col-md-12 text-center">
+                                                    <button class="btn btn-light mr-2">
+                                                        TOTAL : {{service?.single?.final_amount | money}}
+                                                        {{service?.single?.currency?.symbol}}
+                                                    </button>
+
+                                                    <span
+                                                        *ngIf="service?.single?.final_amount < service?.single?.fixed_amount"
+                                                        class="mr-2 text-warning">
+                                                        <i class="fas fa-piggy-bank mr-2"></i>
+                                                        REMISE: {{(service?.single?.fixed_amount -
+                                                        service?.single?.final_amount) | money}}
+                                                        {{service?.single?.currency?.symbol}}
+                                                    </span>
+
+                                                    <button
+                                                        *ngIf="service?.single?.remaining_debt > 0 && service?.single?.status_id !=  20"
+                                                        class="btn btn-light text-danger mr-2">
+                                                        IMPAYE: {{service?.single?.remaining_debt | money}}
+                                                        {{service?.single?.currency?.symbol}}
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="paiement">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div *ngIf="service?.single?.payments?.length"
+                                                        class="table-responsive">
+                                                        <table
+                                                            class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
+                                                            <thead>
+                                                                <tr class="border-top-primary">
+                                                                    <th> MONTANT </th>
+                                                                    <th> RESTE </th>
+                                                                    <th> DATE </th>
+                                                                    <th> CAISSIER </th>
+                                                                    <th> ACTION </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr
+                                                                    *ngFor="let item of service?.single?.payments; let i=index">
+
+                                                                    <td>
+                                                                        {{item?.advanced_amount | money }}
+                                                                        {{service?.single?.currency?.symbol}}
+                                                                        <br>
+                                                                        <span *ngIf="item?.used_currency_id"
+                                                                            class="text-warning">
+                                                                            {{item?.amount_in_converted_currency | money
+                                                                            }} {{item?.currency.symbol}}
+                                                                        </span>
+                                                                    </td>
+
+                                                                    <td>
+                                                                        {{item?.remaining_amount | money }}
+                                                                        {{service?.single?.currency?.symbol}}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        {{item?.created_at | date:'mediumDate' }}
+                                                                    </td>
+
+                                                                    <td>
+                                                                        {{item?.author?.name}}
+                                                                        {{item?.author?.first_name}}
+                                                                    </td>
+                                                                    <td>
+                                                                        <a title="Modifier"
+                                                                            *ngIf="!item?.used_currency_id && service?.single?.status_id != 19 && service?.single?.status_id != 20"
+                                                                            (click)="initEditForm(item)"
+                                                                            class="btn btn-light mr-2">
+                                                                            <i class="fas fa-edit"></i>
+                                                                        </a>
+
+                                                                        <a title="Imprimer"
+                                                                            (click)="printAdvanceTicketBill(item)"
+                                                                            class="btn btn-light">
+                                                                            <i class="fas fa-print"></i>
+                                                                        </a>
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
+                                                    </div>
+                                                    <p *ngIf="!service?.single?.payments?.length"
+                                                        class="text-center py-5">
+                                                        Aucun historique de paiement disponible
+                                                    </p>
+                                                    <p *ngIf="service?.single?.status_id != 19 && service?.single?.status_id != 20"
+                                                        class="text-center">
+                                                        <button (click)="initAddForm()" class="btn btn-outline-primary">
+                                                            Initier un paiement
+                                                        </button>
+                                                    </p>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ACTIONS -->
+                    <div class="col-md-12 text-center my-2">
+                        <div class="dropdown dropup">
+                            <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
+                                data-toggle="dropdown">
+                                <i *ngIf="!requesting" class="ti-settings mr-2"></i>
+                                <i *ngIf="requesting" class="mr-2 fas fa-spinner fa-spin"></i>
+                                Actions
+                            </button>
+                            <div class="dropdown-menu">
+                                <!-- COMMANDE EN ATTENTE -->
+                                <ng-container *ngIf="service?.single?.status_id == 18">
+                                    <a [routerLink]="'/sales/edit/'+service?.single?.id" class="dropdown-item">
+                                        <i class="text-danger ti-pencil mr-2"></i> Modifier la commande
+                                    </a>
+                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
+                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                            data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
+                                            <i class="text-warning ti-back-right mr-2"></i> Annuler la
+                                            commande
+                                        </a>
+
+                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                            data-toggle="modal" data-target="#acceptOrderModal" class="dropdown-item">
+                                            <i class="text-success fas fa-check-circle mr-2"></i> Valider la commande
+                                        </a>
+                                    </ng-container>
+
+                                </ng-container>
+                                <!-- COMMANDE VALIDEE -->
+                                <ng-container *ngIf="service?.single?.status_id == 23">
+                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
+                                        <a (click)="initAddForm()" class="dropdown-item">
+                                            <i class="text-info fas fa-money-bill-alt mr-2"></i> Initier un paiement
+                                        </a>
+
+                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                            data-toggle="modal" data-target="#deliveredModal" class="dropdown-item">
+                                            <i class="text-info fas fa-check-circle mr-2"></i> Marquer comme livrée
+                                        </a>
+                                    </ng-container>
+                                </ng-container>
+
+                                <ng-container
+                                    *ngIf="service?.single?.status_id != 20 && profile?.user_type_id | isAuthorized:[1,2] ">
+                                    <a (click)="printTicketBill('bill')" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
+                                    </a>
+                                    <a (click)="printA4Bill('bill')" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture au format A4
+                                    </a>
+                                    <li><hr class="dropdown-divider"></li>
+                                    <a (click)="printTicketBill('bill', false)" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> ticket de caisse (Sans prix)
+                                    </a>
+                                    <a (click)="printA4Bill('bill', false)" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> facture au format A4 (Sans prix)
+                                    </a>
+                                </ng-container>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <app-nodata *ngIf="!service?.single?.id && !service.isLoading()"
+            [message]="'La commande demandée est introuvable'">
+        </app-nodata>
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+
+    </div>
+</div>
+
+<!-- FORM MODAL -->
+<div class="modal fade" id="modal__form" data-backdrop="static">
+    <div class="modal-dialog modal-md" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"> {{modalTitle}} </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+
+                <div *ngIf="forms.add" class="col-md-12">
+                    <div class="basic-form">
+                        <form [formGroup]="forms.add" (ngSubmit)="add()">
+
+                            <div class="form-row">
+                                <div class="form-group col-md-12">
+                                    <label> Devise de paiement* </label>
+                                    <select formControlName="currency_id" (change)="onSelectPayingCurrency($event)"
+                                        class="form-control">
+                                        <option *ngFor="let item of utilService.CURRENCIES" [value]="item?.id">
+                                            {{item?.name}}
+                                        </option>
+                                    </select>
+                                </div>
+                                <div class="form-group col-md-12 bg-light border text-center">
+                                    <h3>IMPAYE</h3>
+                                    {{service.single.remaining_debt | money}}
+                                    <b>{{service?.single?.currency?.symbol}}</b>
+                                    <span
+                                        *ngIf="debt_in_converted_currency && this.conversion_currency?.id != service?.single?.currency.id"
+                                        class="text-primary">
+                                        ===> {{debt_in_converted_currency | money}}
+                                        <b>{{conversion_currency.symbol}}</b>
+                                    </span>
+                                </div>
+                                <div class="form-group col-md-12">
+                                    <label>
+                                        Montant en
+                                        <span class="text-primary">
+                                            {{conversion_currency?.symbol || service?.single?.currency?.symbol}}
+                                        </span>
+                                    </label>
+                                    <input formControlName="advanced_amount" (keyup)="onSettingAmount($event)"
+                                        type="number" class="form-control">
+                                </div>
+                                <div *ngIf="remaining_debt" class="form-group col-md-12 bg-light border text-center">
+                                    <h3> RESTE A PAYER </h3>
+                                    {{remaining_debt | money}} <b>{{service?.single?.currency?.symbol}}</b>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-sm-12 text-center">
+                                    <button [disabled]="forms.add.invalid || requesting" type="submit"
+                                        class="btn btn-primary shadow-primary">
+                                        {{'VALIDATE' | translate}}
+                                        <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+                <div *ngIf="forms.edit" class="col-md-12">
+                    <div class="basic-form">
+                        <form [formGroup]="forms.edit" (ngSubmit)="edit()">
+
+                            <div class="form-row">
+                                <div class="form-group col-md-12">
+                                    <label> Montant en <b>{{service?.single?.currency?.symbol}}</b> </label>
+                                    <input formControlName="advanced_amount" type="number" class="form-control">
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-sm-12 text-center">
+                                    <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                                        class="btn btn-primary shadow-primary">
+                                        {{'VALIDATE' | translate}}
+                                        <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- PRINT VIEW -->
+<app-order-print [order]="service?.single"></app-order-print>
+
+<div class="modal fade" id="cancelModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="cancelModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment annuler cette commande ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button" (click)="cancel()">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="acceptOrderModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="cancelModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment valider cette commande ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button" (click)="accept()">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="modal fade" id="deliveredModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="cancelModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment marquer cette commande comme livrée ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                        (click)="setAsDelivered()">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

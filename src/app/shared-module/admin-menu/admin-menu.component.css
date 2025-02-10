@@ -1,0 +1,7 @@
+.nav-tabs a{
+  color: #fff;
+}
+
+.active{
+  color: orange !important;
+}

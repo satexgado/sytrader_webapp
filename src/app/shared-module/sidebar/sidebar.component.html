@@ -1,0 +1,48 @@
+<div class="deznav">
+  <div class="deznav-scroll" id="sidebar-right-scrolbar">
+    <ul class="metismenu" id="menu">
+
+      <li *ngIf="PROFILE?.user_type_id == 1">
+        <a routerLink="/" routerLinkActive="mm-active">
+          <i class="ti-home"></i>
+          <span class="nav-text">Accueil</span>
+        </a>
+      </li>
+
+
+      <li *ngFor="let item of MENU; let i=index" class="ai-icon" routerLinkActive="mm-active">
+
+        <ng-container *ngIf="item?.hasDropdownMenu;else noDropdownMenu">
+          <a class="has-arrow ai-icon" data-toggle="collapse" [href]="'#collapseMenu-'+i">
+            <i [class]="item?.icon"></i>
+            <span class="nav-text"> {{item?.name}} </span>
+          </a>
+          <ul class="collapse" [id]="'collapseMenu-'+i">
+            <li *ngFor="let subItem of item.dropdownMenus">
+              
+              <ng-container *ngIf="subItem?.use_html_link">
+                <a [href]="subItem?.link" target="_blank">
+                  <span class="nav-text"> {{subItem?.name}} </span>
+                </a>
+              </ng-container>
+
+              <ng-container *ngIf="!subItem?.use_html_link">
+                <a [routerLink]="subItem?.link" routerLinkActive="mm-active">
+                  <span class="nav-text"> {{subItem?.name}} </span>
+                </a>
+              </ng-container>
+            </li>
+          </ul>
+        </ng-container>
+
+        <ng-template #noDropdownMenu>
+          <a [routerLink]="item?.link">
+            <i [class]="item?.icon"></i>
+            <span class="nav-text"> {{item?.name}} </span>
+          </a>
+        </ng-template>
+      </li>
+
+    </ul>
+  </div>
+</div>

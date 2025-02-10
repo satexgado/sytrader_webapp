@@ -1,0 +1,497 @@
+<app-header *ngIf="!service?.single?.id" title="Details de l'article"></app-header>
+<app-header *ngIf="service?.single?.id" [title]="service?.single?.name "></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container">
+
+        <div class="row" *ngIf="service?.single?.id">
+            {{ service.setPageTitle(service?.single?.name) }}
+            <!-- SERVICE INFOS -->
+            <div class="col-md-3">
+                <div class="row">
+                    <div class="col-xl-12 col-lg-6">
+                        <div class="card  flex-lg-column flex-md-row ">
+                            <div class="text-center p-3 overlay-box "
+                                style="background-image: url(assets/images/default.PNG);">
+                                <div class="profile-photo">
+                                    <img width="50" *ngIf="service?.single?.image" class="img-fluid"
+                                        [src]="accountService.getApiFileLocation()+service?.single?.image?.url">
+
+                                    <img width="50" *ngIf="!service?.single?.image" class="img-fluid"
+                                        src="assets/images/no_image.jpg">
+                                </div>
+                                <h3 class="mt-3 mb-1 text-white">
+                                    {{service?.single?.name}} 
+                                    {{service?.single?.archive ? '(Masqué)' : ''}}
+                                </h3>
+                                <p class="text-white mb-0">
+                                    {{service?.single?.category?.name}}
+                                </p>
+                                <div class="col-12 mt-3">
+                                    <a (click)="initArchive(service?.single?.id, 0);" data-toggle="modal"
+                                    data-target="#confirmArchiveModal" [class.btn-info]="service?.single?.archive" [class.btn-warning]="!service?.single?.archive" class="btn">
+                                        <ng-container *ngIf="service?.single?.archive">
+                                            <i class="ti-eye mr-2"></i> Exposer
+                                        </ng-container>
+                                        <ng-container *ngIf="!service?.single?.archive">
+                                            <i class="ti-shield mr-2"></i> Masquer
+                                        </ng-container>
+                                    </a>
+                                </div>
+                            </div>
+                            <div *ngIf="profile?.user_type_id == 1" data-toggle="collapse" data-target="#collapsePrice"
+                                class="card-body card-body  border-bottom profile-bx py-3 text-center handMe">
+                                Fournisseur: <br> <b>{{service?.single?.supplier?.name}}</b>
+                            </div>
+                            <div *ngIf="service?.single?.parent" data-toggle="collapse" data-target="#collapsePrice"
+                                class="card-body card-body  border-bottom profile-bx py-3 text-center handMe">
+                                Article parent: <br> <b>{{service?.single?.parent?.name}}</b>
+                            </div>
+
+                            <div class="collapse" id="collapsePrice">
+                                <div class="card-body card-body border-bottom profile-bx py-3">
+                                    Prix d'achat: <b>
+                                        {{service?.single?.buying_price | money}}
+                                        {{service?.single?.buying_currency?.symbol }}
+                                    </b>
+                                </div>
+                                <div class="card-body card-body border-bottom profile-bx py-3">
+                                    Prix de revient: <b>
+                                        {{service?.single?.cost_price | money}}
+                                        {{service?.single?.buying_currency?.symbol }}
+                                    </b>
+                                </div>
+                            </div>
+                            <div class="card-body card-body border-bottom profile-bx py-3 text-center">
+
+                                <span [ngClass]="{
+                                    'text-success': service?.single.stock > service?.single.stock_treshold, 
+                                    'text-danger': service?.single.stock < service?.single.stock_treshold}">
+                                    {{(service?.single?.stock | packageQuantity:
+                                    service?.single?.article_per_package) | money }} cartons en stock
+                                </span>
+                            </div>
+                            <div class="card-body card-body border-bottom profile-bx py-3 text-center">
+                                <span [ngClass]="{
+                                    'text-info': service?.single.stock > service?.single.stock_treshold, 
+                                    'text-danger': service?.single.stock < service?.single.stock_treshold}">
+                                    {{service?.single?.stock || 0 }} pièces au total
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- SERVICE DEPENDANCES -->
+            <div class="col-xl-9">
+                <div class="row">
+                    <div class="col-xl-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <!-- Nav tabs -->
+                                <div class="custom-tab-1">
+                                    <ul class="nav nav-tabs">
+                                        <li class="nav-item">
+                                            <a class="nav-link active" data-toggle="tab" href="#prix">
+                                                Prix
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#historique">
+                                                Historique
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#entrant">
+                                                Entrées
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#sortant">
+                                                Sorties
+                                            </a>
+                                        </li>
+                                    </ul>
+                                    <div class="tab-content">
+
+                                        <div class="tab-pane fade active show" id="prix">
+                                            <div class="row">
+                                                <div class="col-xl-12">
+                                                    <div class="card">
+                                                        <div class="card-header justify-content-center">
+                                                            <h4 class="my-0">
+                                                                Prix de vente en <span class="text-success">GMD</span>
+                                                            </h4>
+                                                        </div>
+                                                        <div class="card-body p-1">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="table-responsive">
+                                                                        <table
+                                                                            class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                                                            id="example-5">
+                                                                            <thead>
+                                                                                <tr class="border-top-primary">
+                                                                                    <th>
+                                                                                        P.GROS
+                                                                                        <span class="text-primary">
+                                                                                            ({{ service?.single?.article_per_package }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        Demi carton
+                                                                                        <span class="text-primary">
+                                                                                            ({{ (service?.single?.article_per_package/2) }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        P.PAQUET
+                                                                                        <span class="text-primary">
+                                                                                            ({{ service?.single?.article_per_custom_package }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th> P.DOUZAINE </th>
+                                                                                    <th> P.UNITAIRE </th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <tr>
+                                                                                    <td>
+                                                                                        {{service?.single?.wholesale_selling_price | money }} GMD
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.wholesale_half_selling_price | money }}
+                                                                                        GMD
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.package_selling_price | money }} GMD
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.dozen_selling_price | money }} GMD
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.retail_price | money }} GMD
+                                                                                    </td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                            
+                                                <div class="col-xl-12">
+                                                    <div class="card">
+                                                        <div class="card-header justify-content-center">
+                                                            <h4 class="my-0">
+                                                                Prix de vente en <span class="text-warning">XOF</span>
+                                                            </h4>
+                                                        </div>
+                                                        <div class="card-body p-1">
+                                                            <div class="row">
+                                                                <div class="col-md-12">
+                                                                    <div class="table-responsive">
+                                                                        <table
+                                                                            class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                                                            id="example-5">
+                                                                            <thead>
+                                                                                <tr class="border-top-primary">
+                                                                                    <th>
+                                                                                        P.GROS
+                                                                                        <span class="text-primary">
+                                                                                            ({{ service?.single?.article_per_package }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        Demi carton
+                                                                                        <span class="text-primary">
+                                                                                            ({{ (service?.single?.article_per_package/2) }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th>
+                                                                                        P.PAQUET
+                                                                                        <span class="text-primary">
+                                                                                            ({{ service?.single?.article_per_custom_package }} pcs)
+                                                                                        </span>
+                                                                                    </th>
+                                                                                    <th> P.DOUZAINE </th>
+                                                                                    <th> P.UNITAIRE </th>
+                                                                                </tr>
+                                                                            </thead>
+                                                                            <tbody>
+                                                                                <tr>
+                                                                                    <td>
+                                                                                        {{service?.single?.wholesale_selling_price_in_xof | money }}
+                                                                                        XOF
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.wholesale_half_selling_price_in_xof |
+                                                                                        money }}
+                                                                                        XOF
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.package_selling_price_in_xof | money }}
+                                                                                        XOF
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.dozen_selling_price_in_xof | money }} XOF
+                                                                                    </td>
+                                                                                    <td>
+                                                                                        {{service?.single?.retail_price_in_xof | money }} XOF
+                                                                                    </td>
+                                                                                </tr>
+                                                                            </tbody>
+                                                                        </table>
+                                                                    </div>
+                                                                </div>
+                                                            </div>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                            
+                                                <div *ngIf="profile?.user_type_id == 1" class="col-12 text-center my-1">
+                                                    <div class="dropdown dropup">
+                                                        <button type="button" class="btn btn-light bg-white" data-toggle="dropdown">
+                                                            <i class="ti-settings"></i> Actions
+                                                        </button>
+                                                        <div class="dropdown-menu">
+                                                            <a [routerLink]="'/sales/order/search/'+service?.single?.name" class="dropdown-item">
+                                                                Voir les commandes
+                                                            </a>
+                            
+                                                            <a [routerLink]="'/sales/debt/search/'+service?.single?.name" class="dropdown-item">
+                                                                Consulter les dettes
+                                                            </a>
+                                                            <a [routerLink]="'/sales/history/search/'+service?.single?.name" class="dropdown-item">
+                                                                Journal de ventes
+                                                            </a>
+                                                            <a [routerLink]="'/stock/entrance/search/'+service?.single?.name" class="dropdown-item">
+                                                                Entrées de stock
+                                                            </a>
+                                                            <a [routerLink]="'/stock/movement/search/'+service?.single?.name" class="dropdown-item">
+                                                                Sorties de stock
+                                                            </a>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                            
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="historique">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-xxl-12">
+                                                    <ng-container *ngIf="(historySubject | async) as histories; else loading_content">
+                                                        <div *ngIf="histories.length>0"
+                                                            class="row">
+                                                            <div class="col-12">
+                                                                <div class="table-responsive">
+                                                                    <table
+                                                                        class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                                                        <thead>
+                                                                            <tr class="border-top-primary">
+                                                                                <th> REF </th>
+                                                                                <th> CLIENT </th>
+                                                                                <th> MONTANT </th>
+                                                                                <th> RESTE </th>
+                                                                                <th> DATE </th>
+                                                                                <th> VENDEUR </th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr *ngFor="let item of histories; let i=index">
+                                                                                <td class="handMe" >
+                                                                                    <a [routerLink]="'/sales/order/details/'+item?.id">
+                                                                                        CMD-{{item?.id}}
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td class="handMe" >
+                                                                                    <a [routerLink]="'/sales/customer/'+item?.order?.customer?.slug">
+                                                                                        {{item?.order?.customer?.name}} {{item?.order?.customer?.first_name}}
+                                                                                    </a>
+                                                                                </td>
+                                                                                <td class="text-primary">
+                                                                                    {{item?.advanced_amount | money }}
+                                                                                    <span class="upper-case">
+                                                                                        {{service?.single?.currency?.symbol}}
+                                                                                    </span>
+                                                                                    <br>
+                                                                                    <span *ngIf="item?.used_currency_id"
+                                                                                        class="text-warning">
+                                                                                        {{item?.amount_in_converted_currency
+                                                                                        | money }} {{item?.currency.symbol}}
+                                                                                    </span>
+                                                                                </td>
+    
+                                                                                <td
+                                                                                    [ngClass]="{'text-danger':item?.remaining_amount >0}">
+                                                                                    {{item?.remaining_amount | money }}
+                                                                                    <span class="upper-case">
+                                                                                        {{service?.single?.currency?.symbol}}
+                                                                                    </span>
+                                                                                </td>
+                                                                                <td>
+                                                                                    {{item?.created_at | date:'mediumDate'}}
+                                                                                </td>
+                                                                                <td>
+                                                                                    {{item?.author?.first_name}}
+                                                                                </td>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+    
+                                                            </div>
+                                                        </div>
+    
+                                                        <app-nodata
+                                                            *ngIf="histories.length<=0"
+                                                            message="Aucun">
+                                                        </app-nodata>
+                                                    </ng-container>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="entrant">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-xxl-12">
+                                                    <ng-container *ngIf="(entrantSubject | async) as entrant; else loading_content">
+                                                        <div *ngIf="entrant.length>0"
+                                                            class="row">
+                                                            <div class="col-12">
+                                                                <div class="table-responsive">
+                                                                    <table
+                                                                        class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                                                        <thead>
+                                                                            <tr class="border-top-primary">
+                                                                                <th> DATE APPRO </th>
+                                                                                <th> REçuS </th>
+                                                                                <th> TOTAL PIECES </th>
+                                                                                <th> COLISAGE </th>
+                                                                                <th> FRAIS </th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr *ngFor="let item of entrant; let i=index">
+                                                                                <td>
+                                                                                    {{item?.entrance_date | date:'mediumDate'}}
+                                                                                </td>
+    
+                                                                                <td class="text-success">+{{item?.package_quantity}} cts </td>
+                                                                                <td class="text-primary">
+                                                                                    {{(item?.new_stock | packageQuantity:item?.article_per_package) | money }} cts
+                                                                                </td>
+                                                                                <td>{{item?.article_per_package}} </td>
+                                                                                <td class="text-danger">{{item?.additional_fees | money}} % </td>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+    
+                                                            </div>
+                                                        </div>
+    
+                                                        <app-nodata
+                                                            *ngIf="entrant.length<=0"
+                                                            message="Aucun">
+                                                        </app-nodata>
+                                                    </ng-container>                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="sortant">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-xxl-12">
+                                                    <ng-container *ngIf="(stockExitSubject | async) as stockExit; else loading_content">
+                                                        <div *ngIf="stockExit.length>0"
+                                                            class="row">
+                                                            <div class="col-12">
+                                                                <div class="table-responsive">
+                                                                    <table
+                                                                        class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                                                        <thead>
+                                                                            <tr class="border-top-primary">
+                                                                                <th> DATE </th>
+                                                                                <th> QUANTITE </th>
+                                                                                <th> RAISON </th>
+                                                                                <th> MAGAZIN </th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr *ngFor="let item of stockExit; let i=index">
+                                                                                <td>
+                                                                                    {{item?.exit_date | date:'mediumDate'}}
+                                                                                </td>
+    
+                                                                                <td class="text-success">
+                                                                                    <span *ngIf="item?.reason_id == 17">
+                                                                                        {{item?.package_quantity | money}} cts
+                                                                                    </span>
+                                                                                    <span *ngIf="item?.reason_id != 17">
+                                                                                        {{item?.quantity | money}} pcs
+                                                                                    </span>
+                                                                                </td>
+                                                                                <td class="text-primary">
+                                                                                    {{item?.reason?.name}}
+                                                                                </td>
+                                                                                <td>{{item?.company?.name || '--'}} </td>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+    
+                                                            </div>
+                                                        </div>
+    
+                                                        <app-nodata
+                                                            *ngIf="stockExit.length<=0"
+                                                            message="Aucun">
+                                                        </app-nodata>
+                                                    </ng-container>                                                    
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <app-nodata *ngIf="!service?.single?.id && !service.isLoading()"
+            [message]="'L\'artcile demandé est introuvable'">
+        </app-nodata>
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+
+    </div>
+</div>
+
+
+<ng-template #loading_content><app-loading></app-loading></ng-template>
+
+<div class="modal fade" id="confirmArchiveModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="confirmArchiveModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment <span *ngIf="service?.single?.archive" class="text-info">exposer</span><span *ngIf="!service?.single?.archive" class="text-warning">masquer</span> cet élément ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                        (click)="archive('#confirmArchiveModal',(service?.single?.archive ? 0 : 1),false)">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

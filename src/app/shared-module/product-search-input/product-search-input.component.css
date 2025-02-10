@@ -1,0 +1,8 @@
+.search-result {
+    position: absolute;
+    z-index: 5;
+    background-color: #fff;
+    width: 100%;
+    max-height: 490px;
+    overflow: auto;
+}

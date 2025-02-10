@@ -1,0 +1,55 @@
+<div class="row">
+  <div class="col-12 text-center">
+    <h5 *ngIf="fileConfig?.type == 1"> Image(s) </h5>
+    <h5 *ngIf="fileConfig?.type == 2"> Document(s) </h5>
+  </div>
+  <ng-container *ngIf="fileConfig.canUploadFiles && SOURCE.length < fileConfig.maxFileToUpload && !requestings.init">
+    <div [ngClass]="{'col-sm-12 text-center uploadfilecontainer handMe': true, 'loading': requestings.image }"
+      (click)="fileInput.click()" appDragDrop (onFileDropped)="processFiles($event, true)">
+      <input hidden type="file" #fileInput (change)="processFiles($event)" [accept]="fileConfig.acceptedFiles"
+        [multiple]="fileConfig.maxFileToUpload > 1">
+    </div>
+    <div class="text-muted text-center col-12 mb-2">
+      Cliquez ou glissez pour ajouter des fichiers
+    </div>
+  </ng-container>
+</div>
+
+<div *ngIf="requestings.init" class="row mt-2">
+  <div class="col-md-12 text-center noData">
+    <h5 class="text-primary">
+      <div class="fa-3x">
+        <i class="fas fa-sync fa-spin"></i>
+      </div>
+    </h5>
+  </div>
+</div>
+
+<div *ngIf="SOURCE.length && fileConfig.canShowFiles" class="row text-center text-lg-left p-1">
+
+  <div *ngFor="let item of SOURCE; let i=index" [class]="'imgBlock col-md-'+fileConfig.col+' mb-3 '">
+    <div class="card text-center border">
+      <img *ngIf="item.type==1" class="card-img-top" [src]="serverFilePath+item?.url" alt="">
+      <ng-container *ngIf="item.type==2">
+        <i style="font-size: 500%;" class="fas fa-file-pdf mr-2"></i> 
+      </ng-container>
+      <div class="card-footer bg-light">
+        <button *ngIf="fileConfig.canDelete" (click)="promptDelete(item, i)" type="button"
+          class="btn btn-sm btn-outline-primary">
+          <!-- <i class="fas fa-trash"></i> -->
+          <i *ngIf="requestings['delete-'+i]" class="fas fa-spinner fa-spin"></i> supprimer
+        </button>
+        <button *ngIf="fileConfig.canShowDiapo && item.type==1" type="button" data-toggle="modal"
+          data-target="#carouselModal" class="btn btn-sm btn-primary ml-1">
+          <i class="fas fa-eye"></i>
+        </button>
+        <a *ngIf="fileConfig.canShowDiapo && item.type==2" target="_blank" [href]="serverFilePath+item?.url"
+          class="btn btn-sm btn-primary text-white ml-1">
+          <i class="fas fa-download"></i> Voir
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+</div>

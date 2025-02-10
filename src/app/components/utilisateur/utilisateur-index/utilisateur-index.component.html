@@ -1,0 +1,435 @@
+<app-header [title]="'Utilisateurs'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+  <div class="container">
+
+    <div class="row">
+      <div class="col-12">
+        <div class="d-flex flex-wrap align-items-center mb-4">
+          <div class="mr-auto mb-2 pr-2">
+            <h6 class="text-black fs-16 font-w600 mb-1"> {{ SOURCE?.data?.total || 0 }} utilisateurs </h6>
+            <ng-container *ngIf="!searchKeyword">
+              <span class="fs-14">Disponibles au total</span>
+            </ng-container>
+            <ng-container *ngIf="searchKeyword">
+              <span class="fs-14">Recherhe: <b class="text-orange"> {{searchKeyword}} </b> </span>
+            </ng-container>
+          </div>
+
+          <app-admin-menu from="utilisateur" [captureClick]="true" [active]="0">
+          </app-admin-menu>
+
+        </div>
+      </div>
+    </div>
+
+    <div class="row" *ngIf="SOURCE?.data?.data.length && !service.isLoading()">
+      <div *ngFor="let item of SOURCE?.data.data; let i=index" class="col-xl-3 col-lg-4 col-sm-6">
+        <div class="card overflow-hidden">
+          <div class="text-center p-3 overlay-box " style="background-image: url(assets/images/default.PNG);">
+            <div class="profile-photo">
+              <img *ngIf="!item?.image" width="100" src="assets/images/profile.png" class="rounded-circle"
+                alt="profile's image">
+              <img *ngIf="item?.image" width="100" class="card-img-top img-fluid"
+                [src]="service.getApiFileLocation()+item?.image?.url" class="rounded-circle"
+                alt="profile's image">
+            </div>
+            <h3 class="mt-3 mb-1 text-white handMe">
+              {{item.first_name+' '+item.name}}
+            </h3>
+            <p class="text-white mb-0">
+              {{item?.user_type?.name}}
+              <span *ngIf="item?.compte">{{ ' - '+item?.compte?.etat?.name }}</span>
+            </p>
+          </div>
+          <div class="card-footer border-0 mt-0">
+            <div class="dropdown dropup">
+              <button type="button" class="btn btn-light btn-lg btn-block" data-toggle="dropdown">
+                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                  <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                    <rect x="0" y="0" width="24" height="24" />
+                    <circle fill="#000000" cx="5" cy="12" r="2" />
+                    <circle fill="#000000" cx="12" cy="12" r="2" />
+                    <circle fill="#000000" cx="19" cy="12" r="2" />
+                  </g>
+                </svg>
+              </button>
+              <div class="dropdown-menu">
+                <!-- <a class="dropdown-item" [routerLink]="'/utilisateur/details/'+item?.id"> <i
+                    class="ti-layout-tab-window mr-2"></i> Détails
+                </a> -->
+                <a class="dropdown-item" (click)="initEditForm(item, i)">
+                  <i class="ti-pencil mr-2"></i> Modifier
+                </a>
+                <div *ngIf="!item?.compte && item?.user_type_id != 4" class="dropdown-divider"></div>
+                <!-- on ne peut pas créer un compte à un client -->
+                <a *ngIf="!item?.compte" (click)="initAccountForm(item, i)" class="dropdown-item">
+                  <i class="ti-user mr-2"></i> Créer un compte
+                </a>
+                <ng-container *ngIf="item?.compte && item?.user_type_id != 1 ">
+                  <a (click)="initMailForm(item, i)" class="dropdown-item">
+                    <i class="ti-email mr-2"></i> Modifier l'email
+                  </a>
+                  <a (click)="initPasswordForm(item, i)" class="dropdown-item">
+                    <i class="ti-lock mr-2"></i> Mot de passe
+                  </a>
+                  <a *ngIf="item?.compte?.etat?.id == 1 || item?.compte?.etat?.id == 2"
+                    (click)="initEtatForm(item, i, 3)" class="dropdown-item">
+                    <i class="ti-check mr-2"></i> Activer le compte
+                  </a>
+                  <a *ngIf="item?.compte?.etat?.id == 3" (click)="initEtatForm(item, i, 2)" class="dropdown-item">
+                    <i class="ti-na mr-2"></i> Suspendre le compte
+                  </a>
+                </ng-container>
+                <div *ngIf="item?.user_type.id != 1 && item?.id != profile?.personne?.id " class="dropdown-divider">
+                </div>
+                <a *ngIf="item?.user_type.id != 1 && item?.id != profile?.personne?.id " class="dropdown-item"
+                  data-toggle="modal" data-target="#confirmModal" (click)="initDelete(item?.id, i)">
+                  <i class="ti-trash mr-2"></i> Supprimer
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+    <app-loading *ngIf="service.isLoading()"></app-loading>
+  </div>
+
+</div>
+
+<!-- ADD BUTTON -->
+<div class="button-fixed-bottom-right">
+  <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary btn-circle btn-lg">
+    <i class="fas fa-plus-circle"></i>
+  </button>
+</div>
+
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="modal__form" data-backdrop="static">
+  <div
+    [ngClass]="{'modal-dialog modal-dialog-centered':true, 'modal-lg':forms.add || forms.edit, 'modal-md': forms.compte}"
+    role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"> {{modalTitle}} </h5>
+        <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+        </button>
+      </div>
+      <div class="modal-body profile-card">
+        <div *ngIf="forms.add" class="col-md-12">
+
+          <form [formGroup]="forms.add" (ngSubmit)="add()">
+            <!-- GENERAL -->
+            <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-black font-w600">General</span>
+              </div>
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="nom">Nom</label>
+                    <input type="text" formControlName="name" class="form-control" placeholder="Votre nom" id="nom">
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="first_name">Prénom</label>
+                    <input type="text" formControlName="first_name" class="form-control" placeholder="Votre prénom"
+                      id="first_name">
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label id="user_type_id">Profil</label>
+                    <select formControlName="user_type_id" class="form-control default-select" id="user_type_id">
+                      <ng-container *ngFor="let item of utilService.USER_TYPES">
+                        <option *ngIf="item.id == 2 || item.id == 3" [value]="item?.id">
+                          {{item?.name}}
+                        </option>
+                      </ng-container>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label id="user_type_id">Sexe</label>
+                    <select formControlName="gender_id" class="form-control default-select" id="gender_id">
+                      <option *ngFor="let item of utilService.GENDERS" [value]="item?.id">
+                        {{item?.name}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="text-center col-12">
+                <button type="submit" [disabled]="forms.add.invalid || requesting"
+                  class="btn btn-primary btn-rounded mb-2">
+                  <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                </button>
+              </div>
+            </div>
+
+          </form>
+
+        </div>
+
+        <div *ngIf="forms.edit" class="col-md-12">
+          <form [formGroup]="forms.edit" (ngSubmit)="edit()" class="form" role="form" autocomplete="off">
+
+            <!-- GENERAL -->
+            <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-black font-w600">General</span>
+              </div>
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="nom">Nom</label>
+                    <input type="text" formControlName="name" class="form-control" placeholder="Votre nom" id="nom">
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label for="first_name">Prénom</label>
+                    <input type="text" formControlName="first_name" class="form-control" placeholder="Votre prénom"
+                      id="first_name">
+                  </div>
+                </div>
+                <div *ngIf="profile?.user_type_id != currentItem.user_type_id" class="col-sm-6">
+                  <div class="form-group">
+                    <label id="user_type_id">Profil</label>
+                    <select formControlName="user_type_id" class="form-control default-select" id="user_type_id">
+                      <ng-container *ngFor="let item of utilService.USER_TYPES">
+                        <option *ngIf="item.id == 2 || item.id == 3" [value]="item?.id">
+                          {{item?.name}}
+                        </option>
+                      </ng-container>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label id="user_type_id">Sexe</label>
+                    <select formControlName="gender_id" class="form-control default-select" id="gender_id">
+                      <option *ngFor="let item of utilService.GENDERS" [value]="item?.id">
+                        {{item?.name}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+
+            <!-- LOCALISATION -->
+            <!-- <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-black font-w600">Localisation</span>
+              </div>
+              <div class="row">
+                <div class="col-xl-4 col-sm-6">
+                  <div class="form-group">
+                    <label id="country_id">Pays</label>
+                    <select formControlName="country_id" class="form-control default-select" id="pays_id"
+                      (change)="utilService.getCities($event.target.value)">
+                      <option *ngFor="let item of utilService.COUNTRIES" [value]="item?.id">
+                        {{item?.name}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-xl-4 col-sm-6">
+                  <div class="form-group">
+                    <label id="city_id">Ville</label>
+                    <select formControlName="city_id" class="form-control default-select" id="city_id">
+                      <option *ngFor="let item of utilService.CITIES" [value]="item?.id">
+                        {{item?.name}}
+                      </option>
+                    </select>
+                  </div>
+                </div>
+                <div class="col-xl-4 col-sm-6">
+                  <div class="form-group">
+                    <label for="address">Adresse</label>
+                    <input type="text" formControlName="address" class="form-control" placeholder="Votre adresse"
+                      id="address">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            
+            <div class="mb-3">
+              <div class="title mb-4"><span class="fs-18 text-black font-w600">CONTACT</span>
+              </div>
+              <div class="row">
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label>Teléphone</label>
+                    <div class="input-group input-icon mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text" id="basic-addon1"><i class="fa fa-phone"
+                            aria-hidden="true"></i></span>
+                      </div>
+                      <input type="text" formControlName="phone" class="form-control" placeholder="Téléphone 1">
+                    </div>
+                  </div>
+                </div>
+                <div class="col-sm-6">
+                  <div class="form-group">
+                    <label>Whatsapp</label>
+                    <div class="input-group input-icon mb-3">
+                      <div class="input-group-prepend">
+                        <span class="input-group-text" id="basic-addon2"><i class="fab fa-whatsapp"
+                            aria-hidden="true"></i></span>
+                      </div>
+                      <input type="text" formControlName="whatsapp" class="form-control" placeholder="Numéro">
+                    </div>
+                  </div>
+                </div>
+               
+
+              </div>
+            </div> -->
+
+            <div class="row">
+              <div class="col-sm-12 text-center">
+                <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                  class="btn btn-md btn-primary shadow-primary">
+                  {{'VALIDATE' | translate}}
+                  <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <div *ngIf="forms.compte" class="col-md-12">
+          <form [formGroup]="forms.compte" (ngSubmit)="compte()">
+            <!-- GENERAL -->
+            <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-primary font-w600">Identifiants</span>
+              </div>
+              <div class="row">
+                <div class="col-xl-6 col-sm-6">
+                  <div class="form-group">
+                    <label for="email">Email*</label>
+                    <input type="mail" formControlName="email" class="form-control" placeholder="obligatoire*"
+                      id="email">
+                  </div>
+                </div>
+                <div class="col-xl-6 col-sm-6">
+                  <div class="form-group">
+                    <label for="password">Mot de passe*</label>
+                    <input type="text" formControlName="password" class="form-control" placeholder="obligatoire*"
+                      id="password">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="text-center col-12">
+                <button type="submit" [disabled]="forms.compte.invalid || requesting"
+                  class="btn btn-primary btn-rounded mb-2">
+                  <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div *ngIf="forms.mail" class="col-md-12">
+          <form [formGroup]="forms.mail" (ngSubmit)="mail()">
+            <!-- GENERAL -->
+            <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-primary font-w600">Identifiants</span>
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label for="email">Email*</label>
+                    <input type="mail" formControlName="email" class="form-control" placeholder="obligatoire*"
+                      id="email">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="text-center col-12">
+                <button type="submit" [disabled]="forms.mail.invalid || requesting"
+                  class="btn btn-primary btn-rounded mb-2">
+                  <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+        <div *ngIf="forms.password" class="col-md-12">
+          <form [formGroup]="forms.password" (ngSubmit)="password()">
+            <!-- GENERAL -->
+            <div class="mb-5">
+              <div class="title mb-4"><span class="fs-18 text-primary font-w600">Sécurité</span>
+              </div>
+              <div class="row">
+                <div class="col-12">
+                  <div class="form-group">
+                    <label for="password">Mot de passe*</label>
+                    <input type="text" formControlName="password" class="form-control" placeholder="obligatoire*"
+                      id="password">
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="row">
+              <div class="text-center col-12">
+                <button type="submit" [disabled]="forms.password.invalid || requesting"
+                  class="btn btn-primary btn-rounded mb-2">
+                  <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                </button>
+              </div>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+
+<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
+  aria-labelledby="confirmModal" aria-hidden="true">
+  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-body py-4">
+        <p class="text-center">
+          Voulez-vous vraiment supprimer cet élément ?
+        </p>
+        <div class="mt-2 text-center">
+          <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+          <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+            (click)="delete('#confirmModal')">
+            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

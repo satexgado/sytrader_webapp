@@ -1,0 +1,35 @@
+.card-body {
+    padding: 0.5rem;
+}
+
+td > select.form-control { 
+    height: 38px;
+}
+
+
+.search-result{
+    position: absolute;
+    z-index: 5;
+    background-color: #fff;
+    width: 100%;
+}
+
+.error{
+    background-color: #ffb3b3;
+}
+
+.border-radius-0{
+    border-radius: 0px;
+}
+
+.content-body .container-fluid{
+    padding-top: 2px;
+}
+.customer-and-product-block{
+    position:fixed;
+    z-index: 1;
+}
+
+.product-cart-block{
+    margin-top: 8%;
+}

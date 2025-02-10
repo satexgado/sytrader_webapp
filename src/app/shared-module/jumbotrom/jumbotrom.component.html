@@ -1,0 +1,12 @@
+<section class="page-header" style="background-image: url(assets/images/backgrounds/page-header-contact.jpg);">
+  <div class="container">
+    <h2> {{title}} </h2>
+    <ul class="thm-breadcrumb list-unstyled">
+      <li><a routerLink="">Accueil</a></li>
+      <ng-container *ngIf="links?.length">
+        <li *ngFor="let item of links"><a [routerLink]="item?.url"> {{item?.name}} </a></li>
+      </ng-container>
+      <li *ngIf="!links?.length"><span> {{title}} </span></li>
+    </ul><!-- /.thm-breadcrumb -->
+  </div><!-- /.container -->
+</section><!-- /.page-header -->

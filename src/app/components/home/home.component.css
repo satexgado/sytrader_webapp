@@ -1,0 +1,67 @@
+.welcomeMessage{
+  font-size: 250%;
+  color: #ffffff;
+  margin-top: 8%;
+  font-weight: bolder;
+}
+
+.media i{
+  font-size:  36px;
+  color: #ffffff;
+}
+
+
+.astuce_icon{
+  font-size:  60px;
+  color: #ffffff;
+}
+
+
+.welcomeMessage {
+  font-size: 250%;
+  color: #ffffff;
+  margin-top: 8%;
+  font-weight: bolder;
+}
+
+.media i {
+  font-size: 36px;
+  color: #fff;
+}
+
+.media p {
+  color: #cccccc;
+}
+
+.media h3, .media h4 {
+  color: #fff;
+}
+
+
+.widget-stat[class*="bg-"] .media>span {
+  background-color: rgb(255, 255, 255);
+  color: #fff;
+}
+
+.widget-stat:hover {
+  cursor: pointer;
+}
+
+
+.astuce_icon {
+  font-size: 60px;
+  color: rgb(255, 255, 255)
+}
+
+.icon{
+  font-size: 200%;
+  margin-right: 5%;
+}
+
+.chiffre{
+  font-size: 3.5em;
+}
+
+.counter{
+  font-size: 1.2em;
+}

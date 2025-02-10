@@ -1,0 +1,655 @@
+<app-header [title]="'Mon profil'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+  <div class="container">
+
+    <div class="row">
+      <div class="col-xl-4">
+        <div class="row">
+          <div class="col-xl-12 col-lg-6">
+            <div class="card  flex-lg-column flex-md-row ">
+              <div class="card-body card-body  text-center border-bottom profile-bx">
+                <div (click)="editImage()" class="profile-image mb-4 handMe">
+                  <ng-container *ngIf="profile.user_type_id == 2">
+                    <img *ngIf="!profile?.advertiser?.image" src="assets/images/profile.png" class="rounded-circle"
+                      alt="profile's image">
+                    <img *ngIf="profile?.advertiser?.image" class="card-img-top img-fluid"
+                      [src]="service.getApiFileLocation()+profile?.advertiser?.image?.url" class="rounded-circle"
+                      alt="profile's image">
+                  </ng-container>
+
+                  <ng-container *ngIf="profile.user_type_id != 2">
+                    <img *ngIf="!profile?.personne?.image" src="assets/images/profile.png" class="rounded-circle"
+                      alt="profile's image">
+                    <img *ngIf="profile?.personne?.image" class="card-img-top img-fluid"
+                      [src]="service.getApiFileLocation()+profile?.personne?.image?.url" class="rounded-circle"
+                      alt="profile's image">
+                  </ng-container>
+
+                </div>
+                <h4 class="fs-22 text-black mb-1">
+                  <ng-container *ngIf="profile?.user_type_id == 2">
+                    {{profile?.advertiser?.name}}
+                  </ng-container>
+                  <ng-container *ngIf="profile?.user_type_id != 2">
+                    {{profile?.personne?.first_name}}
+                  </ng-container>
+                </h4>
+                <p class="mb-0"> {{profile?.user_type?.name}} </p>
+              </div>
+              <div class="card-body  border-left">
+                <div *ngIf="profile?.personne?.phone" class="d-flex mb-3 align-items-center">
+                  <a class="contact-icon mr-3" href="tel:{{profile?.personne?.phone}}">
+                    <i class="fa fa-phone"></i>
+                  </a>
+                  <span class="text-black"> {{profile?.personne?.phone}} </span>
+                </div>
+                <div class="d-flex mb-1 align-items-center">
+                  <a class="contact-icon mr-3" href="mailto:{{profile?.personne?.email}}">
+                    <i class="ti-email"></i>
+                  </a>
+                  <span class="text-black"> {{profile?.email}} </span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="col-xl-8">
+        <div class="card">
+          <div class="card-body">
+            <div class="profile-tab">
+              <div class="custom-tab-1">
+                <ul class="nav nav-tabs">
+                  <li class="nav-item">
+                    <a href="#about" data-toggle="tab" class="nav-link active show">A propos</a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="#profile-settings" data-toggle="tab" class="nav-link">Modifier</a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="#email" data-toggle="tab" class="nav-link">E-mail</a>
+                  </li>
+                  <li class="nav-item">
+                    <a href="#password" data-toggle="tab" class="nav-link">Mot de passe</a>
+                  </li>
+                  <li (click)="editImage()" class="nav-item">
+                    <a class="nav-link">
+                      Photo
+                    </a>
+                  </li>
+                </ul>
+                <div class="tab-content">
+                  <div id="about" class="tab-pane fade active show">
+                    <div class="profile-about-me mb-4">
+                      <div class="pt-4 border-bottom-1 pb-3">
+                        <h4 class="text-primary">Bienvenue</h4>
+                        <p class="mb-2">
+                          Ici vous pouvez modifier votre profil très facilement, changer votre mot de passe ou votre
+                          email, consulter l'essentiel de votre activité, et gérer vos options de sécurité en toute
+                          simplicité.
+                        </p>
+                      </div>
+                    </div>
+                    <!-- PERSONNEL -->
+                    <div class="profile-personal-info mb-4">
+                      <h4 class="text-primary mb-4">
+                        <ng-container *ngIf="profile.user_type_id == 2">
+                          Informations de l'entreprise
+                        </ng-container>
+                        <ng-container *ngIf="profile.user_type_id != 2">
+                          Informations Personnelles
+                        </ng-container>
+                      </h4>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                <ng-container *ngIf="profile.user_type_id == 2">
+                                  Désignation
+                                </ng-container>
+                                <ng-container *ngIf="profile.user_type_id != 2">
+                                  Nom
+                                </ng-container>
+                                <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span>
+                                {{profile?.personne?.name || profile?.advertiser?.name }}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div *ngIf="profile.user_type_id != 2" class="col-6">
+                          <div class="row mb-4 mb-2 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Date naiss. <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span *ngIf="profile?.personne?.birth_date"> {{profile?.personne?.birth_date |
+                                date:'mediumDate'}}</span>
+                              <span *ngIf="!profile?.personne?.birth_date"> Non spécifiée </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div *ngIf="profile.user_type_id === 2" class="col-6">
+                          <div class="row mb-4 mb-2 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Secteur <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.advertiser?.domain?.name}}</span>
+                            </div>
+                          </div>
+                        </div>
+
+                      </div>
+                      <div class="row">
+                        <div *ngIf="profile.user_type_id != 2" class="col-6">
+                          <div class="row mb-4 mb-2 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Prénom <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.personne?.first_name}} </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div *ngIf="profile.user_type_id != 2" class="row mb-4 mb-2 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Age <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span *ngIf="profile?.personne?.birth_date">
+                                {{profile?.personne?.birth_date | age }}
+                              </span>
+                              <span *ngIf="!profile?.personne?.birth_date">
+                                Non spécifiée
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div *ngIf="profile.user_type_id != 2" class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Sexe <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.personne?.gender?.name}} </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div *ngIf="profile.user_type_id != 2" class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Profession <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.personne?.occupation?.name }} </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- LOCALISATION -->
+                    <div class="profile-personal-info mb-4">
+                      <h4 class="text-primary mb-4">Localisation</h4>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Pays <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span>
+                                {{profile?.personne?.country?.name || profile?.advertiser?.country?.name}}
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Adresse <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.personne?.address || profile?.advertiser?.address}} </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Localité <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.personne?.city?.name || profile?.advertiser?.city?.name }} </span>
+                            </div>
+                          </div>
+                        </div>
+
+
+                      </div>
+
+                    </div>
+                    <!-- CONTACT USER -->
+                    <div *ngIf="profile.user_type_id != 2" class="profile-personnal mb-4">
+                      <h4 class="text-primary mb-4">Contact</h4>
+                      <div class="d-flex mb-3 justify-content-around">
+                        <div class="d-flex mb-3 align-items-center">
+                          <a class="contact-icon mr-3" href="tel:{{profile?.personne?.phone}}">
+                            <i class="text-info fa fa-phone"></i>
+                          </a>
+                          <span class="text-black"> {{profile?.personne?.phone}} </span>
+                        </div>
+                        <div class="d-flex mb-3 align-items-center">
+                          <a *ngIf="profile?.personne?.whatsapp" class="contact-icon mr-3"
+                            href="https://api.whatsapp.com/send?phone={{profile?.personne?.country?.indicatif+profile?.personne?.whatsapp}}&text=Bonjour {{profile?.personne?.first_name}}">
+                            <i class="text-success fab fa-whatsapp"></i>
+                          </a>
+                          <a *ngIf="!profile?.personne?.whatsapp" class="contact-icon mr-3">
+                            <i class="text-success fab fa-whatsapp"></i>
+                          </a>
+                          <span *ngIf="profile?.personne?.whatsapp" class="text-black"> {{profile?.personne?.whatsapp}}
+                          </span>
+                          <span *ngIf="!profile?.personne?.whatsapp" class="text-black"> Non specifié </span>
+                        </div>
+                        <div class="d-flex mb-3 align-items-center">
+                          <a class="contact-icon mr-3" href="mailto:{{profile?.personne?.email}}">
+                            <i class="text-warning ti-email"></i>
+                          </a>
+                          <span class="text-black"> {{profile?.email}} </span>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- CONTACT ADVERTISER -->
+                    <div *ngIf="profile.user_type_id == 2" class="profile-personnal mb-4">
+                      <h4 class="text-primary mb-4">Contact</h4>
+                      <div class="d-flex mb-3 justify-content-around">
+                        <div class="d-flex mb-3 align-items-center">
+                          <a class="contact-icon mr-3" href="tel:{{profile?.advertiser?.phone}}">
+                            <i class="text-info fa fa-phone"></i>
+                          </a>
+                          <span class="text-black"> {{profile?.advertiser?.phone}} </span>
+                        </div>
+                        <div class="d-flex mb-3 align-items-center">
+                          <a *ngIf="profile?.advertiser?.whatsapp" class="contact-icon mr-3"
+                            href="https://api.whatsapp.com/send?phone={{profile?.advertiser?.country?.indicatif+profile?.advertiser?.whatsapp}}&text=Bonjour {{profile?.advertiser?.first_name}}">
+                            <i class="text-success fab fa-whatsapp"></i>
+                          </a>
+                          <a *ngIf="!profile?.advertiser?.whatsapp" class="contact-icon mr-3">
+                            <i class="text-success fab fa-whatsapp"></i>
+                          </a>
+                          <span *ngIf="profile?.advertiser?.whatsapp" class="text-black">
+                            {{profile?.advertiser?.whatsapp}}
+                          </span>
+                          <span *ngIf="!profile?.advertiser?.whatsapp" class="text-black"> Non specifié </span>
+                        </div>
+                        <div class="d-flex mb-3 align-items-center">
+                          <a class="contact-icon mr-3" href="mailto:{{profile?.advertiser?.email}}">
+                            <i class="text-warning ti-email"></i>
+                          </a>
+                          <span class="text-black"> {{profile?.email}} </span>
+                        </div>
+                      </div>
+                    </div>
+                    <!-- ETAT DU COMPTE COMPTE -->
+                    <div class="profile-personal-info mb-4">
+                      <h4 class="text-primary mb-4">Compte</h4>
+                      <div class="row">
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Profil <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.user_type?.name}} </span>
+                            </div>
+                          </div>
+                        </div>
+                        <div class="col-6">
+                          <div class="row mb-4 mb-5 mb-sm-2">
+                            <div class="col-sm-5">
+                              <h5 class="f-w-500">
+                                Etat <span class="float-right d-none d-sm-block">:</span>
+                              </h5>
+                            </div>
+                            <div class="col-sm-7">
+                              <span> {{profile?.etat?.name || "Actif" }} </span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+                  </div>
+
+                  <div id="profile-settings" class="tab-pane fade">
+                    <div class="row pt-3">
+                      <div class="col-xl-12">
+                        <div class="card profile-card">
+                          <div class="card-header flex-wrap border-0 pb-0">
+                            <h3 class="fs-24 text-black font-w600 mr-auto mb-2 pr-3 text-center">Modification du profil
+                            </h3>
+                          </div>
+                          <div class="card-body">
+
+                            <form *ngIf="forms.personne" [formGroup]="forms.personne" (ngSubmit)="updatePersonne()">
+                              <!-- GENERAL -->
+                              <div class="mb-5">
+                                <div class="title mb-4"><span class="fs-18 text-black font-w600">General</span>
+                                </div>
+                                <div class="row">
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label for="nom">Nom</label>
+                                      <input type="text" formControlName="name" class="form-control"
+                                        placeholder="Votre nom" id="nom">
+                                    </div>
+                                  </div>
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label for="first_name">Prénom</label>
+                                      <input type="text" formControlName="first_name" class="form-control"
+                                        placeholder="Votre prénom" id="first_name">
+                                    </div>
+                                  </div>
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label id="gender_id">Sexe</label>
+                                      <select formControlName="gender_id" class="form-control default-select"
+                                        id="gender_id">
+                                        <option *ngFor="let item of utilService.GENDERS" [value]="item?.id">
+                                          {{item?.name}}
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </div>
+
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <label for="birth_date">Date de naissance</label>
+                                      <input type="date" formControlName="birth_date" class="form-control"
+                                        id="birth_date">
+                                    </div>
+                                  </div>
+                                
+
+                                </div>
+                              </div>
+                            
+                              <!-- LOCALISATION -->
+                              <div class="mb-5">
+                                <div class="title mb-4"><span class="fs-18 text-black font-w600">Localisation</span>
+                                </div>
+                                <div class="row">
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label id="country_id">Pays</label>
+                                      <select formControlName="country_id" class="form-control default-select"
+                                        id="pays_id" (change)="utilService.getCities($event.target.value)">
+                                        <option *ngFor="let item of utilService.COUNTRIES" [value]="item?.id">
+                                          {{item?.name}}
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label id="city_id">Ville</label>
+                                      <select formControlName="city_id" class="form-control default-select"
+                                        id="city_id">
+                                        <option *ngFor="let item of utilService.CITIES" [value]="item?.id">
+                                          {{item?.name}}
+                                        </option>
+                                      </select>
+                                    </div>
+                                  </div>
+                                  <div class="col-xl-4 col-sm-6">
+                                    <div class="form-group">
+                                      <label for="address">Adresse</label>
+                                      <input type="text" formControlName="address" class="form-control"
+                                        placeholder="Votre adresse" id="address">
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <!-- CONTACT -->
+                              <div class="mb-3">
+                                <div class="title mb-4"><span class="fs-18 text-black font-w600">CONTACT</span>
+                                </div>
+                                <div class="row">
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <label>Teléphone</label>
+                                      <div class="input-group input-icon mb-3">
+                                        <div class="input-group-prepend">
+                                          <span class="input-group-text" id="basic-addon1"><i class="fa fa-phone"
+                                              aria-hidden="true"></i></span>
+                                        </div>
+                                        <input type="text" formControlName="phone" class="form-control"
+                                          placeholder="Téléphone 1">
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <label>Whatsapp</label>
+                                      <div class="input-group input-icon mb-3">
+                                        <div class="input-group-prepend">
+                                          <span class="input-group-text" id="basic-addon2"><i class="fab fa-whatsapp"
+                                              aria-hidden="true"></i></span>
+                                        </div>
+                                        <input type="text" formControlName="whatsapp" class="form-control"
+                                          placeholder="Numéro">
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <label>Facebook</label>
+                                      <div class="input-group input-icon mb-3">
+                                        <div class="input-group-prepend">
+                                          <span class="input-group-text" id="basic-addon2"><i class="fab fa-facebook"
+                                              aria-hidden="true"></i></span>
+                                        </div>
+                                        <input type="text" formControlName="facebook" class="form-control"
+                                          placeholder="Lien du profil">
+                                      </div>
+                                    </div>
+                                  </div>
+                                  <div class="col-sm-6">
+                                    <div class="form-group">
+                                      <label>Instagram</label>
+                                      <div class="input-group input-icon mb-3">
+                                        <div class="input-group-prepend">
+                                          <span class="input-group-text" id="basic-addon2"><i class="fab fa-instagram"
+                                              aria-hidden="true"></i></span>
+                                        </div>
+                                        <input type="text" formControlName="instagram" class="form-control"
+                                          placeholder="Lien du profil">
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="text-center col-12">
+                                  <button type="submit" [disabled]="forms.personne.invalid || requesting"
+                                    class="btn btn-primary btn-rounded mb-2">
+                                    <i *ngIf="requestings.info" class="fas fa-spinner fa-spin"></i> Enregistrer
+                                  </button>
+                                </div>
+                              </div>
+
+                            </form>
+
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="email" class="tab-pane fade">
+                    <div class="row pt-3">
+                      <div class="col-xl-12">
+                        <div class="card profile-card">
+                          <div class="card-header flex-wrap border-0 pb-0">
+                            <h3 class="fs-24 text-black font-w600 mr-auto mb-2 pr-3 text-center">
+                              Modification de l'adresse email
+                            </h3>
+                          </div>
+                          <div class="card-body">
+                            <form [formGroup]="forms.mail" (ngSubmit)="updateMail()">
+
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Email</label>
+                                  <input type="email" formControlName="email" placeholder="Nouvelle adresse email"
+                                    class="form-control">
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>Mot de passe actuel</label>
+                                  <input type="password" formControlName="current_password"
+                                    placeholder="Votre mot de passe actuel" class="form-control">
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="text-center col-12">
+                                  <button type="submit" [disabled]="forms.mail.invalid || requesting"
+                                    class="btn btn-primary btn-rounded mb-2">
+                                    <i *ngIf="requestings.mail" class="fas fa-spinner fa-spin"></i> Valider
+                                  </button>
+                                </div>
+                              </div>
+
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div id="password" class="tab-pane fade">
+                    <div class="row pt-3">
+                      <div class="col-xl-12">
+                        <div class="card profile-card">
+                          <div class="card-header flex-wrap border-0 pb-0">
+                            <h3 class="fs-24 text-black font-w600 mr-auto mb-2 pr-3 text-center">
+                              Modification de votre mot de passe
+                            </h3>
+                          </div>
+                          <div class="card-body">
+                            <form [formGroup]="forms.pass" (ngSubmit)="updatePassword()">
+
+                              <div class="form-row">
+                                <div class="form-group col-md-6">
+                                  <label>Nouveau mot de passe</label>
+                                  <input type="text" formControlName="password" placeholder="nouveau"
+                                    class="form-control">
+                                </div>
+                                <div class="form-group col-md-6">
+                                  <label>Mot de passe actuel</label>
+                                  <input type="password" formControlName="current_password" placeholder="actuel"
+                                    class="form-control">
+                                </div>
+                              </div>
+
+                              <div class="form-group">
+                                <div class="custom-control custom-checkbox">
+                                  <input type="checkbox" formControlName="logout_all_devices"
+                                    class="custom-control-input" id="gridCheck">
+                                  <label class="custom-control-label" for="gridCheck">
+                                    Me deconnecter de tous les appareils</label>
+                                </div>
+                              </div>
+
+                              <div class="row">
+                                <div class="text-center col-12">
+                                  <button type="submit" [disabled]="forms.pass.invalid || requesting"
+                                    class="btn btn-primary btn-rounded mb-2">
+                                    <i *ngIf="requestings.pass" class="fas fa-spinner fa-spin"></i> Valider
+                                  </button>
+                                </div>
+                              </div>
+
+                            </form>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+<app-footer></app-footer>
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="modal__file" data-backdrop="static">
+  <div class="modal-dialog modal-dialog-centered" role="document">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title"> Photo du profil </h5>
+      </div>
+      <div class="modal-body">
+
+        <div class="row">
+          <div class="col-md-12">
+            <!-- <h5 class="text-center"> Une seule image autorisée </h5> -->
+            <app-file-manager *ngIf="currentItem" [fileConfig]="fileConfig"> </app-file-manager>
+
+            <p class="text-center">
+              <button (click)="insertImageInTemplate()" class="btn btn-md btn-primary ">Terminer</button>
+            </p>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>

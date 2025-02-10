@@ -1,0 +1,363 @@
+<app-header [title]="'Décaissements'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container">
+
+        <div class="row">
+            <div class="col-xl-12 col-xxl-12">
+                <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
+
+                    <div *ngIf="STATS" class="col-12">
+                        <div class="row">
+                            <div class="col-md-3">
+                                <div class="widget-stat card">
+                                    <div class="card-body p-4">
+                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h3> {{STATS.gmd | money}} GMD</h3>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar progress-animated bg-primary" style="width: 80%">
+                                            </div>
+                                        </div>
+                                        <small> cette année </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="widget-stat card">
+                                    <div class="card-body p-4">
+                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h3> {{STATS.xof | money}} XOF</h3>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar progress-animated bg-warning" style="width: 80%">
+                                            </div>
+                                        </div>
+                                        <small> Cette année </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="widget-stat card">
+                                    <div class="card-body p-4">
+                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h3> {{STATS.euro | money}} Є</h3>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar progress-animated bg-info" style="width: 20%">
+                                            </div>
+                                        </div>
+                                        <small> Cette année </small>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="widget-stat card">
+                                    <div class="card-body p-4">
+                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h3> {{STATS.usd | money}} $</h3>
+                                        <div class="progress mb-2">
+                                            <div class="progress-bar progress-animated bg-primary" style="width: 15%">
+                                            </div>
+                                        </div>
+                                        <small> Cette année </small>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
+                                <thead>
+                                    <tr class="border-top-primary">
+                                        <th> <i class="ti-user"></i> PAR </th>
+                                        <th> RAISON </th>
+                                        <th> MONTANT </th>
+                                        <th> DATE </th>
+                                        <th> DESCRIPTION </th>
+                                        <th> ACTIONS </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of SOURCE.data.data; let i=index">
+                                        <td class="text-primary"> {{item?.author?.first_name}} </td>
+                                        <td> {{item?.category?.name}} </td>
+                                        <td class="text-danger"> - {{item?.amount | money}} {{item?.currency?.symbol}}
+                                        </td>
+                                        <td> {{item?.period | date: 'mediumDate'}} </td>
+                                        <td>
+                                            {{item?.description}}
+                                        </td>
+                                        <td>
+                                            <div *ngIf="item?.expense_category_id != 5" class="dropdown dropup">
+                                                <button type="button" class="btn btn-light btn-lg"
+                                                    data-toggle="dropdown">
+                                                    <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                                                        <g stroke="none" stroke-width="1" fill="none"
+                                                            fill-rule="evenodd">
+                                                            <rect x="0" y="0" width="24" height="24" />
+                                                            <circle fill="#000000" cx="5" cy="12" r="2" />
+                                                            <circle fill="#000000" cx="12" cy="12" r="2" />
+                                                            <circle fill="#000000" cx="19" cy="12" r="2" />
+                                                        </g>
+                                                    </svg>
+                                                </button>
+                                                <div class="dropdown-menu">
+                                                    <a (click)="initEditForm(item, i)" class="dropdown-item"> <i
+                                                            class="ti-pencil mr-2"></i>
+                                                        Modifier
+                                                    </a>
+                                                    <!-- <div class="dropdown-divider"></div>
+                                                    <a *ngIf="item?.fund_id || item?.currency_id" (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                        data-target="#modal__flat" class="dropdown-item">
+                                                        <i class="ti-trash mr-2"></i> Supprimer
+                                                    </a> -->
+                                                </div>
+                                            </div>
+                                        </td>
+
+                                </tbody>
+                            </table>
+                        </div>
+
+                    </div>
+
+                    <app-pagination *ngIf="!service.isLoading()"></app-pagination>
+                </div>
+            </div>
+
+            <div class="col-xl-12 col-xxl-12">
+                <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+                <app-loading *ngIf="service.isLoading()"></app-loading>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- ADD BUTTON -->
+    <div class="button-fixed-bottom-right">
+        <button title="Créer ou ajouter" (click)="initAddForm()" type="button"
+            class="btn btn-primary btn-circle btn-lg">
+            <i class="fas fa-plus-circle"></i>
+        </button>
+    </div>
+
+
+    <!-- ADD MODAL -->
+    <div class="modal fade" id="modal__form" data-backdrop="static">
+        <div class="modal-dialog modal-md" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"> {{modalTitle}} </h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+
+                    <div *ngIf="forms.add" class="col-md-12">
+                        <div class="basic-form">
+                            <form [formGroup]="forms.add" (ngSubmit)="add()">
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label> Raison* </label>
+                                        <select formControlName="expense_category_id"
+                                            (change)="onSelectExpenseCategory($event)" class="form-control">
+                                            <option></option>
+                                            <option *ngFor="let item of utilService.EXPENSE_TYPES" [value]="item?.id">
+                                                {{item?.name}}</option>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label> Date* </label>
+                                        <input formControlName="period" type="date" class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label> Provenance* </label>
+                                        <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
+                                            class="form-control">
+                                            <optgroup label="CAISSES PRINCIPALES">
+                                                <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                    <option [value]="item?.id">
+                                                        {{item?.name}} ( {{item?.balance | money }} {{item?.symbol}} )
+                                                    </option>
+                                                </ng-container>
+                                            </optgroup>
+                                            <optgroup label="CAISSES CREEES">
+                                                <ng-container *ngFor="let item of utilService.FUNDS_LIST">
+                                                    <option [value]="'-'+item?.id">
+                                                        {{item?.name}} ({{item?.balance | money }}
+                                                        {{item?.currency?.symbol}})
+                                                    </option>
+                                                </ng-container>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label> Montant* </label>
+                                        <input formControlName="amount" (keyup)="onSettingAmount($event)"
+                                            (change)="onSettingAmount($event)" type="number" min="1"
+                                            class="form-control">
+                                    </div>
+
+                                    <ng-container *ngIf="expense_category_id == 5">
+                                        <div class="form-group col-md-6">
+                                            <label> Caisse de destination * </label>
+                                            <select formControlName="fund_id" (change)="onSelectFundDestination($event)"
+                                                class="form-control">
+                                                <option></option>
+                                                <option *ngFor="let item of utilService.FUNDS_LIST" [value]="item?.id">
+                                                    {{item?.name}} ({{item?.currency?.symbol}})
+                                                </option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group col-md-6">
+                                            <label> MONTANT A RECEVOIR </label>
+                                            <input type="text" class="form-control bg-light"
+                                                [value]="(converted_amount | money)+ ' '+(destination_fund?.currency?.symbol || '')"
+                                                disabled>
+                                        </div>
+                                    </ng-container>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Description (facultatif) </label>
+                                        <textarea formControlName="description" class="form-control"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+
+                                <div *ngIf="expense_category_id == 5" class="form-row">
+                                    <div class="form-group col-md-12 bg-light p-1 text-center">
+                                        <b class="text-bold">ATTENTION</b> <br>
+                                        <span class="text-danger">
+                                            Ce transfert de fond entre caisse ne pourra plus être modifié par la suite.
+                                        </span>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12 text-center">
+                                        <button [disabled]="forms.add.invalid || requesting" type="submit"
+                                            class="btn btn-primary shadow-primary">
+                                            {{'ADD' | translate}}
+                                            <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div *ngIf="forms.edit" class="col-md-12">
+                        <div class="basic-form">
+                            <form [formGroup]="forms.edit" (ngSubmit)="edit()">
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label> Raison* </label>
+                                        <select formControlName="expense_category_id"
+                                            (change)="onSelectExpenseCategory($event)" class="form-control">
+                                            <option></option>
+                                            <ng-container *ngFor="let item of utilService.EXPENSE_TYPES">
+                                                <option *ngIf="item?.id != 5" [value]="item?.id">
+                                                    {{item?.name}}
+                                                </option>
+                                            </ng-container>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label> Date* </label>
+                                        <input formControlName="period" type="date" class="form-control">
+                                    </div>
+                                </div>
+
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-6">
+                                        <label> Provenance* </label>
+                                        <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
+                                            class="form-control">
+                                            <optgroup label="CAISSES PRINCIPALES">
+                                                <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                    <option [value]="item?.id">
+                                                        {{item?.name}} ( {{item?.balance | money }} {{item?.symbol}} )
+                                                    </option>
+                                                </ng-container>
+                                            </optgroup>
+                                            <optgroup label="CAISSES CREEES">
+                                                <ng-container *ngFor="let item of utilService.FUNDS_LIST">
+                                                    <option [value]="'-'+item?.id">
+                                                        {{item?.name}} ({{item?.balance | money }}
+                                                        {{item?.currency?.symbol}})
+                                                    </option>
+                                                </ng-container>
+                                            </optgroup>
+                                        </select>
+                                    </div>
+
+                                    <div class="form-group col-md-6">
+                                        <label> Montant* </label>
+                                        <input formControlName="amount" (keyup)="onSettingAmount($event)"
+                                            (change)="onSettingAmount($event)" type="number" min="1"
+                                            class="form-control">
+                                    </div>
+                                </div>
+
+                                <div class="form-row">
+                                    <div class="form-group col-md-12">
+                                        <label> Description (facultatif) </label>
+                                        <textarea formControlName="description" class="form-control"
+                                            rows="3"></textarea>
+                                    </div>
+                                </div>
+
+                                <div class="row">
+                                    <div class="col-sm-12 text-center">
+                                        <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                                            class="btn btn-primary shadow-primary">
+                                            {{'VALIDATE' | translate}}
+                                            <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE Modal-->
+    <div class="modal fade" id="modal__flat" data-backdrop="static" tabindex="-1" role="dialog"
+        aria-labelledby="modal__flat" aria-hidden="true">
+        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-body py-4">
+                    <p class="text-center">
+                        Voulez-vous vraiment supprimer cet élement ?
+                    </p>
+                    <div class="mt-2 text-center">
+                        <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                        <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                            (click)="delete('#modal__flat', false, 'get_stat')">
+                            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>

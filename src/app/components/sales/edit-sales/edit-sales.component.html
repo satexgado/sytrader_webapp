@@ -1,0 +1,209 @@
+<app-header *ngIf="!customer" [title]="'Modification de la facturation'"></app-header>
+<app-header *ngIf="customer" [title]="'Modification de la facturation de '+customer?.name"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+    <div class="container-fluid">
+        <div *ngIf="!requestings.get_by_id && service.single && utilService.CUSTOMERS?.length && utilService.PRODUCTS?.length" class="row">
+            <!-- START CUSTOMER AND PRODUCT -->
+            <div class="col-md-12 customer-and-product-block">
+                <div class="card shadow bg-light border mb-3 border-radius-0">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="form-group col-md-4">
+                                <ng-multiselect-dropdown id="customer" (onSelect)="onSelectCustomer($event)"
+                                    [placeholder]="'Selectionner un client'" [settings]="dropdownSettings"
+                                    [data]="utilService.CUSTOMERS">
+                                </ng-multiselect-dropdown>
+                            </div>
+
+                            <div class="form-group col-md-8">
+                                <app-product-search-input
+                                    (product)="onSelectProduct($event)"></app-product-search-input>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END CUSTOMER AND PRODUCT -->
+            <!-- START OF CART CONFIGURATION -->
+            <div class="col-md-12 product-cart-block">
+                <div class="card shadow">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-12">
+                                <div class="col-md-12">
+                                    <div class="table-responsive">
+                                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                            id="example-5">
+                                            <thead>
+                                                <tr class="border-top-primary">
+                                                    <th> ARTICLE </th>
+                                                    <th> STOCK </th>
+                                                    <th> CONDITIO. </th>
+                                                    <th> QUANTITE </th>
+                                                    <th> P.UNITAIRE </th>
+                                                    <th> S.TOTAL </th>
+                                                    <th> <i class="fas fa-cog"></i> </th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                <tr *ngFor="let item of cart; let i=index"
+                                                    [ngClass]="{'error': item?.stock_error}">
+                                                    <td>{{item?.name}} </td>
+                                                    <td>
+
+                                                        <ng-container *ngIf="item?.children_count">
+                                                            Magazin:
+                                                            <b
+                                                                [ngClass]="{'text-success': item?.stock>0, 'text-danger': item?.stock<=0}">
+                                                                {{item?.stock | money}} pcs
+                                                            </b>
+                                                        </ng-container>
+                                                        <ng-container *ngIf="!item?.children_count">
+                                                            <span>
+                                                                Entrepôt: <b
+                                                                    [ngClass]="{'text-success': item?.stock>0, 'text-danger': item?.stock<=0}">{{(item?.stock
+                                                                    | packageQuantity:
+                                                                    item?.article_per_package) |
+                                                                    money }} cts</b>
+                                                            </span> <br>
+                                                            <span>
+                                                                Magazin:
+                                                                <b
+                                                                    [ngClass]="{'text-success': item?.magazin_stock>0, 'text-danger': item?.magazin_stock<=0}">
+                                                                    {{item?.magazin_stock | money}} pcs
+                                                                </b>
+                                                            </span>
+                                                        </ng-container>
+                                                    </td>
+                                                    <td>
+                                                        <select autofocusnow="i==0"
+                                                            (change)="onSelectPackaging($event, i)" class="form-control"
+                                                            id="packaging_select">
+                                                            <option *ngIf="!item?.selected_price"></option>
+                                                            <!-- NE MONTRE LE PACKAGING QUE SI LEUR PRIX EXISTE -->
+                                                            <ng-container
+                                                                *ngFor="let sub_item of utilService.PACKAGING_AND_PRICES">
+                                                                <!-- retail -->
+                                                                <option *ngIf="sub_item.id == 10 && item.retail_price>=0"
+                                                                    [value]="sub_item?.meta"
+                                                                    [selected]="sub_item.id == item?.packaging_id ">
+                                                                    {{sub_item?.meta}}
+                                                                </option>
+                                                                <!-- Carton -->
+                                                                <option
+                                                                    *ngIf="sub_item.id == 11 && item.wholesale_selling_price>=0"
+                                                                    [value]="sub_item?.meta"
+                                                                    [selected]="sub_item.id == item?.packaging_id ">
+                                                                    {{sub_item?.meta}}
+                                                                </option>
+                                                                <!-- Demi carton -->
+                                                                <option
+                                                                    *ngIf="sub_item.id == 22 && item?.wholesale_half_selling_price>=0"
+                                                                    [value]="sub_item?.meta"
+                                                                    [selected]="sub_item.id == item?.packaging_id ">
+                                                                    {{sub_item?.meta}}
+                                                                </option>
+                                                                <!-- Douzaine -->
+                                                                <option
+                                                                    *ngIf="sub_item.id == 12 && item.dozen_selling_price>=0"
+                                                                    [value]="sub_item?.meta"
+                                                                    [selected]="sub_item.id == item?.packaging_id ">
+                                                                    {{sub_item?.meta}}
+                                                                </option>
+                                                                <!-- Douzaine -->
+                                                                <option
+                                                                    *ngIf="sub_item.id == 13 && item.package_selling_price>=0"
+                                                                    [value]="sub_item?.meta"
+                                                                    [selected]="sub_item.id == item?.packaging_id ">
+                                                                    {{sub_item?.meta}}
+                                                                </option>
+                                                            </ng-container>
+
+                                                        </select>
+                                                    </td>
+                                                    <td>
+                                                        <input (keyup)="onSelectQuantity($event, i)" [value]="item?.quantity"
+                                                        (change)="onSelectQuantity($event, i)" type="number" min="1" name="quantity"
+                                                            class="form-control form-control-sm tiny-height">
+                                                    </td>
+                                                    <td>
+                                                        <input *ngIf="profile?.user_type_id == 1 || profile?.user_type_id == 2"  type="number" min="0"
+                                                            [value]="item[item?.selected_price]"
+                                                            (keyup)="setUnitPrice($event, i)"
+                                                            (change)="setUnitPrice($event, i)"
+                                                            class="form-control tiny-height">
+
+                                                        <ng-container *ngIf="profile?.user_type_id != 1 && profile?.user_type_id != 2">
+                                                            {{item[item?.selected_price] | money }}
+                                                            {{customer?.currency?.symbol}}
+                                                        </ng-container>
+                                                    </td>
+                                                    <td>
+                                                        {{item?.s_total | money}}
+                                                        {{customer?.currency?.symbol}}
+                                                    </td>
+                                                    <td (click)="removeProductFromCart(i)" class="handMe">
+                                                        <i class="fas fa-trash"></i>
+                                                    </td>
+                                                </tr>
+                                            </tbody>
+                                        </table>
+                                    </div>
+
+                                </div>
+                            </div>
+                            <div *ngIf="total" class="col-md-12">
+                                <div class="row">
+                                    <div *ngIf="profile?.user_type_id == 1"
+                                        class="col form-inline text-right justify-content-end">
+                                        <label class="mr-2">
+                                            REMISE EN
+                                            <span class="text-warning mx-1"> {{customer?.currency?.symbol}} : </span>
+                                        </label>
+                                        <input type="number" (keyup)="setDiscount($event)"
+                                            (change)="setDiscount($event)" min="0" [max]="final_amount"
+                                            [value]="discount_amount" class="form-control tiny-height">
+                                    </div>
+                                    <div
+                                        [ngClass]="{'col':true, 'text-left': profile?.user_type_id == 1, 'text-center': profile?.user_type_id != 1}">
+                                        <button class="btn btn-light mr-2">
+                                            TOTAL: {{final_amount | money}} {{customer?.currency?.symbol}}
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div *ngIf="cart?.length && total > 0" class="col-md-12 text-center mt-4">
+                                <p *ngIf="stock_errors" class="text-danger">
+                                    <b> ATTENTION: Les articles en rouge ont un souci de stock</b>
+                                </p>
+
+                                <button (click)="service.goBack()" class="btn btn-light mr-2">
+                                    <i class="text-danger fas fa-times-circle"></i> ANNULER
+                                </button>
+
+                                <button [disabled]="stock_errors" (click)="edit()" class="btn btn-outline-primary">
+                                    <i *ngIf="!requesting" class="fas fa-check-circle mr-2"></i> Valider les
+                                    modifications
+                                    <i *ngIf="requesting" class="ml-2 fas fa-spinner fa-spin"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- END OF CART CONFIGURATION -->
+        </div>
+
+        <div *ngIf="requestings.get_by_id" class="row">
+            <div class="col-xl-12 col-xxl-12">
+                <app-loading></app-loading>
+            </div>
+        </div>
+    </div>
+
+</div>

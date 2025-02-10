@@ -1,0 +1,73 @@
+<app-header [title]="'Inventaire'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container">
+
+        <div class="col-xl-12 col-xxl-12">
+            <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                            <thead>
+                                <tr class="border-top-primary">
+                                    <th> ARTICLE </th>
+                                    <th> EN ENTREPOT </th>
+                                    <th> EN MAGAZIN </th>
+                                    <th> DEFECTUEUX </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of SOURCE.data.data; let i=index">
+                                    <!-- <td>
+                                        <img *ngIf="item?.image" width="50"
+                                            [src]="service.getApiFileLocation()+item?.image?.url">
+                                        <img *ngIf="!item?.image" width="50" src="assets/images/no_image.jpg">
+                                    </td> -->
+                                    <td>
+                                        <a [routerLink]="'/stock/product/details/'+item?.slug"> {{item?.name}} </a>
+                                    </td>
+                                    <td [ngClass]="{'text-success': item?.stock}">
+                                        <ng-container *ngIf="!item?.children_count">
+                                            {{(item?.stock | packageQuantity: item?.article_per_package) | money }} cts
+                                        </ng-container>
+                                        <ng-container *ngIf="item?.children_count">
+                                            --
+                                        </ng-container>
+
+                                    </td>
+                                    <td [ngClass]="{'text-info': item?.magazin_stock}">
+                                        <ng-container *ngIf="item?.children_count">
+                                            {{ item?.stock | money }} pcs
+                                        </ng-container>
+
+                                        <ng-container *ngIf="!item?.children_count && item?.magazin_stock">
+                                            {{
+                                            (item?.magazin_stock | packageQuantity: item?.article_per_package) | money
+                                            }} cts
+                                        </ng-container>
+                                        <ng-container
+                                            *ngIf="!item?.children_count && !item?.magazin_stock">0</ng-container>
+                                    </td>
+                                    <td [ngClass]="{'text-danger': item?.bad_items}">
+                                        {{item?.bad_items}} pcs
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <app-pagination *ngIf="!service.isLoading()"></app-pagination>
+            </div>
+        </div>
+
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+    </div>
+
+</div>

@@ -1,0 +1,58 @@
+<section style="height: 700px;">
+  <div class="authincation h-100">
+    <div class="container h-100">
+      <div class="row justify-content-center h-100 align-items-center">
+        <div class="col-md-6">
+          <div class="authincation-content">
+            <div class="row no-gutters">
+              <div class="col-xl-12">
+                <div class="auth-form">
+                  <div class="text-center mb-3">
+                    <a routerLink="/"><img src="assets/images/logo/logo.png" alt="logo"></a>
+                  </div>
+
+                  <!-- present start registration forms -->
+                  <ng-container *ngIf="view == 'form'">
+                    <h4 class="text-center mb-4 text-white">Connexion</h4>
+                    <form [formGroup]="form" (ngSubmit)="login()">
+                      <div class="form-group">
+                        <label class="text-white"><strong>Email</strong></label>
+                        <input formControlName="email" type="email" class="form-control"
+                          placeholder="votre adresse email">
+                      </div>
+                      <div class="form-group">
+                        <label class="text-white"><strong>Mot de passe</strong></label>
+                        <input formControlName="password" type="password" class="form-control"
+                          placeholder="Votre mot de passe">
+                      </div>
+                      <div class="form-row d-flex justify-content-between mt-4 mb-2">
+                        <div class="custom-control custom-checkbox ml-1 text-white">
+                          <input formControlName="remember_me" type="checkbox" class="custom-control-input"
+                            id="basic_checkbox_1">
+                          <label class="custom-control-label" for="basic_checkbox_1">
+                            Se souvenir de moi
+                          </label>
+                        </div>
+                        <div class="form-group">
+                          <a class="text-white-leger" routerLink="/account/reset-password">Mot de passe oublié ?</a>
+                        </div>
+                      </div>
+                      <div class="text-center">
+                        <button type="submit" [disabled]="form.invalid || requesting || requesting_facebook"
+                          class="btn bg-white text-primary btn-block">
+                          Connexion <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                        </button>
+                      </div>
+                    </form>
+                  </ng-container>
+
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</section>

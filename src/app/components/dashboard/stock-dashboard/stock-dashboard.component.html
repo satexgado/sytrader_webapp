@@ -1,0 +1,35 @@
+<app-header [title]="'Dashboard Stock'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="card">
+            <div class="row">
+                <div class="offset-md-3 col-md-6">
+                    <div class="card">
+                        <div class="card-header">
+                            <h4 class="card-title"> Stock par article </h4>
+                            <button routerLink="/stock/inventory" class="btn btn-outline-primary btn-sm">
+                                Voir l'inventaire
+                            </button>
+                        </div>
+                        <div class="card-body">
+                            <canvas id="stock_repartition_chart"></canvas>
+                            <div class="row">
+                                <div class="col-12">
+                                    <app-loading *ngIf="requestings.stock_repartition_chart"></app-loading>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>

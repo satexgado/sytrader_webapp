@@ -1,0 +1,263 @@
+import { Component, OnInit } from '@angular/core';
+import { BaseComponent } from 'src/app/shared-module/base.component';
+import { FormBuilder, FormControl, Validators } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
+import { SearchService } from 'src/app/services/base/search.service';
+import { UtilService } from 'src/app/services/config/util.service';
+import { ExpenseService } from 'src/app/services/finance/expense.service';
+
+declare var $: any;
+
+@Component({
+  selector: 'app-expenses',
+  templateUrl: './expenses.component.html',
+  styleUrls: ['./expenses.component.css']
+})
+export class ExpensesComponent extends BaseComponent implements OnInit {
+
+  STATS: any = null;
+  expense_category_id: number = 0;
+  origin_fund: any;
+  destination_fund: any;
+  selected_amount: number;
+  converted_amount: number = 0;
+
+  constructor(
+    public service: ExpenseService,
+    public utilService: UtilService,
+    public searchService: SearchService,
+    private formBuilder: FormBuilder,
+    private routeObserver: ActivatedRoute
+  ) {
+    super(service, 'finance/expense', '', routeObserver);
+  }
+
+  ngOnInit() {
+    super.ngOnInit();
+    this.service.setPageTitle('Décaissements');
+
+    // UNIVERSAL SEARCH
+    this.searchService.show = true;
+    this.searchService.activeComponent = 'expense';
+    this.searchService.searchSubject.subscribe((searchKeyword: string) => {
+      if (this.searchService.activeComponent == 'expense') {
+        // trigger when searchKeyword is deleted inside input, so we reset origin data
+        if (searchKeyword == 'RESET-ORGIN-DATA') {
+          this.service.goTo(this.localUrl);
+        } else if (!/^ *$/.test(searchKeyword) && searchKeyword.length) {
+          // trigger when searchKeyword is correct and valid, so we can search data
+          this.service.goTo(this.localUrl + '/search/' + searchKeyword);
+        }
+      }
+    });
+
+    this.get_stat();
+  }
+
+  get_stat() {
+    this.service.get('expense/resume').subscribe(
+      (res: any) => {
+        this.STATS = res.data;
+      }
+    );
+  }
+
+  initAddForm() {
+    this.destroyPreviousForms();
+    this.modalTitle = 'Nouveau decaissement';
+    this.forms.add = this.formBuilder.group({
+      expense_category_id: [null, Validators.required],
+      amount: [null, Validators.min(1)],
+      currency_id: [null, Validators.required],
+      period: [this.service.today(), Validators.required],
+      description: [null]
+    });
+    this.service.toggleModal('#modal__form');
+  }
+
+  // AFFICHE LE CHAMP QUI PERMET D'INDIQUER LA CAISSE DE DESTINATION DANS LE CAS D'UN TRANSFERT DE FOND
+  onSelectExpenseCategory($event: any) {
+    this.expense_category_id = $event?.target?.value;
+    if (this.expense_category_id == 5) {
+      this.forms.add.addControl('fund_id', new FormControl(null, Validators.required));
+    }
+    else {
+      if (this.forms.add.get('fund_id')) {
+        this.forms.add.removeControl('fund_id');
+      }
+    }
+  }
+
+  onSelectFundOrigin($event: any) {
+    let selected_fund_id: number = $event?.target?.value || $event;
+    if (selected_fund_id) {
+      if (selected_fund_id < 0) {
+        selected_fund_id = selected_fund_id * (-1);
+        this.origin_fund = this.utilService.FUNDS_LIST.find(item => item?.id == selected_fund_id);
+      }
+      else {
+        this.origin_fund = this.utilService.CURRENCIES.find(item => item?.id == selected_fund_id);
+        this.origin_fund.currency_id = this.origin_fund.id;
+      }
+      this.convertAmountToSelectedCurrency();
+    }
+  }
+
+  onSelectFundDestination($event: any) {
+    if ($event?.target?.value) {
+      this.destination_fund = this.utilService.FUNDS_LIST.find(item => item?.id == $event.target.value);
+      this.convertAmountToSelectedCurrency();
+    }
+  }
+
+  onSettingAmount($event: any) {
+    this.selected_amount = $event?.target?.value
+    this.convertAmountToSelectedCurrency();
+  }
+
+  convertAmountToSelectedCurrency() {
+    if (this.selected_amount && this.origin_fund && this.destination_fund) {
+      this.converted_amount = parseFloat(this.utilService.convertToAnyCurrency(this.origin_fund.currency_id, this.selected_amount, this.destination_fund.currency_id).toFixed(2));
+    }
+  }
+
+
+  add() {
+    const formValue = this.forms.add.value;
+
+    // on verifie si le montant saisi est disponible dans la caisse sélectionnée
+    if (formValue.amount > this.origin_fund.balance) {
+      this.service.create_notification('simple', 'Désolé, le montant saisi n\'est pas disponible dans la caisse', true, 7000);
+      return 0;
+    }
+
+    //dans le cas d'un transfert de fond
+    if (this.expense_category_id == 5) {
+      formValue.currency_id = this.origin_fund.currency_id;
+      //set transfer fund item
+      formValue.fund_item = {
+        fund_id: this.destination_fund.id,
+        balance: this.converted_amount
+      }
+      delete (formValue.fund_id);
+    }
+
+    //dans le cas où une caisse créée est sélectionnée
+    if (formValue.currency_id < 0) {
+      formValue.currency_id = this.origin_fund.currency_id;
+      formValue.fund_id = this.origin_fund.id;
+    }
+
+    this.requesting = true;
+    this.service.post(this.service.getServerUrl(), formValue).subscribe(
+      (res: any) => {
+        if (res.success) {
+          this.service.add(res.data);
+          this.get_stat();
+          this.utilService.getFundList();
+          this.utilService.getCurrencies();
+          this.service.notify('success', 'SUCCESS');
+          this.service.toggleModal('#modal__form');
+          this.destroyPreviousForms();
+          this.requesting = false;
+
+        } else {
+          this.service.notify('error', 'ERROR');
+          this.requesting = false;
+        }
+      },
+      (error) => {
+        this.service.notify('error', 'serverError');
+        this.requesting = false;
+      }
+    );
+  }
+
+  initEditForm(item: any, index: number) {
+    this.currentItem = item;
+    this.currentIndex = index;
+    this.destroyPreviousForms();
+    //set Modal Title Form
+    this.modalTitle = 'Modification de la catégorie';
+    //init our edit form
+    this.forms.edit = this.formBuilder.group({
+      expense_category_id: [item.expense_category_id, Validators.required],
+      amount: [item.amount, Validators.min(1)],
+      period: [item.period, Validators.required],
+      description: [item.description]
+    });
+    //si la modfication concerne un decaissement dépuis une caisse créée
+    if (item?.fund_id) {
+      this.forms.edit.addControl('currency_id', new FormControl((item.fund_id * (-1)), Validators.required));
+      this.onSelectFundOrigin((item.fund_id * (-1)));
+    }
+    else {
+      this.forms.edit.addControl('currency_id', new FormControl(item.currency_id, Validators.required));
+      this.onSelectFundOrigin(item.currency_id);
+    }
+    this.service.toggleModal('#modal__form');
+  }
+
+  edit() {
+    let formValue = this.forms.edit.value;
+    // on verifie si le montant saisi est disponible dans la caisse sélectionnée
+    if (formValue.amount > this.origin_fund.balance) {
+      this.service.create_notification('simple', 'Désolé, le montant saisi n\'est pas disponible dans la caisse', true, 7000);
+      return 0;
+    }
+
+    //dans le cas où une caisse créée est sélectionnée
+    if (formValue.currency_id < 0) {
+      formValue.currency_id = this.origin_fund.currency_id;
+      formValue.fund_id = this.origin_fund.id;
+    }
+
+    //dans le cas où l'élément à modifier concerne un decaissement dans une caisse créée
+    if (this.currentItem?.fund_id) {
+      formValue.old_fund = {
+        amount: this.currentItem.amount,
+        id: this.currentItem?.fund_id
+      }
+    }
+
+    this.requesting = true;
+    this.service
+      .put(this.service.getServerUrl() + '/' + this.currentItem.id, formValue)
+      .subscribe(
+        (res: any) => {
+          if (res.success) {
+            this.service.edit(res.data, this.currentIndex);
+            //UPDATE DEPENDING DATA
+            this.get_stat();
+            this.utilService.getFundList();
+            this.utilService.getCurrencies();
+            this.service.notify('success', 'SUCCESS');
+            this.service.toggleModal('#modal__form');
+            this.destroyPreviousForms();
+            this.currentItem = null;
+            this.requesting = false;
+          } else {
+            this.service.notify('error', 'ERROR');
+            this.requesting = false;
+          }
+        },
+        (error) => {
+          this.service.notify('error', 'serverError');
+          this.requesting = false;
+        }
+      );
+  }
+
+  private destroyPreviousForms() {
+    this.forms.add = null;
+    this.forms.edit = null;
+    this.expense_category_id = 0;
+    this.origin_fund = null;
+    this.destination_fund = null;
+    this.selected_amount = null;
+    this.converted_amount = 0;
+  }
+
+}
+
+

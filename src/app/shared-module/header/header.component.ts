@@ -1,0 +1,62 @@
+import { Component, OnInit, Input } from '@angular/core';
+import { AccountService } from 'src/app/services/account/account.service';
+import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
+import * as system from '../../helpers/app.info';
+import { SearchService } from 'src/app/services/base/search.service';
+import { ActivatedRoute } from '@angular/router';
+
+declare var $: any;
+declare var jQuery: any;
+
+@Component({
+  selector: 'app-header',
+  templateUrl: './header.component.html',
+  styleUrls: ['./header.component.css'],
+})
+export class HeaderComponent implements OnInit {
+  @Input() title: any;
+
+  PROFILE: any = null;
+  APP_INFO: any = system.AppInfo;
+  MENU: any[] = [];
+  keyword: any;
+
+  constructor(
+    public accountService: AccountService,
+    public searchService: SearchService,
+    public activatedRoute: ActivatedRoute
+  ) {}
+
+  ngOnInit() {
+    this.js();
+
+    this.accountService.profile.subscribe((data: any) => {
+      this.PROFILE = data;
+    });
+
+    // keep search's keyword in input after serach operation or a page's refreshing
+    this.activatedRoute.paramMap.subscribe((param: any) => {
+      if (param.has('keyword')) {
+        this.keyword = param.get('keyword');
+      }
+    });
+
+    this.searchService.set_notification();
+  }
+
+  private js() {
+    //toggle sidebar
+    $('.nav-control').on('click', function () {
+      $('#main-wrapper').toggleClass('menu-toggle'),
+        $('.hamburger').toggleClass('is-active');
+    });
+    //enable right sidebar
+    jQuery('.bell-link').on('click', function () {
+      jQuery('.chatbox').addClass('active');
+    });
+    //disable right sidebar
+    jQuery('.chatbox-close').on('click', function () {
+      jQuery('.chatbox').removeClass('active');
+    });
+  }
+}

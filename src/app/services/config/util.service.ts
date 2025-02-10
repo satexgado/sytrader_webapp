@@ -1,0 +1,324 @@
+import { Injectable, OnInit } from "@angular/core";
+import { BaseService } from "../base/base.service";
+import { IDropdownSettings } from 'ng-multiselect-dropdown';
+import { FileConfig } from "src/app/shared-module/file-manager/file.config";
+import { Subject } from "rxjs";
+
+declare var $: any;
+declare var selectize: any;
+
+@Injectable({
+    providedIn: 'root'
+})
+
+export class UtilService extends BaseService {
+
+    COUNTRIES: any[] = [];
+    CITIES: any[] = [];
+    USER_TYPES: any[] = [];
+    GENDERS: any[] = [];
+    CATEGORIES: any[] = [];
+    CURRENCIES: any[] = [];
+    DEFAULT_CURRENCY: any = {};
+    SETTINGS: any[] = [];
+    SUPPLIERS: any[] = [];
+    PACKAGING_TYPES: any[] = [];
+    PACKAGING_AND_PRICES: any[] = [];
+    PRODUCTS: any[] = [];
+    REASONS: any[] = [];
+    SHOPS: any[] = [];
+    CUSTOMERS: any[] = [];
+    FUNDS_LIST: any[] = [];
+    DROPDOWN_SETTINGS: IDropdownSettings = {};
+    FILE_CONFIG: FileConfig;
+    EXPENSE_TYPES: any[] = [];
+    half_package_stock_question: any[] = [];
+
+    //SUBJECTS
+    afterGettingProductFromApiSubject = new Subject<any>();
+
+    constructor() {
+        super('');
+        // SET MULTISELECT SETTING
+        this.DROPDOWN_SETTINGS = {
+            singleSelection: false,
+            idField: 'id',
+            textField: 'name',
+            selectAllText: 'Selectionner tout',
+            unSelectAllText: 'Deselectionner tout',
+            // itemsShowLimit: 3,
+            allowSearchFilter: true,
+            searchPlaceholderText: 'Recherher',
+            noDataAvailablePlaceholderText: 'Aucune donnée disponible',
+
+        };
+
+        // SET IMAGE UPLOAD SETTING
+        this.FILE_CONFIG = {
+            tableName: null,
+            parent_id: null,
+            type: 1,
+            acceptedFiles: '.jpg,.jpeg,.png',
+            canUploadFiles: true,
+            validatorPaterns: '/image-jpg|jpeg|png|PNG/',
+            canShowDiapo: false,
+            canGetFiles: true,
+            mediaTypeToGet: 1,
+            canShowFiles: true,
+            canDelete: true,
+            maxFileToUpload: 1,
+            maxFileSize: 5000000,
+            height: 475,
+            width: 700,
+            col: 4,
+        };
+
+        this.getCountries();
+        this.getGenders();
+        this.getPackagingTypes();
+        this.getPackagingAndPrice();
+        this.getUserTypes();
+        this.getCategories();
+        this.getCurrencies();
+        this.getDefaultCurrency();
+        this.getSettings();
+        this.getSuppliers();
+        this.getProducts();
+        this.getReasons();
+        this.getShops();
+        this.getCustomers();
+        this.getExpenseTypes();
+        this.getFundList();
+
+        this.half_package_stock_question = [
+            { name: 'Prendre dans l\'entrepôt', id: 1 },
+            { name: 'Prendre dans le magazin', id: 0 },
+        ];
+
+    }
+
+    // GETTING DATA FROM API
+    getCountries() {
+        this.get('country/all').subscribe((res: any) => (this.COUNTRIES = res?.data));
+    }
+
+    getCities(country_id: number) {
+        this.get('city/by-country/' + country_id).subscribe((res: any) => (this.CITIES = res?.data));
+    }
+
+    getGenders() {
+        this.get('metadata/by-table/gender').subscribe((res: any) => (this.GENDERS = res?.data));
+    }
+
+    getPackagingTypes() {
+        this.get('metadata/by-table/packaging').subscribe((res: any) => (this.PACKAGING_TYPES = res?.data));
+    }
+
+    getPackagingAndPrice() {
+        this.get('metadata/by-table/price_and_packaging').subscribe((res: any) => (this.PACKAGING_AND_PRICES = res?.data));
+    }
+
+    getUserTypes() {
+        this.get('user-type/all').subscribe((res: any) => (this.USER_TYPES = res?.data));
+    }
+
+    getCategories() {
+        this.get('categories/all').subscribe((res: any) => (this.CATEGORIES = res?.data));
+    }
+
+    getCurrencies() {
+        this.get('currency/all').subscribe((res: any) => (this.CURRENCIES = res?.data));
+    }
+
+    getDefaultCurrency() {
+        this.get('currency/default').subscribe((res: any) => (this.DEFAULT_CURRENCY = res?.data));
+    }
+
+    getSettings() {
+        this.get('setting').subscribe((res: any) => (this.SETTINGS = res?.data));
+    }
+
+    getSuppliers() {
+        this.get('supplier/all').subscribe((res: any) => (this.SUPPLIERS = res?.data));
+    }
+
+    getProducts() {
+        this.get('product/all').subscribe((res: any) => {
+            this.PRODUCTS = res?.data;
+            this.setLoading(true);
+            this.afterGettingProductFromApiSubject.next(true);
+        });
+    }
+
+    getFundList() {
+        this.get('fund/all').subscribe((res: any) => (this.FUNDS_LIST = res?.data));
+    }
+
+    getReasons() {
+        this.get('metadata/by-table/reason').subscribe((res: any) => (this.REASONS = res?.data));
+    }
+
+    getShops() {
+        this.get('company/all').subscribe((res: any) => (this.SHOPS = res?.data));
+    }
+
+    getCustomers() {
+        this.get('customer/all').subscribe((res: any) => {
+            if (res?.data?.length) {
+                let temp: any[] = [];
+                res.data.forEach((item: any) => {
+                    item.name = item.first_name + ' ' + item.name;
+                    temp.push(item);
+                });
+                this.CUSTOMERS = temp;
+            }
+        })
+    }
+
+    getExpenseTypes() {
+        this.get('expense-category/all').subscribe((res: any) => (this.EXPENSE_TYPES = res?.data));
+    }
+
+
+
+    // FINANCE METHODS
+
+    // GET MORE INFORMATIONS ABOUT SELECTED CURRENCY
+    getPurchaseCurrency(currency_id: number): any {
+        return this.CURRENCIES.find((item: any) => item.id == currency_id);
+    }
+
+    // GET MORE INFORMATIONS ABOUT SELECTED PACKAGING
+    getSelectedPackagingDetails(packaging_id: number): any {
+        return this.PACKAGING_TYPES.find((item: any) => item.id == packaging_id);
+    }
+    // FIND PRODUCT
+    findProduct(product_id: number): any {
+        return JSON.parse(JSON.stringify(this.PRODUCTS.find((item: any) => item.id == product_id)));
+    }
+
+    // FIND PRODUCT
+    findCurrency(currency_id: number): any {
+        return JSON.parse(JSON.stringify(this.CURRENCIES.find((item: any) => item.id == currency_id)));
+    }
+
+    // FIND CUSTOMER
+    findCustomer(customer_id: number): any {
+        return JSON.parse(JSON.stringify(this.CUSTOMERS.find((item: any) => item.id == customer_id)));
+    }
+
+    // CONVERT ANY CURRENCY TO GMD
+    convertfromAnyCurrencyToGmd(currency_id: number, amount: number): number {
+        //get currency info
+        const selected_currency: any = this.getPurchaseCurrency(currency_id);
+        // start converting
+        return (amount * selected_currency.exchange_rate) / selected_currency.value;
+    }
+
+    // CONVERT FROM GMD TO XOF
+    convertFromGmdToAnyCurrency(currency_id: number, amount: number): number {
+        //get currency info
+        const selected_currency: any = this.getPurchaseCurrency(currency_id);
+        // start converting
+        return (amount * selected_currency.value) / selected_currency.exchange_rate;
+    }
+
+    // CONVERT FROM GMD TO XOF
+    convertToAnyCurrency(from_currency_id: number, amount: number, destination_currency_id: number): number {
+        //convert first to GMD
+        const amount_in_gmd: number = this.convertfromAnyCurrencyToGmd(from_currency_id, amount);
+        //Finnaly convert to selected currency
+        return this.convertFromGmdToAnyCurrency(destination_currency_id, amount_in_gmd);
+
+    }
+
+    //marge
+    margin(selling_price: number, cost_price: number, quantity: number): number {
+        return selling_price - (cost_price * quantity);
+    }
+
+    // taux de rentabilité
+    profit_rate(margin: number, cost_price: number, quantity: number): number {
+        if (margin == 0) return 0;
+        return ((margin) / (cost_price * quantity)) * 100;
+    }
+
+    // taux de la marge
+    margin_rate(margin: number, selling_price: number): number {
+        if (margin == 0 || selling_price == 0) return 0;
+
+        return (margin / selling_price) * 100;
+    }
+
+    zeroOrValue(params: any[]): number {
+        let result: number = 0
+        params.forEach(item => {
+            if (!isNaN(item)) {
+                result = item;
+            }
+        });
+        return result;
+    }
+
+    calculateItems(packaging: ('Carton' | 'Demi carton' | 'Douzaine' | 'Paquet' | 'Pièce'), package_quantity: number, repartition: { 'colisage_carton': number, 'colisage_paquet': number } = null): number {
+        let result: number = 0;
+        switch (packaging) {
+            case 'Carton':
+                result = package_quantity * repartition.colisage_carton;
+                break;
+            case 'Demi carton':
+                result = package_quantity * (repartition.colisage_carton / 2);
+                break;
+            case 'Douzaine':
+                result = package_quantity * 12;
+                break;
+            case 'Paquet':
+                result = package_quantity * repartition.colisage_paquet;
+                break;
+            case 'Pièce':
+                result = package_quantity * 1;
+                break;
+            default:
+                break;
+        }
+        return result;
+    }
+
+    magazinOrWharehouse(packaging: ('Carton' | 'Demi carton' | 'Douzaine' | 'Paquet' | 'Pièce')): ('stock' | 'magazin_stock') {
+        if (packaging == 'Carton') {
+            return 'stock';
+        }
+        else {
+            return 'magazin_stock';
+        }
+
+    }
+
+    isStockAvailble(item_quantity: number, product_item: any): boolean {
+        // if product item is a parent
+        if (product_item.children_count) {
+            if (item_quantity <= product_item.stock) {
+                return true;
+            }
+        }
+        else {  // GET STOCK FROM SELECTED PACKAGING
+            //WAREHOUSE
+            if (product_item.selected_packaging == 'Carton') {
+                if (item_quantity <= product_item.stock) {
+                    return true;
+                }
+            }
+            else if (product_item.selected_packaging == 'Demi carton' && product_item.for_half_package_take_stock_from_wharehouse) {                
+                if (item_quantity <= product_item.stock) {
+                    return true;
+                }
+            }
+            else {//MAGAZIN
+                if (item_quantity <= product_item.magazin_stock) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+}

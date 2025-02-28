@@ -5,7 +5,7 @@
 <!-- MAIN CONTENT HERE -->
 <div class="content-body">
 
-    <div class="container">
+    <div class="container" [class.d-none]="showReleve">
 
         <div class="row" *ngIf="service?.single?.id">
             {{ service.setPageTitle(service?.single?.first_name +' '+ service?.single?.name) }}
@@ -91,6 +91,12 @@
                                                 Payés
                                             </a>
                                         </li>
+                                        <li class="nav-item">
+                                            <a class="nav-link" (click)="showReleve = true">
+                                                Relevés
+                                            </a>
+                                        </li>
+                                        
                                     </ul>
                                     <div class="tab-content">
 
@@ -117,7 +123,7 @@
                                                                             class="handMe"
                                                                             [routerLink]="'/sales/order/details/'+item?.order_id">
                                                                             <td>
-                                                                                CMD-{{item?.id}}
+                                                                                CMD-{{item?.order_id}}
                                                                             </td>
 
                                                                             <td class=" text-primary">
@@ -145,6 +151,10 @@
                                                                             </td>
                                                                             <td>
                                                                                 {{item?.author?.first_name}}
+                                                                                <br>
+                                                                                <span class="text-info">
+                                                                                    {{item?.fund ? item?.fund?.name : service?.single?.currency?.name}}
+                                                                                </span>
                                                                             </td>
                                                                     </tbody>
                                                                 </table>
@@ -274,6 +284,10 @@
 
                                                                             <td>
                                                                                 {{item?.author?.first_name}}
+                                                                                <br>
+                                                                                <span class="text-info">
+                                                                                    {{item?.fund ? item?.fund?.name : service?.single?.currency?.name}}
+                                                                                </span>
                                                                             </td>
                                                                     </tbody>
                                                                 </table>
@@ -304,6 +318,112 @@
 
     </div>
 
+    <div class="container-fluid" [class.d-none]="!showReleve">
+        <div class="row">
+            <div class="col-12">
+                <h2 class="mb-4">
+                    <button class="btn btn-outline-primary btn-sm mr-3" (click)="showReleve = false">
+                        <i class="fas fa-arrow-left"></i>
+                    </button>
+                     Relevé de compte Client
+                </h2>
+    
+                <div class="d-flex justify-content-between mb-3">
+                    <div class="text-muted">Client : {{service?.single?.first_name+' '+service?.single?.name}}</div>
+                    <div class="text-end solde-alerte">
+                        Solde reste à payer : <strong>{{service?.single?.total_debts | money}}
+                            {{service?.single?.currency?.symbol}}</strong>
+                    </div>
+                </div>
+
+                <app-nodata *ngIf="!(releveSubject | async) && !releveService.isLoading()"
+                    [message]="'Le relevé de compte client demandé est introuvable'">
+                </app-nodata>
+                <app-loading *ngIf="releveService.isLoading()"></app-loading>
+
+                <ng-container *ngIf="(releveSubject | async) as releves">
+                    <ng-container *ngIf="releves.length>0 && !releveService.isLoading()">
+                        <div class="table-responsive rounded-3 shadow">
+                            <table class="table table-bordered table-striped table-hover mb-0">
+                                <thead >
+                                    <tr>
+                                        <th class="table-primary">REF</th>
+                                        <th class="table-primary">DATE</th>
+                                        <th class="table-primary">TOTAL</th>
+                                        <th class="table-primary"> DETTE </th>
+                                        <th class="table-primary"> ARTICLES </th>
+
+
+                                        <th class="table-secondary">Date de règlement</th>
+                                        <th class="table-secondary">Montant</th>
+                                        <th class="table-secondary">Vendeur</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <ng-container *ngFor="let item of releves; let i=index">
+                                        <tr>
+                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" class="handMe" [routerLink]="'/sales/order/details/'+item?.id">CMD-{{item?.id}}</td>
+                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >{{item?.created_at | date:'medium'}}</td>
+                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >
+                                                {{item?.final_amount | money }}
+                                                <span class="upper-case">{{ item?.currency?.symbol }} </span>        
+                                            </td>
+                                            <td [ngClass]="{'text-danger':item?.remaining_debt >0}" [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1">
+                                                {{item?.remaining_debt | money }}
+                                                <span class="upper-case">{{ item?.currency?.symbol }} </span>
+                                            </td>
+                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >
+                                                <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
+                                                    {{ item?.details?.length }} articles
+                                                </a>
+                                            </td>
+                                            <ng-container *ngFor="let payment of item.payments | slice:0:1">
+                                                <td>{{payment?.created_at | date:'medium'}}</td>
+                                                <td>
+                                                    {{payment?.advanced_amount | money }}
+                                                    <span class="upper-case">
+                                                        {{item?.currency?.symbol}}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {{payment?.author?.first_name}}
+                                                    <br>
+                                                    <span class="text-info">
+                                                        {{payment?.fund ? payment?.fund?.name : item?.currency?.name}}
+                                                    </span>
+                                                </td>
+                                            </ng-container>
+                                        </tr>
+                                        <ng-container *ngIf="item.payments?.length > 1">
+                                            <tr *ngFor="let payment of item.payments | slice:1">
+                                                <td>{{payment?.created_at | date:'medium'}}</td>
+                                                <td>
+                                                    {{payment?.advanced_amount | money }}
+                                                    <span class="upper-case">
+                                                        {{item?.currency?.symbol}}
+                                                    </span>
+                                                </td>
+                                                <td>
+                                                    {{payment?.author?.first_name}}
+                                                    <br>
+                                                    <span class="text-info">
+                                                        {{payment?.fund ? payment?.fund?.name : item?.currency?.name}}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                        </ng-container>
+                                    </ng-container>
+                                </tbody>
+                            </table>
+                        </div>
+        
+                        
+                    </ng-container>
+                </ng-container>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <!-- FORM MODAL -->
@@ -330,12 +450,23 @@
 
                             <div class="form-row">
                                 <div class="form-group col-md-12">
-                                    <label> Devise de paiement* </label>
+                                    <label> Caisse* </label>
                                     <select formControlName="currency_id" (change)="onSelectPayingCurrency($event)"
                                         class="form-control">
-                                        <option *ngFor="let item of utilService.CURRENCIES" [value]="item?.id">
-                                            {{item?.name}}
-                                        </option>
+                                        <optgroup label="CAISSES PRINCIPALES">
+                                            <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                <option [value]="item?.id">
+                                                    {{item?.name}} ({{item?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </optgroup>
+                                        <optgroup label="CAISSES CREEES">
+                                            <ng-container *ngFor="let item of utilService.FUNDS_LIST">
+                                                <option [value]="'-'+item?.id">
+                                                    {{item?.name}} ({{item?.currency?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </optgroup>
                                     </select>
                                 </div>
                                 <div class="form-group col-md-12 bg-light border text-center">
@@ -378,6 +509,47 @@
                     </div>
                 </div>
 
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ORDER ITEMS MODAL -->
+<div class="modal fade" id="modal_order" >
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div *ngIf="currentItem" class="modal-header">
+                <h5 class="modal-title"> Articles commandés </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="row">
+                    <div class="col-12">
+                        <div class="table-responsive">
+                            <table *ngIf="currentItem"
+                                class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                <thead>
+                                    <tr class="border-top-primary">
+                                        <th> ARTICLE </th>
+                                        <th> QUANTITE </th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr *ngFor="let item of currentItem?.details" class="handMe">
+                                        <td>
+                                            {{item?.product?.name}}
+                                        </td>
+                                        <td>
+                                            {{item?.package_quantity }}
+                                            {{item?.product?.packaging?.id | abbrPackageName }}
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </div>

@@ -12,4 +12,17 @@ export class CurrencyService extends BaseService {
         super('currency');
     }
 
+    getAllCashFlow($url = null) {
+        this.setLoading(true);
+    
+          $url ? null : ($url = this.serverUrl + '/allcashflow');
+          this.get($url).subscribe((res: any) => {
+            if (res.data) {
+              this.allData.next(res.data);
+              this.setLoading(false);
+    
+            }
+          });
+      }
+
 }

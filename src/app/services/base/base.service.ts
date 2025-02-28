@@ -21,7 +21,7 @@ export class BaseService extends ConfigService {
   formSubject = new BehaviorSubject(false);
   public allData = new BehaviorSubject([]); // store all data by get_all methode
   public updateAllDataCache: boolean = true; // avoid to fetch data manuy time from server
-  private serverUrl: string; // server link
+  protected serverUrl: string; // server link
   public sourceHasData: boolean = false; // say if source has data
   filter: any = {}; // store current filter param //
   filterIdValues = []; // store filters value to send to the server to process the filter

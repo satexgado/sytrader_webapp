@@ -6,6 +6,9 @@ import { ActivatedRoute } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import { CashflowService } from 'src/app/services/finance/cashflow.service';
 import { FundService } from 'src/app/services/finance/fund.service';
+import { Subject } from 'rxjs';
+import { BaseService } from 'src/app/services/base/base.service';
+import { CurrencyService } from 'src/app/services/config/currency.service';
 
 @Component({
   selector: 'app-cashflow',
@@ -14,7 +17,9 @@ import { FundService } from 'src/app/services/finance/fund.service';
 })
 export class CashflowComponent extends BaseComponent implements OnInit {
   CASHFLOW: any;
-
+  currencySubject = new Subject<any>();
+  currencyService = new CurrencyService();
+  
   constructor(
     public service: FundService,
     public cashflowService: CashflowService,
@@ -27,9 +32,11 @@ export class CashflowComponent extends BaseComponent implements OnInit {
   }
 
   ngOnInit() {
+    this.canInitData = false;
     super.ngOnInit();
     this.service.setPageTitle('Trésorerie');
 
+    this.service.getAllCashFlow();
     // UNIVERSAL SEARCH
     this.searchService.show = false;
 
@@ -42,6 +49,8 @@ export class CashflowComponent extends BaseComponent implements OnInit {
         }
       }
     );
+
+    this.currencyService.getAllCashFlow();
   }
 
 

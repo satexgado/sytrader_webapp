@@ -133,8 +133,8 @@
                                                         </select>
                                                     </td>
                                                     <td>
-                                                        <input (keyup)="onSelectQuantity($event, i)"
-                                                        (change)="onSelectQuantity($event, i)" type="number" min="1" name="quantity"
+                                                        <input (keyup)="onSelectQuantity($event, i)" appMinValue
+                                                        (change)="onSelectQuantity($event, i)" value="1" type="number" min="1" name="quantity"
                                                             class="form-control form-control-sm tiny-height">
                                                     </td>
                                                     <td>
@@ -205,6 +205,9 @@
     </div>
 
 </div>
+
+
+
 
 <div class="modal fade" id="clearModal" data-backdrop="static" tabindex="-1" role="dialog"
     aria-labelledby="clearModal" aria-hidden="true">

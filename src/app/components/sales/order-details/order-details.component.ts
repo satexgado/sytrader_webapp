@@ -18,6 +18,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   selected_amount: number;
   debt_in_converted_currency: number = 0;
   remaining_debt: number;
+  fund_id: number;
   constructor(
     public service: OrderService,
     public utilService: UtilService,
@@ -144,6 +145,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   initAddForm() {
     this.destroyPreviousForms();
     this.modalTitle = 'Nouveau versement';
+    this.fund_id = null;
     this.forms.add = this.formBuilder.group({
       currency_id: [this.service.single.currency_id, Validators.required],
       advanced_amount: [
@@ -157,6 +159,15 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   onSelectPayingCurrency($event: any) {
     let selected_conversion_currency: number = $event?.target?.value || $event;
     if (selected_conversion_currency) {
+      if (selected_conversion_currency < 0) {
+        selected_conversion_currency = selected_conversion_currency * (-1);
+        let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == selected_conversion_currency);
+        selected_conversion_currency = caisse.currency_id;
+        this.fund_id = caisse.id;
+      }
+      else {
+        this.fund_id = null;
+      }
       // recuperation d'infos supplementaires sur la devise selectionnée
       this.conversion_currency = this.utilService.CURRENCIES.find(item => item?.id == selected_conversion_currency);
       //conversion de la dette totale à la nouvelle devise
@@ -192,6 +203,13 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   add() {
     const formValue = this.forms.add.value;
     formValue.order_id = this.id;
+    
+    if(this.fund_id){
+      let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == this.fund_id);
+      formValue.currency_id = caisse.currency_id;
+      formValue.fund_id = caisse.id;
+    }
+
     //en cas de paiement dans une autre devise
     if (formValue.currency_id != this.service.single.currency_id) {
       //ajout des metadonnées concernant la nouvelle devise utilisée pour payer
@@ -207,7 +225,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
         formValue.advanced_amount = this.service.single.remaining_debt;
       }
     }
-
+    
     this.requesting = true;
 
     this.service.post('payment', formValue).subscribe(

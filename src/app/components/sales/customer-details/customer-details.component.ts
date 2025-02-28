@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, Validators, Form, FormControl } from '@angular/
 import { Component, OnInit } from '@angular/core';
 import { CustomerService } from 'src/app/services/sales/customer.service';
 import { UtilService } from 'src/app/services/config/util.service';
+import { Subject } from 'rxjs';
+import { BaseService } from 'src/app/services/base/base.service';
 
 declare var $: any;
 
@@ -17,7 +19,10 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   selected_amount: number;
   debt_in_converted_currency: number = 0;
   remaining_debt: number;
-
+  fund_id: number;
+  releveSubject = new Subject<any>();
+  releveService = new BaseService(`order`);
+  showReleve = false;
   constructor(
     public service: CustomerService,
     public utilService: UtilService,
@@ -35,11 +40,26 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
+
+    this.releveService.dataSubject.subscribe((data) => {
+      if (!data) return;
+      this.releveSubject.next(data.data??[]);
+    });
+
+    this.service.singleSubject.subscribe((single) => {
+      if (!single) return;
+      this.releveService.init(this.releveService.getServerUrl()+ '/by-customer/'+single.id, this.getDataAnyway);
+    });
+  }
+
+  onReloadReleve(){
+    this.releveService.init(this.releveService.getServerUrl()+ '/by-customer/'+this.service.single.id, this.getDataAnyway);
   }
 
 
   initAddForm() {
     this.modalTitle = 'Nouveau versement';
+    this.fund_id = null;
     this.forms.add = this.formBuilder.group({
       currency_id: [this.service.single.currency_id, Validators.required],
       budget: [
@@ -54,6 +74,15 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   onSelectPayingCurrency($event: any) {
     let selected_conversion_currency: number = $event?.target?.value || $event;
     if (selected_conversion_currency) {
+      if (selected_conversion_currency < 0) {
+        selected_conversion_currency = selected_conversion_currency * (-1);
+        let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == selected_conversion_currency);
+        selected_conversion_currency = caisse.currency_id;
+        this.fund_id = caisse.id;
+      }
+      else {
+        this.fund_id = null;
+      }
       // recuperation d'infos supplementaires sur la devise selectionnée
       this.conversion_currency = this.utilService.CURRENCIES.find(item => item?.id == selected_conversion_currency);
       //conversion de la dette totale à la nouvelle devise
@@ -87,6 +116,13 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   add() {
     const formValue = this.forms.add.value;
     formValue.customer_id = this.service.single.id;
+
+    if(this.fund_id){
+      let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == this.fund_id);
+      formValue.currency_id = caisse.currency_id;
+      formValue.fund_id = caisse.id;
+    }
+
     //en cas de paiement dans une autre devise
     if (formValue.currency_id != this.service.single.currency_id) {
       //ajout des metadonnées concernant la nouvelle devise utilisée pour payer
@@ -116,12 +152,18 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
           this.service.notify('error', 'ERROR');
           this.requesting = false;
         }
+        this.onReloadReleve();
       },
       (error) => {
         this.service.notify('error', 'serverError');
         this.requesting = false;
       }
     );
+  }
+
+  showOrderItemInModal(order_item: any){
+    this.currentItem = order_item;
+    this.service.toggleModal('#modal_order');
   }
 
 }

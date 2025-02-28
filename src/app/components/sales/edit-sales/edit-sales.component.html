@@ -126,7 +126,7 @@
                                                         </select>
                                                     </td>
                                                     <td>
-                                                        <input (keyup)="onSelectQuantity($event, i)" [value]="item?.quantity"
+                                                        <input (keyup)="onSelectQuantity($event, i)" appMinValue [value]="item?.quantity"
                                                         (change)="onSelectQuantity($event, i)" type="number" min="1" name="quantity"
                                                             class="form-control form-control-sm tiny-height">
                                                     </td>

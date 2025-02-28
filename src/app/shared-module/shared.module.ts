@@ -43,6 +43,8 @@ import { PackageNameAbbreviationPipe } from '../pipes/package-name-abbreviation.
 import { UnitPricePipe } from '../pipes/unit.price.pipe';
 import { ProductSearchInputComponent } from './product-search-input/product-search-input.component';
 import { SelectFirstOptionDirective } from '../directives/select-first-option.directive';
+import { MinValueDirective } from '../directives/min-value.directive';
+import { PaginationNoServiceComponent } from './pagination-noservice/pagination.component';
 
 
 @NgModule({
@@ -57,12 +59,14 @@ import { SelectFirstOptionDirective } from '../directives/select-first-option.di
   ],
   declarations: [
     PaginationComponent,
+    PaginationNoServiceComponent,
     AgePipe,
     TruncateStrPipe,
     TranlateObjectPipe,
     GenerateBackgroundPipe,
     DragDropDirective,
     SelectFirstOptionDirective,
+    MinValueDirective,
     AffectateurComponent,
     FileManagerComponent,
     FooterComponent,
@@ -92,6 +96,7 @@ import { SelectFirstOptionDirective } from '../directives/select-first-option.di
 
   exports: [
     PaginationComponent,
+    PaginationNoServiceComponent,
     AffectateurComponent,
     FileManagerComponent,
     AngularEditorModule,
@@ -107,6 +112,7 @@ import { SelectFirstOptionDirective } from '../directives/select-first-option.di
     AgePipe,
     DragDropDirective,
     SelectFirstOptionDirective,
+    MinValueDirective,
     TruncateStrPipe,
     TranlateObjectPipe,
     GenerateBackgroundPipe,

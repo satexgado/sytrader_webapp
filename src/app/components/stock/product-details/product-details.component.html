@@ -287,7 +287,7 @@
                                         <div class="tab-pane fade" id="historique">
                                             <div class="row">
                                                 <div class="col-xl-12 col-xxl-12">
-                                                    <ng-container *ngIf="(historySubject | async) as histories; else loading_content">
+                                                    <ng-container *ngIf="(historySubject | async) as histories">
                                                         <div *ngIf="histories.length>0"
                                                             class="row">
                                                             <div class="col-12">
@@ -307,8 +307,8 @@
                                                                         <tbody>
                                                                             <tr *ngFor="let item of histories; let i=index">
                                                                                 <td class="handMe" >
-                                                                                    <a [routerLink]="'/sales/order/details/'+item?.id">
-                                                                                        CMD-{{item?.id}}
+                                                                                    <a [routerLink]="'/sales/order/details/'+item?.order_id">
+                                                                                        CMD-{{item?.order_id}}
                                                                                     </a>
                                                                                 </td>
                                                                                 <td class="handMe" >
@@ -319,13 +319,13 @@
                                                                                 <td class="text-primary">
                                                                                     {{item?.advanced_amount | money }}
                                                                                     <span class="upper-case">
-                                                                                        {{service?.single?.currency?.symbol}}
+                                                                                        {{item?.order?.currency?.symbol}}
                                                                                     </span>
                                                                                     <br>
                                                                                     <span *ngIf="item?.used_currency_id"
                                                                                         class="text-warning">
                                                                                         {{item?.amount_in_converted_currency
-                                                                                        | money }} {{item?.currency.symbol}}
+                                                                                        | money }} {{item?.currency?.symbol}}
                                                                                     </span>
                                                                                 </td>
     
@@ -333,7 +333,7 @@
                                                                                     [ngClass]="{'text-danger':item?.remaining_amount >0}">
                                                                                     {{item?.remaining_amount | money }}
                                                                                     <span class="upper-case">
-                                                                                        {{service?.single?.currency?.symbol}}
+                                                                                        {{item?.order?.currency?.symbol}}
                                                                                     </span>
                                                                                 </td>
                                                                                 <td>
@@ -354,14 +354,19 @@
                                                             message="Aucun">
                                                         </app-nodata>
                                                     </ng-container>
+                                                    <app-pagination-noservice *ngIf="paymentHistoriesPaginate" [Pagination]="paymentHistoriesPaginate" (selectPage)="paymentHistoriesSwitchPage($event)"></app-pagination-noservice>
                                                 </div>
+                                                <div class="col-12 d-flex justify-content-center" *ngIf="paymentHistoriesService.isLoading()">
+                                                    <app-loading ></app-loading>
+                                                </div>
+                                            
                                             </div>
                                         </div>
 
                                         <div class="tab-pane fade" id="entrant">
                                             <div class="row">
                                                 <div class="col-xl-12 col-xxl-12">
-                                                    <ng-container *ngIf="(entrantSubject | async) as entrant; else loading_content">
+                                                    <ng-container *ngIf="(entrantSubject | async) as entrant">
                                                         <div *ngIf="entrant.length>0"
                                                             class="row">
                                                             <div class="col-12">
@@ -400,15 +405,19 @@
                                                             *ngIf="entrant.length<=0"
                                                             message="Aucun">
                                                         </app-nodata>
-                                                    </ng-container>                                                    
+                                                    </ng-container>      
+                                                    <app-pagination-noservice *ngIf="entrantPaginate" [Pagination]="entrantPaginate" (selectPage)="entrantSwitchPage($event)"></app-pagination-noservice>
                                                 </div>
+                                                <div class="col-12 d-flex justify-content-center" *ngIf="entrantService.isLoading()">
+                                                    <app-loading ></app-loading>
+                                                </div>                                              
                                             </div>
                                         </div>
 
                                         <div class="tab-pane fade" id="sortant">
                                             <div class="row">
                                                 <div class="col-xl-12 col-xxl-12">
-                                                    <ng-container *ngIf="(stockExitSubject | async) as stockExit; else loading_content">
+                                                    <ng-container *ngIf="(stockExitSubject | async) as stockExit">
                                                         <div *ngIf="stockExit.length>0"
                                                             class="row">
                                                             <div class="col-12">
@@ -452,8 +461,12 @@
                                                             *ngIf="stockExit.length<=0"
                                                             message="Aucun">
                                                         </app-nodata>
-                                                    </ng-container>                                                    
+                                                    </ng-container>                                             
+                                                    <app-pagination-noservice *ngIf="stockExitPaginate" [Pagination]="stockExitPaginate" (selectPage)="stockExitSwitchPage($event)"></app-pagination-noservice>     
                                                 </div>
+                                                <div class="col-12 d-flex justify-content-center" *ngIf="stockExitService.isLoading()">
+                                                    <app-loading ></app-loading>
+                                                </div>     
                                             </div>
                                         </div>
                                     </div>

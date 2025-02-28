@@ -60,6 +60,7 @@ export class BaseComponent implements OnInit {
 
   //added
   searchKeyword: string; //store search keyword
+  hasMoreData: number = 0; //store if there is more data to load
 
   constructor(
     private baseService: BaseService,
@@ -113,12 +114,14 @@ export class BaseComponent implements OnInit {
                 res.data.last_page,
                 this.localUrlWithParam
               );
+              this.hasMoreData = res.data.current_page < res.data.last_page ?  (res.data.current_page+1) : 0;
             } else {
               this.pageService.setPagination(
                 res.current_page,
                 res.last_page,
                 this.localUrlWithParam
               );
+              this.hasMoreData = 0;
             }
           }
           this.serverPaginationUrl = '';
@@ -392,6 +395,18 @@ export class BaseComponent implements OnInit {
   searchNow(keyword: string) {
     this.serverUrlWithParam = this.serverUrl + '/search/' + keyword;
     this.init();
+  }
+
+  // trigger pagination
+  paginateNow(page: number) {
+    this.serverPaginationUrl = '?page=' + page;
+    this.init();
+  }
+
+  loadMore() {
+    if(this.hasMoreData) {
+      this.paginateNow(this.hasMoreData);
+    }
   }
 
   setPropertieValue(properties: string, value: any) {

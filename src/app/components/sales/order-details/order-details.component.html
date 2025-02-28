@@ -213,6 +213,10 @@
                                                                     <td>
                                                                         {{item?.author?.name}}
                                                                         {{item?.author?.first_name}}
+                                                                        <br>
+                                                                        <span class="text-info">
+                                                                            {{item?.fund ? item?.fund?.name : service?.single?.currency?.name}}
+                                                                        </span>
                                                                     </td>
                                                                     <td>
                                                                         <a title="Modifier"
@@ -342,12 +346,23 @@
 
                             <div class="form-row">
                                 <div class="form-group col-md-12">
-                                    <label> Devise de paiement* </label>
+                                    <label> Caisse* </label>
                                     <select formControlName="currency_id" (change)="onSelectPayingCurrency($event)"
                                         class="form-control">
-                                        <option *ngFor="let item of utilService.CURRENCIES" [value]="item?.id">
-                                            {{item?.name}}
-                                        </option>
+                                        <optgroup label="CAISSES PRINCIPALES">
+                                            <ng-container *ngFor="let item of utilService.CURRENCIES">
+                                                <option [value]="item?.id">
+                                                    {{item?.name}} ({{item?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </optgroup>
+                                        <optgroup label="CAISSES CREEES">
+                                            <ng-container *ngFor="let item of utilService.FUNDS_LIST">
+                                                <option [value]="'-'+item?.id">
+                                                    {{item?.name}} ({{item?.currency?.symbol}})
+                                                </option>
+                                            </ng-container>
+                                        </optgroup>
                                     </select>
                                 </div>
                                 <div class="form-group col-md-12 bg-light border text-center">

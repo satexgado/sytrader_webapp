@@ -133,6 +133,10 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
 
     //dans le cas d'un transfert de fond
     if (this.expense_category_id == 5) {
+      if (this.destination_fund.id > this.origin_fund.id) {
+        this.service.create_notification('simple', 'Désolé, les caisses doivent etre differentes', true, 7000);
+        return 0;
+      }
       formValue.currency_id = this.origin_fund.currency_id;
       //set transfer fund item
       formValue.fund_item = {

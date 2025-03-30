@@ -124,7 +124,11 @@
                                                             <tbody>
                                                                 <tr
                                                                     *ngFor="let item of service?.single?.details; let i=index">
-                                                                    <td>{{item?.product?.name}} </td>
+                                                                    <td>
+                                                                        <a [routerLink]="'/stock/product/details/'+item?.product?.slug">
+                                                                            {{item?.product?.name}} 
+                                                                        </a>
+                                                                    </td>
                                                                     <td>
                                                                         <ng-container *ngIf="item?.packaging?.id != 22">
                                                                             {{item?.package_quantity | money }}

@@ -4,9 +4,14 @@
         <h1 class="border-dotted pb-3 text-center">S.Y TRADER</h1>
         <div> Order N°: {{order?.id}} </div>
         <div> Date: {{order?.created_at | date:'short'}}</div>
-        <div class="border-bottom-dotted pb-2">
+        <div>
             Customer: <b>
                 {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
+            </b>
+        </div>
+        <div class="border-bottom-dotted pb-2">
+            Customer Phone: <b>
+                {{order?.customer?.phone}}
             </b>
         </div>
     </div>
@@ -133,6 +138,12 @@
             Customer:
             <span class="text-warning">
                 {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
+            </span>
+        </div>
+        <div class="col-12 mb-1">
+            Customer Phone:
+            <span class="text-warning">
+                {{order?.customer?.phone}}
             </span>
         </div>
         <div class="col-12 mb-1">

@@ -6,13 +6,17 @@ import { CustomerService } from 'src/app/services/sales/customer.service';
 import { UtilService } from 'src/app/services/config/util.service';
 import { Subject } from 'rxjs';
 import { BaseService } from 'src/app/services/base/base.service';
+import { ExcelService } from 'src/app/services/base/excel.service';
+import { DatePipe } from '@angular/common';
+import { MoneyPipe } from 'src/app/pipes/money.pipe';
 
 declare var $: any;
 
 @Component({
   selector: 'app-customer-details',
   templateUrl: './customer-details.component.html',
-  styleUrls: ['./customer-details.component.css']
+  styleUrls: ['./customer-details.component.css'],
+  providers: [DatePipe,MoneyPipe] // Add to providers
 })
 export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   conversion_currency: any;
@@ -23,10 +27,16 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   releveSubject = new Subject<any>();
   releveService = new BaseService(`order`);
   showReleve = false;
+  totalPrice: number = 0;
+  totalDebt: number = 0;
+  totalPay: number = 0;
   constructor(
+    private excelService: ExcelService,
     public service: CustomerService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
+    private datePipe: DatePipe,
+    private moneyPipe: MoneyPipe,
     private routeObserver: ActivatedRoute
   ) {
     super(service, 'sales/customer', '', routeObserver);
@@ -44,6 +54,9 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
     this.releveService.dataSubject.subscribe((data) => {
       if (!data) return;
       this.releveSubject.next(data.data??[]);
+      this.totalPrice = this.sumColumnSafe(data.data??[], 'final_amount');
+      this.totalPay = this.sumColumnSafe(data.data.flatMap(releve=>releve.payments)??[], 'advanced_amount');
+      this.totalDebt = this.sumColumnSafe(data.data??[], 'remaining_debt');
     });
 
     this.service.singleSubject.subscribe((single) => {
@@ -56,6 +69,74 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
     this.releveService.init(this.releveService.getServerUrl()+ '/by-customer/'+this.service.single.id, this.getDataAnyway);
   }
 
+  getSortedPayments(releves:any[]) {
+    return releves
+      .map(releve => 
+        releve.payments.map(payment => ({
+          ...payment,
+          releveId: releve.id,
+          releveFinalAmount: releve.final_amount,
+          releveDate: releve.created_at,
+          releveDebt: releve.remaining_debt,
+          currencySymbol: releve?.currency?.symbol
+        })))
+      .flat()
+      .sort((a, b) => 
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+  }
+
+  getSortedPayments2(releves:any[]) {
+    return releves
+      .map(releve => {
+        // 1. Sort payments by date within each releve
+        const sorted = [...releve.payments].sort((a, b) => 
+          new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+        );
+
+        if(sorted.length === 0) {
+          return [
+            {
+              advanced_amount: 0,
+              created_at: releve.created_at,
+              releveId: releve.id,
+              remaining: releve.final_amount,
+              releveFinalAmount: releve.final_amount,
+              releveDate: releve.created_at,
+              currencySymbol: releve?.currency?.symbol
+            }
+          ];
+        };
+        
+        // 2. Calculate remaining amounts
+        let cumulative = 0;
+        return sorted.map(payment => {
+          cumulative += payment.advanced_amount;
+          return {
+            ...payment,
+            remaining: releve.final_amount - cumulative,
+            releveId: releve.id,
+            releveFinalAmount: releve.final_amount,
+            releveDate: releve.created_at,
+            currencySymbol: releve?.currency?.symbol
+          };
+        });
+      })
+      .flat()
+      // 3. Global sort by payment date
+      .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+  }
+
+  exportReleve(releves:any[]) {
+    const exportData = this.getSortedPayments2(releves).map(payment => ({
+      'REF': `CMD-${payment.releveId}`,
+      'Date': `${this.datePipe.transform(payment.created_at, 'mediumDate')}`,
+      'Montant': payment.releveFinalAmount,
+      'Reglement': payment.advanced_amount,
+      'Solde': payment.remaining,
+    }));
+    this.excelService.exportReleveToExcel(exportData, `releve_client_${this.service?.single?.first_name}_${this.service?.single?.name}`);
+  }
 
   initAddForm() {
     this.modalTitle = 'Nouveau versement';
@@ -166,5 +247,26 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
     this.service.toggleModal('#modal_order');
   }
 
+  getTotalPrice(orders): number {
+    return orders.reduce((total, order) => total + order.final_amount, 0);
+  }
+
+  
+  sumColumnSafe<T>(array: T[], key: keyof T): number {
+    return array.reduce((acc: number, current: T) => {
+      const rawValue = current[key];
+      let numericValue: number;
+  
+      if (typeof rawValue === 'string') {
+        // Conversion explicite pour les chaînes
+        numericValue = parseFloat(rawValue.replace(',', '.')); // Gère les formats internationaux
+      } else {
+        numericValue = Number(rawValue);
+      }
+  
+      // Vérification finale
+      return acc + (isFinite(numericValue) ? numericValue : 0);
+    }, 0);
+  }
 }
 

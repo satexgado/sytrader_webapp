@@ -33,7 +33,11 @@
                                             [src]="service.getApiFileLocation()+item?.product?.image?.url">
                                         <img *ngIf="!item?.product?.image" width="50" src="assets/images/no_image.jpg">
                                     </td>
-                                    <td>{{item?.product?.name}} </td>
+                                    <td>
+                                        <a [routerLink]="'/stock/product/details/'+item?.product?.slug">
+                                            {{item?.product?.name}} 
+                                        </a>    
+                                    </td>
                                     <td>{{item?.entrance_date | date:'mediumDate'}} </td>
                                     <td class="text-success">+{{item?.package_quantity}} cts </td>
                                     <td class="text-success">+{{item?.new_stock}} pcs </td>

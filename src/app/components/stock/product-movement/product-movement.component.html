@@ -31,7 +31,11 @@
                                             [src]="service.getApiFileLocation()+item?.product?.image?.url">
                                         <img *ngIf="!item?.product?.image" width="50" src="assets/images/no_image.jpg">
                                     </td>
-                                    <td>{{item?.product?.name}} </td>
+                                    <td>
+                                        <a [routerLink]="'/stock/product/details/'+item?.product?.slug">
+                                            {{item?.product?.name}} 
+                                        </a>    
+                                    </td>
                                     <td>
                                         <span *ngIf="item?.reason_id == 17">
                                             {{item?.package_quantity | money}} cts

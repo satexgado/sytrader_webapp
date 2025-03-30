@@ -63,7 +63,7 @@ export class BaseComponent implements OnInit {
   hasMoreData: number = 0; //store if there is more data to load
 
   constructor(
-    private baseService: BaseService,
+    protected baseService: BaseService,
     public localUrl: string,
     public serverAdditionalUrlParam: string = '',
     public activatedRoute?: ActivatedRoute

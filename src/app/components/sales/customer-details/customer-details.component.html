@@ -92,8 +92,13 @@
                                             </a>
                                         </li>
                                         <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#releve">
+                                                Relevés Excel
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
                                             <a class="nav-link" (click)="showReleve = true">
-                                                Relevés
+                                                Relevés Full
                                             </a>
                                         </li>
                                         
@@ -302,6 +307,77 @@
                                                 </div>
                                             </div>
                                         </div>
+                                        
+                                        <div class="tab-pane fade" id="releve">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-xxl-12">
+                                                    <ng-container *ngIf="(releveSubject | async) as releves">
+                                                        <div *ngIf="releves.length>0 && !releveService.isLoading()"
+                                                            class="row">
+                                                            <div class="col-12">
+                                                                <div class="table-responsive">
+                                                                    <table
+                                                                        class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                                                        <thead>
+                                                                            <tr class="border-top-primary">
+                                                                                <th> REF </th>
+                                                                                <th> DATE </th>
+                                                                                <th> MONTANT ({{service?.single?.currency?.symbol}})</th>
+                                                                                <th> REGLEMENT ({{service?.single?.currency?.symbol}}) </th>
+                                                                                <th> SOLDE ({{service?.single?.currency?.symbol}}) </th>
+                                                                            </tr>
+                                                                        </thead>
+                                                                        <tbody>
+                                                                            <tr *ngFor="let item of getSortedPayments2(releves); let i=index"
+                                                                                class="handMe"
+                                                                                [routerLink]="'/sales/order/details/'+item?.releveId">
+                                                                                <td>
+                                                                                    CMD-{{item?.releveId}}
+                                                                                </td>
+                                                                                <td>
+                                                                                    {{item?.created_at | date:'mediumDate'}}
+                                                                                </td>
+                                                                                <td class=" text-primary">
+                                                                                    {{item?.releveFinalAmount | money }}
+                                                                                </td>
+                                                                                <td [ngClass]="{'text-success':item?.advanced_amount >0}">
+                                                                                    {{item?.advanced_amount | money }}
+                                                                                </td>
+                                                                                <td
+                                                                                    [ngClass]="{'text-danger':item?.remaining >0}">
+                                                                                    {{item?.remaining | money }}
+                                                                                </td>
+                                                                            </tr>
+                                                                            <tr class="bg-primary text-white" style="pointer-events: none;">
+                                                                                <td>TOTAL</td>
+                                                                                <td></td>
+                                                                                <td>{{totalPrice | money}}</td>
+                                                                                <td [ngClass]="{'bg-success':totalPay >0}">{{totalPay | money}}</td>
+                                                                                <td [ngClass]="{'bg-danger':totalDebt >0}">{{totalDebt | money}}</td>
+                                                                            </tr>
+                                                                        </tbody>
+                                                                    </table>
+                                                                </div>
+    
+                                                            </div>
+                                                            <div class="col-12 d-flex justify-content-center">
+                                                                <button (click)="exportReleve(releves)" class="btn btn-outline-success">
+                                                                    <i class="fas fa-file-excel mr-2"></i> Export Excel
+                                                                </button>
+                                                            </div>
+                                                        </div>
+                                                        
+                                                    </ng-container>
+                                                    
+
+                                                    <app-nodata *ngIf="!(releveSubject | async) && !releveService.isLoading()"
+                                                    [message]="'Le relevé de compte client demandé est introuvable'">
+                                                    </app-nodata>
+                                                    <app-loading *ngIf="releveService.isLoading()"></app-loading>
+                                
+                                                </div>
+                                            </div>
+                                        </div>
                                     </div>
                                 </div>
                             </div>
@@ -325,11 +401,13 @@
                     <button class="btn btn-outline-primary btn-sm mr-3" (click)="showReleve = false">
                         <i class="fas fa-arrow-left"></i>
                     </button>
-                     Relevé de compte Client
+                     Relevé de compte Client: {{service?.single?.first_name+' '+service?.single?.name}}
                 </h2>
     
                 <div class="d-flex justify-content-between mb-3">
-                    <div class="text-muted">Client : {{service?.single?.first_name+' '+service?.single?.name}}</div>
+                    <div class="text-primary">Prix total des commandes: 
+                        <strong>{{totalPrice | money}} {{service?.single?.currency?.symbol}}</strong>
+                    </div>
                     <div class="text-end solde-alerte">
                         Solde reste à payer : <strong>{{service?.single?.total_debts | money}}
                             {{service?.single?.currency?.symbol}}</strong>
@@ -362,7 +440,28 @@
                                 <tbody>
                                     <ng-container *ngFor="let item of releves; let i=index">
                                         <tr>
-                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" class="handMe" [routerLink]="'/sales/order/details/'+item?.id">CMD-{{item?.id}}</td>
+                                            <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" class="handMe" [routerLink]="'/sales/order/details/'+item?.id">
+                                                CMD-{{item?.id}} <br>
+                                                <span *ngIf="item.status_id == 19">
+                                                    <i class="text-success fas fa-check-circle mr-2"></i> Payé
+                                                </span>
+            
+                                                <span *ngIf="item.status_id == 21" class="text-danger">
+                                                    Impayé
+                                                </span>
+            
+                                                <span *ngIf="item.status_id == 18" class="text-warning">
+                                                    En attente
+                                                </span>
+            
+                                                <span *ngIf="item.status_id == 20" class="text-danger">
+                                                    Annulé
+                                                </span>
+            
+                                                <span *ngIf="item.status_id == 23" class="text-warning">
+                                                    Validé/En attente
+                                                </span>
+                                            </td>
                                             <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >{{item?.created_at | date:'medium'}}</td>
                                             <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >
                                                 {{item?.final_amount | money }}
@@ -419,6 +518,7 @@
         
                         
                     </ng-container>
+                    
                 </ng-container>
             </div>
         </div>

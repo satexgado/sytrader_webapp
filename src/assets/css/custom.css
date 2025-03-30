@@ -32,6 +32,12 @@
   right: 2.5%;
 }
 
+.button-fixed-bottom-left {
+  position: fixed;
+  bottom: 5%;
+  left: 2.5%;
+}
+
 .button-fixed-bottom-center {
   position: fixed;
   bottom: 5%;

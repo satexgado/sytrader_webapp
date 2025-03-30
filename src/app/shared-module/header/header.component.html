@@ -134,7 +134,7 @@
         <ul class="navbar-nav header-right">
           <!-- SEARCH -->
           <li *ngIf="searchService?.show" class="nav-item">
-            <div class="input-group search-area d-lg-inline-flex d-none">
+            <div class="input-group search-area d-flex">
               <input type="text" [(ngModel)]="keyword" (keyup)="searchService.keywordSubject.next(keyword)"
                 class="form-control" placeholder="Recherche...">
               <div class="input-group-append">

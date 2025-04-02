@@ -53,6 +53,8 @@ const appRoute: Routes = [
   { path: 'inventory/page/:page', component: InventoryComponent, canActivate: [authGuard], data: { component: 'stock' } },
   { path: 'inventory/search/:keyword', component: InventoryComponent, canActivate: [authGuard], data: { component: 'stock' } },
   { path: 'inventory/search/:keyword/page/:page', component: InventoryComponent, canActivate: [authGuard], data: { component: 'stock' } },
+  { path: 'inventory/sort/:sort_by', component: InventoryComponent, canActivate: [authGuard], data: { component: 'stock' } },
+  { path: 'inventory/sort/:sort_by/page/:page', component: InventoryComponent, canActivate: [authGuard], data: { component: 'stock' } },
 
 
 ];

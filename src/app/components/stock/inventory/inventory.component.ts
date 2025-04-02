@@ -2,7 +2,7 @@ import { SearchService } from 'src/app/services/base/search.service';
 import { Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import { InventoryService } from 'src/app/services/stock/inventory.service';
 import { BaseService } from 'src/app/services/base/base.service';
@@ -20,6 +20,30 @@ import { MoneyPipe } from 'src/app/pipes/money.pipe';
 export class InventoryComponent  extends BaseComponent implements OnInit {
   inventoryService = new BaseService(`inventory`);
   loadingExcel = false;
+
+  sortColumn: string;
+  sortDirection: 'asc' | 'desc';
+  hoveredColumn: string | null = null;
+
+  sortByColumn(column: string, direction: 'asc' | 'desc') {
+    let url: string = '';
+    if (this.sortColumn == column && this.sortDirection == direction) {
+      url = '/stock/inventory/sort/' + column + '-desc';
+      this.sortDirection = 'desc';
+    }
+    else {
+      url = '/stock/inventory/sort/' + column + '-asc';
+      this.sortDirection = 'asc';
+    }
+    this.service.goTo(url);
+  }
+
+  private parseSortParam(sortParam: string): void {
+    const [column, direction] = sortParam.split('-');
+    this.sortColumn = column;
+    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
+  }
+
   constructor(
     public service: InventoryService,
     public searchService: SearchService,
@@ -52,6 +76,12 @@ export class InventoryComponent  extends BaseComponent implements OnInit {
       }
     });
 
+    this.routeObserver.paramMap.subscribe((params: ParamMap) => {
+          const sortParam = params.get('sort_by');
+          if (sortParam) {
+            this.parseSortParam(sortParam);
+          }
+      });
 
   }
 

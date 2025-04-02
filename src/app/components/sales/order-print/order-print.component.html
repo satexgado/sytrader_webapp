@@ -58,6 +58,18 @@
                         {{(item?.unit_price*item?.package_quantity) | money }}
                     </td>
                 </tr>
+                <tr *ngFor="let item of order.services">
+                    <td>
+                        1
+                    </td>
+                    <td>
+                        --
+                    </td>
+                    <td> {{ item?.name | uppercase }} </td>
+                    <td *ngIf="service.WITH_PRICE">
+                        {{(item?.price) | money }}
+                    </td>
+                </tr>
                 <ng-container *ngIf="service.WITH_PRICE">
                     <tr class="text-bold border-top-dotted">
                         <td colspan="3"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} ) </td>
@@ -232,6 +244,26 @@
                             </td>
                             <td>
                                 {{(item?.unit_price*item?.package_quantity) | money }}
+                            </td>
+                        </ng-container>
+                    </tr>
+                    <tr *ngFor="let item of order.services">
+                        <td>
+                            1
+                        </td>
+                        <td> {{ item?.name}} </td>
+                        <td>
+                            --
+                        </td>
+                        <ng-container *ngIf="service.WITH_PRICE">      
+                            <td>
+                                {{item?.price | money }}
+                            </td>
+                            <td>
+                                --
+                            </td>
+                            <td>
+                                {{(item?.price) | money }}
                             </td>
                         </ng-container>
                     </tr>

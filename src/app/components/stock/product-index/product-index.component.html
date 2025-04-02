@@ -16,22 +16,72 @@
                             <thead>
                                 <tr class="border-top-primary">
                                     <!-- <th> <i class="fas fa-image"></i> </th> -->
-                                    <th class="handMe" (click)="sortProductByName()"
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'name'" 
+                                    (mouseleave)="hoveredColumn = null" (click)="sortByColumn('name', 'asc')"
                                         title="Trier pa ordre alphabetique">
                                         DESIGNATION
                                         <a class="ml-2">
-                                            <i *ngIf="params?.sort_product_asc"
+                                            <i *ngIf="sortColumn=='name'&& sortDirection=='desc'"
                                                 class="text-danger fas fa-sort-alpha-down-alt"></i>
-                                            <i *ngIf="!params?.sort_product_asc"
+                                                <i *ngIf="(sortColumn === 'name' && sortDirection === 'asc') || (hoveredColumn === 'name' && sortColumn !== 'name')"
                                                 class="text-primary fas fa-sort-alpha-up-alt"></i>
                                         </a>
                                     </th>
-                                    <th> STOCK </th>
-                                    <th> P.GROS </th>
-                                    <th> 1/2 CARTON </th>
-                                    <th> P.DOUZAINE </th>
-                                    <th> P.PAQUET </th>
-                                    <th> P.UNITAIRE </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'stock'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('stock', 'asc')"> 
+                                        STOCK 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='stock'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'stock' && sortDirection === 'asc') || (hoveredColumn === 'stock' && sortColumn !== 'stock')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'wholesale_selling_price'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('wholesale_selling_price', 'asc')"> P.GROS 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='wholesale_selling_price'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'wholesale_selling_price' && sortDirection === 'asc') || (hoveredColumn === 'wholesale_selling_price' && sortColumn !== 'wholesale_selling_price')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'wholesale_half_selling_price'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('wholesale_half_selling_price', 'asc')"> 1/2 CARTON 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='wholesale_half_selling_price'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'wholesale_half_selling_price' && sortDirection === 'asc') || (hoveredColumn === 'wholesale_half_selling_price' && sortColumn !== 'wholesale_half_selling_price')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'dozen_selling_price'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('dozen_selling_price', 'asc')"> P.DOUZAINE 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='dozen_selling_price'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'dozen_selling_price' && sortDirection === 'asc') || (hoveredColumn === 'dozen_selling_price' && sortColumn !== 'dozen_selling_price')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'package_selling_price'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('package_selling_price', 'asc')"> P.PAQUET 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='package_selling_price'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'package_selling_price' && sortDirection === 'asc') || (hoveredColumn === 'package_selling_price' && sortColumn !== 'package_selling_price')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'retail_price'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('retail_price', 'asc')"> P.UNITAIRE 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='retail_price'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'retail_price' && sortDirection === 'asc') || (hoveredColumn === 'retail_price' && sortColumn !== 'retail_price')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                     <th> ACTIONS </th>
                                 </tr>
                             </thead>
@@ -370,7 +420,7 @@
                                             <div  class="form-group col-md-6">
                                                 <label> Produit parent </label>
                                                 <app-product-search-input (product)="onSelectParentProduct($event)"
-                                                    [useLikeInput]="true" [defaultValue]="parent_product?.name">
+                                                    [useLikeInput]="true" [canClear]="true" [defaultValue]="parent_product?.name">
                                                 </app-product-search-input>
                                                 <!-- [editable]="parent_product.edit" -->
                                             </div>

@@ -146,6 +146,29 @@
                                                                 </tr>
                                                             </tbody>
                                                         </table>
+
+                                                        <table *ngIf="service?.single?.services?.length > 0"
+                                                            class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                                                            id="example-5">
+                                                            <thead>
+                                                                <tr class="border-top-secondary">
+                                                                    <th> SERVICE </th>
+                                                                    <th> PRIX </th>
+                                                                </tr>
+                                                            </thead>
+                                                            <tbody>
+                                                                <tr
+                                                                    *ngFor="let item of service?.single?.services; let i=index">
+                                                                    <td>
+                                                                        {{item?.name | uppercase}} 
+                                                                    </td>
+                                                                    <td>
+                                                                        {{item?.price | money }}
+                                                                        {{service?.single?.currency?.symbol}}
+                                                                    </td>
+                                                                </tr>
+                                                            </tbody>
+                                                        </table>
                                                     </div>
                                                 </div>
 

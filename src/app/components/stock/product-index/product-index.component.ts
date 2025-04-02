@@ -2,11 +2,18 @@ import { SearchService } from 'src/app/services/base/search.service';
 import { Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import { ProductService } from 'src/app/services/stock/produt.service';
 import readXlsxFile from 'read-excel-file';
 import { positiveNumberValidator } from 'src/app/shared-module/validator/positive-number.validator';
+
+export class Sort {
+  key: string; direction: string;
+  constructor(key: string, direction:string) {
+      this.key = key; this.direction = direction;
+  }
+}
 
 @Component({
   selector: 'app-product-index',
@@ -15,6 +22,10 @@ import { positiveNumberValidator } from 'src/app/shared-module/validator/positiv
 })
 export class ProductIndexComponent extends BaseComponent implements OnInit {
 
+  sortColumn: string;
+  sortDirection: 'asc' | 'desc';
+  hoveredColumn: string | null = null;
+  
   dropdownSettings: any;
   /**
   * {@link cost_prices} prix de revient en détails en DMG et XOF
@@ -99,7 +110,19 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     this.dropdownSettings.closeDropDownOnSelection = true;
     this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun elément disponible';
 
+    this.routeObserver.paramMap.subscribe((params: ParamMap) => {
+      const sortParam = params.get('sort_by');
+      if (sortParam) {
+        this.parseSortParam(sortParam);
+      }
+    });
 
+  }
+
+  private parseSortParam(sortParam: string): void {
+    const [column, direction] = sortParam.split('-');
+    this.sortColumn = column;
+    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
   }
 
   sortProductByName() {
@@ -111,6 +134,19 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     else{
       url = '/stock/product/sort/name-asc';
       this.params.sort_product_asc = true;
+    }
+    this.service.goTo(url);
+  }
+
+  sortByColumn(column: string, direction: 'asc' | 'desc') {
+    let url: string = '';
+    if (this.sortColumn == column && this.sortDirection == direction) {
+      url = '/stock/product/sort/' + column + '-desc';
+      this.sortDirection = 'desc';
+    }
+    else {
+      url = '/stock/product/sort/' + column + '-asc';
+      this.sortDirection = 'asc';
     }
     this.service.goTo(url);
   }
@@ -145,6 +181,8 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
   onSelectParentProduct(product: any) {
     if (product) {
       this.parent_product = product;
+    } else {
+      this.parent_product = null;
     }
   }
 
@@ -287,6 +325,8 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     // add related parent_product_id if selected in form 
     if (this.parent_product) {
       formValue.parent_id = this.parent_product.id;
+    } else {
+      formValue.parent_id = null;
     }
 
     this.requesting = true;

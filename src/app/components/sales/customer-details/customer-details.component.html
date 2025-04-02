@@ -117,7 +117,7 @@
                                                                     <thead>
                                                                         <tr class="border-top-primary">
                                                                             <th> REF </th>
-                                                                            <th> MONTANT </th>
+                                                                            <th> REGLEMENT </th>
                                                                             <th> RESTE </th>
                                                                             <th> DATE </th>
                                                                             <th> VENDEUR </th>
@@ -335,7 +335,7 @@
                                                                                     CMD-{{item?.releveId}}
                                                                                 </td>
                                                                                 <td>
-                                                                                    {{item?.created_at | date:'mediumDate'}}
+                                                                                    {{item?.created_at | date:'shortDate'}}
                                                                                 </td>
                                                                                 <td class=" text-primary">
                                                                                     {{item?.releveFinalAmount | money }}
@@ -353,7 +353,8 @@
                                                                                 <td></td>
                                                                                 <td>{{totalPrice | money}}</td>
                                                                                 <td [ngClass]="{'bg-success':totalPay >0}">{{totalPay | money}}</td>
-                                                                                <td [ngClass]="{'bg-danger':totalDebt >0}">{{totalDebt | money}}</td>
+                                                                                <td></td>
+                                                                                <!-- <td [ngClass]="{'bg-danger':totalDebt >0}">{{totalDebt | money}}</td> -->
                                                                             </tr>
                                                                         </tbody>
                                                                     </table>

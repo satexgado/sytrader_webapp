@@ -1,6 +1,6 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
-import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, Form, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SearchService } from 'src/app/services/base/search.service';
 import { OrderService } from 'src/app/services/sales/order.service';
@@ -18,9 +18,40 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
   
   selectedItems: any = [];
   changePage: Subject<{event: any, product_index: number}> = new Subject<{event: any, product_index: number}>();
+  
+  serviceGroup = this.formBuilder.group({
+    services: new FormArray([])
+  })
+
+  get serviceArray() {
+    return this.serviceGroup.get('services') as FormArray;
+  }
+    
+  createServicesArray() {
+    return this.formBuilder.group({
+      name: ['', Validators.required],
+      price: [0, Validators.required]
+    });
+  }
+
+  getServicesArray() {
+    return this.serviceArray.controls;
+  }
+
+  addServiceArray() {    
+    this.serviceArray.push(this.createServicesArray());
+    this.sumTotal();
+  }
+
+  removeServiceArray(index: number) {
+    this.serviceArray.removeAt(index);
+    this.sumTotal();
+  }
+
   onSearchChange($event: any) {
     this.changePage.next({event: $event, product_index: 0});
   }
+
   constructor(
     public service: OrderService,
     public utilService: UtilService,
@@ -222,11 +253,24 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
           this.service.stock_errors++;
         }
       });
+      
       this.service.final_amount = this.service.total - this.service.discount_amount;
     }
     else {
       this.service.total = 0;
       this.service.final_amount = this.service.total
+    }
+
+    if(this.serviceArray.controls.length){
+      let serviceTotal: number = 0;
+      
+      this.serviceArray.controls.forEach((item: any) => {
+        if(item.value.price){
+          serviceTotal += parseInt(item.value.price);
+        }
+      });
+      this.service.total += serviceTotal;
+      this.service.final_amount += serviceTotal;
     }
   }
 
@@ -260,6 +304,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
       final_amount: this.service.final_amount,
       cart: this.service.cart,
       has_paid: this.service.has_paid,
+      services: this.serviceGroup.value.services,
     };
 
     this.requesting = true;

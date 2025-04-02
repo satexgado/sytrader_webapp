@@ -1,8 +1,15 @@
-<input type="text" [disabled]="editable" [(ngModel)]="searchKeyword" (keyup)="onSearchProduct($event)" class="form-control"
-    [disabled]="!utilService.PRODUCTS?.length"
-    [placeholder]="!utilService.PRODUCTS?.length? 'Veuillez patienter, récupération des articles en cours...' :  'Rechercher un article'">
+<input type="text" [disabled]="editable" (input)="onInputChange($event)" [(ngModel)]="searchKeyword" (keyup)="onSearchProduct($event)" class="form-control"
+[disabled]="!utilService.PRODUCTS?.length"
+[placeholder]="!utilService.PRODUCTS?.length? 'Veuillez patienter, récupération des articles en cours...' :  'Rechercher un article'">
+
 <div *ngIf="selectedProducts?.length" class="search-result shadow">
     <div class="list-group">
+        <a *ngIf="canClear" (click)="onSelectProduct(null)" class="list-group-item">
+            --Aucun--
+        </a>
+        <a *ngFor="let item of selectedProducts" (click)="onSelectProduct(item)" class="list-group-item">
+            {{item?.name}}
+        </a>
         <a *ngFor="let item of selectedProducts" (click)="onSelectProduct(item)" class="list-group-item">
             {{item?.name}}
         </a>

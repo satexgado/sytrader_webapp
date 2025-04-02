@@ -11,15 +11,17 @@ export class ProductSearchInputComponent implements OnInit {
   searchKeyword: string; //store search keyword
   @Output() product = new EventEmitter<any>();
   @Input() useLikeInput: boolean;
-  @Input() defaultValue: string;
+  @Input() canClear: boolean;
+  @Input() set defaultValue(val:string) {
+    this.searchKeyword = val;
+  };
   @Input() editable: boolean;
+
+  @Input() placeholder: string;
 
   constructor(public utilService: UtilService) { }
 
   ngOnInit(): void {
-    if(this.defaultValue){
-      this.searchKeyword = this.defaultValue;
-    }
   }
 
   onSelectProduct(product: any) {
@@ -32,7 +34,25 @@ export class ProductSearchInputComponent implements OnInit {
       else{
         this.searchKeyword = null;
       }
+    } else if(this.useLikeInput) {
+      this.selectedProducts = [];
+      this.searchKeyword = null;
+      this.product.emit(null);
     }
+  }
+
+  onInputChange(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    if (input.value === '' && this.canClear) {
+      this.onClearProduct();
+    }
+  }
+
+
+  onClearProduct() {
+    this.selectedProducts = [];
+    this.searchKeyword = null;
+    this.product.emit(null);
   }
 
   onSearchProduct($event: any) {

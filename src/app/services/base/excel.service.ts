@@ -19,7 +19,7 @@ export class ExcelService {
         'Date': '',
         'Montant': totalMontant,
         'Reglement': totalReglement,
-        'Solde': totalSolde
+        'Solde': ''
     };
       
     const dataWithTotals = [...data, totalsRow];

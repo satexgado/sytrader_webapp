@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
-import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
+import { FormBuilder, FormGroup, Validators, Form, FormArray, FormControl } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { SearchService } from 'src/app/services/base/search.service';
 import { OrderService } from 'src/app/services/sales/order.service';
@@ -25,6 +25,34 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
   dropdownSettings: any = {};
   stock_errors: number = 0;
 
+  serviceGroup = this.formBuilder.group({
+      services: new FormArray([])
+    })
+  
+    get serviceArray() {
+      return this.serviceGroup.get('services') as FormArray;
+    }
+      
+    createServicesArray() {
+      return this.formBuilder.group({
+        name: ['', Validators.required],
+        price: [0, Validators.required]
+      });
+    }
+  
+    getServicesArray() {
+      return this.serviceArray.controls;
+    }
+  
+    addServiceArray() {    
+      this.serviceArray.push(this.createServicesArray());
+      this.sumTotal();
+    }
+  
+    removeServiceArray(index: number) {
+      this.serviceArray.removeAt(index);
+      this.sumTotal();
+    }
 
   constructor(
     public service: OrderService,
@@ -100,7 +128,15 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       this.onSelectQuantity(item.package_quantity, index);
       index++;
     });
-
+    //Prepare and load services
+    this.service.single.services.forEach((item: any) => {
+      const serviceGrp = this.formBuilder.group({
+        name: new FormControl(item.name, Validators.required),
+        price: new FormControl(item.price, Validators.required)
+      });
+      this.serviceArray.push(serviceGrp);
+      this.sumTotal();
+    });
   }
 
   onSelectCustomer(customer: any) {
@@ -246,6 +282,18 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       this.total = 0;
       this.final_amount = this.total
     }
+
+    if(this.serviceArray.controls.length){
+      let serviceTotal: number = 0;
+      
+      this.serviceArray.controls.forEach((item: any) => {
+        if(item.value.price){
+          serviceTotal += parseInt(item.value.price);
+        }
+      });
+      this.total += serviceTotal;
+      this.final_amount += serviceTotal;
+    }
   }
 
   sort() {
@@ -279,6 +327,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       final_amount: this.final_amount,
       cart: this.cart,
       has_paid: this.has_paid,
+      services: this.serviceGroup.value.services,
     };
 
     this.requesting = true;

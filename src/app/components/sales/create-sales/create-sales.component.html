@@ -162,6 +162,23 @@
                                         </table>
                                     </div>
                                 </div>
+                                <div  class="row" [formGroup]="serviceGroup">
+                                    <ng-container formArrayName="services">
+                                        <div class="col-md-6 col-12" *ngFor="let serviceControl of getServicesArray(); let serviceIndex=index;">
+                                            <div class="card shadow mb-3" [formGroupName]="serviceIndex">
+                                                <div class="card-body" >
+                                                    <div class="input-group mb-3">
+                                                        <span class="input-group-text">Service et prix</span>
+                                                        <input type="text" class="form-control" formControlName="name" placeholder="Service" aria-label="Example text with button addon" aria-describedby="button-addon1">
+                                                        <input type="number" (keyup)="sumTotal()"
+                                                        (change)="sumTotal()" min="0" value="0" formControlName="price" class="form-control">
+                                                        <button class="btn btn-outline-danger" (click)="removeServiceArray(serviceIndex)" type="button" id="button-addon1"><i class="fas fa-lg fa-times-circle d-flex align-items-center"></i></button>
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </ng-container>
+                                </div>
                             </div>
                             <div *ngIf="service.total" class="col-md-12 ">
                                 <div class="row">
@@ -187,6 +204,9 @@
                                 <p *ngIf="service.stock_errors" class="text-danger">
                                     <b> ATTENTION: Les articles en rouge ont un souci de stock</b>
                                 </p>
+                                <button (click)="addServiceArray()" class="btn btn-outline-secondary mr-2">
+                                    <i class="fas fa-motorcycle mr-2"></i> Ajouter un service
+                                </button>
                                 <button (click)="service.toggleModal('#clearModal')" class="btn btn-outline-danger mr-2">
                                     <i class="fas fa-trash-alt mr-2"></i> Annuler la commande
                                 </button>

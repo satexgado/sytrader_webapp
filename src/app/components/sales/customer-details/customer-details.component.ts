@@ -114,7 +114,7 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
           cumulative += payment.advanced_amount;
           return {
             ...payment,
-            remaining: releve.final_amount - cumulative,
+            remaining: payment.remaining_amount,
             releveId: releve.id,
             releveFinalAmount: releve.final_amount,
             releveDate: releve.created_at,
@@ -130,7 +130,7 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   exportReleve(releves:any[]) {
     const exportData = this.getSortedPayments2(releves).map(payment => ({
       'REF': `CMD-${payment.releveId}`,
-      'Date': `${this.datePipe.transform(payment.created_at, 'mediumDate')}`,
+      'Date': `${this.datePipe.transform(payment.created_at, 'shortDate')}`,
       'Montant': payment.releveFinalAmount,
       'Reglement': payment.advanced_amount,
       'Solde': payment.remaining,

@@ -14,10 +14,47 @@
                         <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
-                                    <th> ARTICLE </th>
-                                    <th> EN ENTREPOT </th>
-                                    <th> EN MAGAZIN </th>
-                                    <th> DEFECTUEUX </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'name'" 
+                                    (mouseleave)="hoveredColumn = null" (click)="sortByColumn('name', 'asc')"
+                                        title="Trier pa ordre alphabetique">
+                                        ARTICLE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='name'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'name' && sortDirection === 'asc') || (hoveredColumn === 'name' && sortColumn !== 'name')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'entrepot'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('entrepot', 'asc')"> 
+                                        EN ENTREPOT 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='entrepot'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'entrepot' && sortDirection === 'asc') || (hoveredColumn === 'entrepot' && sortColumn !== 'entrepot')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'magazin'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('magazin', 'asc')"> 
+                                        EN MAGAZIN 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='magazin'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'magazin' && sortDirection === 'asc') || (hoveredColumn === 'magazin' && sortColumn !== 'magazin')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" (mouseenter)="hoveredColumn = 'bad_items'" 
+                                    (mouseleave)="hoveredColumn = null" title="Trier" (click)="sortByColumn('bad_items', 'asc')"> 
+                                        DEFECTUEUX 
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn=='bad_items'&& sortDirection=='desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'bad_items' && sortDirection === 'asc') || (hoveredColumn === 'bad_items' && sortColumn !== 'bad_items')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>

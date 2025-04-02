@@ -2,7 +2,7 @@ import { SearchService } from 'src/app/services/base/search.service';
 import { Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, ParamMap } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import readXlsxFile from 'read-excel-file';
 import { ArchiveService } from 'src/app/services/stock/archive.service';
@@ -14,6 +14,29 @@ import { positiveNumberValidator } from 'src/app/shared-module/validator/positiv
   styleUrls: ['./product-archive.component.css']
 })
 export class ProductArchiveComponent extends BaseComponent implements OnInit {
+
+  sortColumn: string;
+  sortDirection: 'asc' | 'desc';
+  hoveredColumn: string | null = null;
+
+  sortByColumn(column: string, direction: 'asc' | 'desc') {
+    let url: string = '';
+    if (this.sortColumn == column && this.sortDirection == direction) {
+      url = '/stock/masquer/sort/' + column + '-desc';
+      this.sortDirection = 'desc';
+    }
+    else {
+      url = '/stock/masquer/sort/' + column + '-asc';
+      this.sortDirection = 'asc';
+    }
+    this.service.goTo(url);
+  }
+
+  private parseSortParam(sortParam: string): void {
+    const [column, direction] = sortParam.split('-');
+    this.sortColumn = column;
+    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
+  }
 
   dropdownSettings: any;
   /**
@@ -99,17 +122,23 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
     this.dropdownSettings.closeDropDownOnSelection = true;
     this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun elément disponible';
 
+    this.routeObserver.paramMap.subscribe((params: ParamMap) => {
+      const sortParam = params.get('sort_by');
+      if (sortParam) {
+        this.parseSortParam(sortParam);
+      }
+    });
 
   }
 
   sortProductByName() {
     let url: string = '';
     if(this.params?.sort_product_asc){
-      url = '/stock/product/sort/name-desc';
+      url = '/stock/masquer/sort/name-desc';
       this.params.sort_product_asc = false;
     }
     else{
-      url = '/stock/product/sort/name-asc';
+      url = '/stock/masquer/sort/name-asc';
       this.params.sort_product_asc = true;
     }
     this.service.goTo(url);

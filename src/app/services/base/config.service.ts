@@ -48,7 +48,7 @@ export class ConfigService {
     this.snotify = injector.get(SnotifyService);
     this.translate = injector.get(TranslateService);
     this.titleService = injector.get(Title);
-    this.mode = 'prod';
+    this.mode = 'dev';
     this.baseUrl = serverInfo.Server[this.mode].baseUrl;
     this.domaineUrl = serverInfo.Server[this.mode].domaineUrl;
     this.serverFilePath = serverInfo.Server[this.mode].serverFilePath;

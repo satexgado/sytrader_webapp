@@ -82,6 +82,11 @@
                                             </a>
                                         </li>
                                         <li class="nav-item">
+                                            <a class="nav-link" data-toggle="tab" href="#attente">
+                                                En attente
+                                            </a>
+                                        </li>
+                                        <li class="nav-item">
                                             <a class="nav-link" data-toggle="tab" href="#impaye">
                                                 Impayées
                                             </a>
@@ -93,12 +98,12 @@
                                         </li>
                                         <li class="nav-item">
                                             <a class="nav-link" data-toggle="tab" href="#releve">
-                                                Relevés Excel
+                                                Relevés Client
                                             </a>
                                         </li>
                                         <li class="nav-item">
                                             <a class="nav-link" (click)="showReleve = true">
-                                                Relevés Full
+                                                Full
                                             </a>
                                         </li>
                                         
@@ -171,6 +176,68 @@
                                                     <app-nodata
                                                         *ngIf="service?.single?.paid_history?.length<=0 && !service.isLoading()"
                                                         message="Aucun règlement disponible">
+                                                    </app-nodata>
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div class="tab-pane fade" id="attente">
+                                            <div class="row">
+                                                <div class="col-xl-12 col-xxl-12">
+                                                    <div *ngIf="service?.single?.new_orders?.length>0 && !service.isLoading()"
+                                                        class="row">
+                                                        <div class="col-12">
+                                                            <div class="table-responsive">
+                                                                <table
+                                                                    class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                                                    <thead>
+                                                                        <tr class="border-top-primary">
+                                                                            <th> REF </th>
+                                                                            <th> TOTAL </th>
+                                                                            <th> DETTE </th>
+                                                                            <th> DATE </th>
+                                                                            <th> VENDEUR </th>
+                                                                        </tr>
+                                                                    </thead>
+                                                                    <tbody>
+                                                                        <tr *ngFor="let item of service?.single?.new_orders; let i=index"
+                                                                            class="handMe"
+                                                                            [routerLink]="'/sales/order/details/'+item?.id">
+                                                                            <td>
+                                                                                CMD-{{item?.id}}
+                                                                            </td>
+
+                                                                            <td class=" text-primary">
+                                                                                {{item?.final_amount | money }}
+                                                                                <span class="upper-case">
+                                                                                    {{service?.single?.currency?.symbol}}
+                                                                                </span>
+                                                                            </td>
+
+                                                                            <td
+                                                                                [ngClass]="{'text-danger':item?.remaining_debt >0}">
+                                                                                {{item?.remaining_debt | money }}
+                                                                                <span class="upper-case">
+                                                                                    {{service?.single?.currency?.symbol}}
+                                                                                </span>
+                                                                            </td>
+                                                                            <td>
+                                                                                {{item?.created_at | date:'mediumDate'}}
+                                                                            </td>
+                                                                            <td>
+                                                                                {{item?.author?.first_name}}
+                                                                            </td>
+                                                                    </tbody>
+                                                                </table>
+                                                            </div>
+
+                                                        </div>
+
+                                                    </div>
+
+                                                    <app-nodata
+                                                        *ngIf="service?.single?.new_orders?.length<=0 && !service.isLoading()"
+                                                        message="Aucune commande disponible">
                                                     </app-nodata>
                                                 </div>
                                             </div>
@@ -273,6 +340,9 @@
                                                                                 <span *ngIf="item?.status_id == 20"
                                                                                     class="text-danger">
                                                                                     Annulé
+                                                                                </span>
+                                                                                <span *ngIf="item.status_id == 23" class="text-warning">
+                                                                                    Validé/En attente
                                                                                 </span>
                                                                             </td>
 

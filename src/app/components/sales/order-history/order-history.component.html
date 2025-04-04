@@ -54,7 +54,9 @@
                                         <span *ngIf="item?.status_id == 20" class="text-warning">
                                             <i class="fas fa-times-circle mr-2"></i>   Annulé
                                         </span>
-
+                                        <span *ngIf="item.status_id == 23" class="text-primary">
+                                            Validé/En attente
+                                        </span>
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">

@@ -134,6 +134,7 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
     const finalEntries: PaymentEntry[] = [];
 
     let entryToCheck = releves
+    .filter(releve => releve.status_id != 18)
   .map(releve => {
 
     const sortedPayments = [...releve.payments].sort((a, b) => 

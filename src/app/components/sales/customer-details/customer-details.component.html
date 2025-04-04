@@ -320,7 +320,6 @@
                                                                         class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                         <thead>
                                                                             <tr class="border-top-primary">
-                                                                                <th> REF </th>
                                                                                 <th> DATE </th>
                                                                                 <th> MONTANT ({{service?.single?.currency?.symbol}})</th>
                                                                                 <th> REGLEMENT ({{service?.single?.currency?.symbol}}) </th>
@@ -328,29 +327,24 @@
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
-                                                                            <tr *ngFor="let item of getSortedPayments2(releves); let i=index"
-                                                                                class="handMe"
-                                                                                [routerLink]="'/sales/order/details/'+item?.releveId">
+                                                                            <tr *ngFor="let item of getSortedPayments2(releves); let i=index">
+                                                                                
                                                                                 <td>
-                                                                                    CMD-{{item?.releveId}}
+                                                                                    {{item?.date | date:'shortDate'}}
                                                                                 </td>
-                                                                                <td>
-                                                                                    {{item?.created_at | date:'shortDate'}}
+                                                                                <td [ngClass]="{'text-primary':item?.montant >0}">
+                                                                                    {{item?.montant | money }}
                                                                                 </td>
-                                                                                <td class=" text-primary">
-                                                                                    {{item?.releveFinalAmount | money }}
-                                                                                </td>
-                                                                                <td [ngClass]="{'text-success':item?.advanced_amount >0}">
-                                                                                    {{item?.advanced_amount | money }}
+                                                                                <td [ngClass]="{'text-success':item?.reglement >0}">
+                                                                                    {{item?.reglement | money }}
                                                                                 </td>
                                                                                 <td
-                                                                                    [ngClass]="{'text-danger':item?.remaining >0}">
-                                                                                    {{item?.remaining | money }}
+                                                                                    [ngClass]="{'text-danger':item?.solde >0}">
+                                                                                    {{item?.solde | money }}
                                                                                 </td>
                                                                             </tr>
                                                                             <tr class="bg-primary text-white" style="pointer-events: none;">
-                                                                                <td>TOTAL</td>
-                                                                                <td></td>
+                                                                                <td>SOMME</td>
                                                                                 <td>{{totalPrice | money}}</td>
                                                                                 <td [ngClass]="{'bg-success':totalPay >0}">{{totalPay | money}}</td>
                                                                                 <td></td>

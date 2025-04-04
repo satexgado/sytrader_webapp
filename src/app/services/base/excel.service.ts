@@ -15,8 +15,7 @@ export class ExcelService {
 
     // Add totals row
     const totalsRow = {
-        'REF': `TOTAL`,
-        'Date': '',
+        'Date': 'Somme',
         'Montant': totalMontant,
         'Reglement': totalReglement,
         'Solde': ''

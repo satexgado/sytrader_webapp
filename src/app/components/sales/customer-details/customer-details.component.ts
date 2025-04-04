@@ -9,6 +9,7 @@ import { BaseService } from 'src/app/services/base/base.service';
 import { ExcelService } from 'src/app/services/base/excel.service';
 import { DatePipe } from '@angular/common';
 import { MoneyPipe } from 'src/app/pipes/money.pipe';
+import { relativeTimeThreshold } from 'moment';
 
 declare var $: any;
 
@@ -86,7 +87,7 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
       );
   }
 
-  getSortedPayments2(releves:any[]) {
+  getSortedPayments3(releves:any[]) {
     return releves
       .map(releve => {
         // 1. Sort payments by date within each releve
@@ -127,13 +128,105 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
       .sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
   }
 
+  getSortedPayments2(releves:any[]) {
+    let solde = 0;
+    
+    const finalEntries: PaymentEntry[] = [];
+
+    let entryToCheck = releves
+  .map(releve => {
+
+    const sortedPayments = [...releve.payments].sort((a, b) => 
+      new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+    );
+
+    const entries: PaymentEntry[] = [];
+    
+
+    // Group payments by date
+    const paymentGroups = sortedPayments.reduce((acc, payment) => {
+      const paymentDate = new Date(payment.created_at).toISOString().split('T')[0];
+      acc[paymentDate] = (acc[paymentDate] || 0) + Number(payment.advanced_amount);
+      return acc;
+    }, {} as Record<string, number>);
+
+    // Process grouped payments
+    Object.entries(paymentGroups)
+      .sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime())
+      .forEach(([dateStr, amount]) => {
+        const paymentDate = new Date(dateStr);
+
+        entries.push({
+          date: paymentDate,
+          montant: 0,
+          reglement: Number(amount),
+          solde: 0
+        });
+      });
+
+    // Handle releve date entry
+    const releveDate = new Date(releve.created_at);
+    const releveDateStr = releveDate.toISOString().split('T')[0];
+    const existingEntry = entries.find(e => 
+      new Date(e.date).toISOString().split('T')[0] === releveDateStr
+    );
+
+    entries.push({
+      date: releveDate,
+      montant: Number(releve.final_amount),
+      reglement: 0,
+      solde: 0
+    });
+
+    return entries;
+  })
+  .flat()
+  .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+
+  console.log('entryToCheck', entryToCheck);
+  // Group payments by date
+  const paymentGroups = entryToCheck.reduce((acc, payment) => {
+    const paymentDate = new Date(payment.date).toISOString().split('T')[0];
+    
+    // Initialiser l'objet pour cette date s'il n'existe pas encore
+    if (!acc[paymentDate]) {
+      acc[paymentDate] = { montant: 0, reglement: 0, solde: 0 };
+    }
+    
+    // Additionner les montants et règlements
+    acc[paymentDate].montant += payment.montant;
+    acc[paymentDate].reglement += payment.reglement;
+    
+    // Calculer le solde global (ou par date, selon ta logique)
+    solde += payment.montant - payment.reglement;
+    acc[paymentDate].solde = solde;
+    
+    return acc;
+  }, {} as Record<string, { montant: number; reglement: number; solde: number }>);
+  
+
+  // Process grouped payments
+  Object.entries(paymentGroups)
+    .sort(([a], [b]) => new Date(a).getTime() - new Date(b).getTime())
+    .forEach(([dateStr, amount]) => {
+      const paymentDate = new Date(dateStr);
+
+      finalEntries.push({
+        date: paymentDate,
+        montant: amount['montant'],
+        reglement: amount['reglement'],
+        solde: amount['solde']
+      });
+    });
+    return finalEntries;
+  }
+
   exportReleve(releves:any[]) {
     const exportData = this.getSortedPayments2(releves).map(payment => ({
-      'REF': `CMD-${payment.releveId}`,
-      'Date': `${this.datePipe.transform(payment.created_at, 'shortDate')}`,
-      'Montant': payment.releveFinalAmount,
-      'Reglement': payment.advanced_amount,
-      'Solde': payment.remaining,
+      'Date': `${this.datePipe.transform(payment.date, 'shortDate')}`,
+      'Montant': payment.montant,
+      'Reglement': payment.reglement,
+      'Solde': payment.solde,
     }));
     this.excelService.exportReleveToExcel(exportData, `releve_client_${this.service?.single?.first_name}_${this.service?.single?.name}`);
   }
@@ -268,5 +361,14 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
       return acc + (isFinite(numericValue) ? numericValue : 0);
     }, 0);
   }
+}
+
+
+
+interface PaymentEntry {
+  date: string | Date;
+  montant: number;
+  reglement: number;
+  solde: number;
 }
 

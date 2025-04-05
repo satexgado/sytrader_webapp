@@ -1,3 +1,25 @@
 .total-row { background-color: #f8f9fa; font-weight: bold; }
         .solde-alerte { color: #dc3545; font-size: 1.1em; }
         .table-responsive { margin: 20px auto; }
+
+        .custom-gradient-badge {
+                background-image: linear-gradient(45deg, #6a11cb, #2575fc);
+                color: #fff;
+                padding: 0.5em 0.75em;
+                font-size: 0.9rem;
+                border-radius: 0.25rem;
+              }
+
+              .custom-info-badge {
+                background-color: #17a2b8; /* Custom info color */
+                color: #fff;
+                padding: 0.5em 0.75em;
+                border-radius: 0.25rem;
+              }
+              
+              .custom-warning-badge {
+                background-color: #ffc107; /* Custom warning color */
+                color: #212529;
+                padding: 0.5em 0.75em;
+                border-radius: 0.25rem;
+              }

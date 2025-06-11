@@ -103,6 +103,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
       (res: any) => {
         if (res.success) {
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.requesting = false;
           this.service.create_notification('success', 'Commande validée', true, 5000);
           this.service.toggleModal('#acceptOrderModal');
@@ -235,6 +236,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
           this.requesting = false;
           this.service.notify('success', 'paymentDone');
           this.utilService.getCurrencies();
+          this.utilService.getCustomers();
           this.service.getById(this.id, true);
         } else {
           this.service.notify('error', 'ERROR');

@@ -18,10 +18,8 @@ export class ProductDetailsComponent extends BaseComponent implements OnInit {
   historySubject = new Subject<any>();
   entrantSubject = new Subject<any>();
   stockExitSubject = new Subject<any>();
-  paymentHistoriesService = new BaseService(`payment`);
   entrantService = new BaseService(`entrance`);
   stockExitService = new BaseService(`stock-exit`);
-  paymentHistoriesPaginate: {from: number, last_page: number};
   entrantPaginate: {from: number, last_page: number};
   stockExitPaginate: {from: number, last_page: number};
 
@@ -43,14 +41,6 @@ export class ProductDetailsComponent extends BaseComponent implements OnInit {
   ngOnInit() {
     super.ngOnInit();
 
-      this.paymentHistoriesService.dataSubject.subscribe((data) => {
-        if (!data) return;
-        this.historySubject.next(data.data.data??[]);
-        this.paymentHistoriesPaginate = {
-          from: data.data.current_page,
-          last_page: data.data.last_page
-        }        
-      });
 
       this.entrantService.dataSubject.subscribe((data) => {
         if (!data) return;
@@ -72,7 +62,6 @@ export class ProductDetailsComponent extends BaseComponent implements OnInit {
     this.service.singleSubject.subscribe((single) => {
       if (!single) return;
       this.parentID = single.id;
-      this.paymentHistoriesService.init(this.paymentHistoriesService.getServerUrl()+ '/by-product/'+single.id, this.getDataAnyway);
 
       
       this.entrantService.init(this.entrantService.getServerUrl()+ '/by-product/'+single.id, this.getDataAnyway);
@@ -82,10 +71,6 @@ export class ProductDetailsComponent extends BaseComponent implements OnInit {
     });
     
   }
-  
-  paymentHistoriesSwitchPage(page){
-    this.paymentHistoriesService.init(this.paymentHistoriesService.getServerUrl()+ '/by-product/'+this.parentID+'?page='+page, this.getDataAnyway);
-  }
 
   entrantSwitchPage(page){
     this.entrantService.init(this.entrantService.getServerUrl()+ '/by-product/'+this.parentID+'?page='+page, this.getDataAnyway);
@@ -93,6 +78,10 @@ export class ProductDetailsComponent extends BaseComponent implements OnInit {
 
   stockExitSwitchPage(page){
     this.stockExitService.init(this.stockExitService.getServerUrl()+ '/by-product/'+this.parentID+'?page='+page, this.getDataAnyway);
+  }
+
+  calculateSum(data:any[], filter:number, column: string): number {
+    return data.filter((item)=>item.product_id==filter).reduce((accumulator, current) => accumulator + current[column], 0);
   }
 }
 

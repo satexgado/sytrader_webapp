@@ -9,9 +9,14 @@
                 {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
             </b>
         </div>
-        <div class="border-bottom-dotted pb-2">
+        <div *ngIf="order?.customer?.phone" [ngClass]="{'border-bottom-dotted pb-2': !order?.customer?.address}">
             Customer Phone: <b>
                 {{order?.customer?.phone}}
+            </b>
+        </div>
+        <div *ngIf="order?.customer?.address" class="border-bottom-dotted pb-2">
+            Customer Address: <b>
+                {{order?.customer?.address}}
             </b>
         </div>
     </div>
@@ -152,10 +157,16 @@
                 {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
             </span>
         </div>
-        <div class="col-12 mb-1">
+        <div class="col-12 mb-1" *ngIf="order?.customer?.phone">
             Customer Phone:
             <span class="text-warning">
                 {{order?.customer?.phone}}
+            </span>
+        </div>
+        <div class="col-12 mb-1" *ngIf="order?.customer?.address">
+            Customer Address:
+            <span class="text-warning">
+                {{order?.customer?.address}}
             </span>
         </div>
         <div class="col-12 mb-1">

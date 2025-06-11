@@ -298,49 +298,63 @@
                                                                             <tr class="border-top-primary">
                                                                                 <th> REF </th>
                                                                                 <th> CLIENT </th>
-                                                                                <th> MONTANT </th>
-                                                                                <th> RESTE </th>
+                                                                                <th> QUANTITE </th>
+                                                                                <th> P.UNITAIRE </th>
+                                                                                <th> TOTAL </th>
                                                                                 <th> DATE </th>
                                                                                 <th> VENDEUR </th>
                                                                             </tr>
                                                                         </thead>
                                                                         <tbody>
-                                                                            <tr *ngFor="let item of histories; let i=index">
+                                                                            <tr *ngFor="let item of service?.single?.order_details; let i=index">
                                                                                 <td class="handMe" >
                                                                                     <a [routerLink]="'/sales/order/details/'+item?.order_id">
                                                                                         CMD-{{item?.order_id}}
                                                                                     </a>
+                                                                                    <br>
+                                                                                    <span *ngIf="item.order.status_id == 19">
+                                                                                        <i class="text-success fas fa-check-circle mr-2"></i> Payé
+                                                                                    </span>
+                                                
+                                                                                    <span *ngIf="item.order.status_id == 21" class="text-danger">
+                                                                                        Impayé
+                                                                                    </span>
+                                                
+                                                                                    <span *ngIf="item.order.status_id == 18" class="text-warning">
+                                                                                        En attente
+                                                                                    </span>
+                                                
+                                                                                    <span *ngIf="item.order.status_id == 20" class="text-danger">
+                                                                                        Annulé
+                                                                                    </span>
+                                                
+                                                                                    <span *ngIf="item.order.status_id == 23" class="text-warning">
+                                                                                        Validé/En attente
+                                                                                    </span>
                                                                                 </td>
                                                                                 <td class="handMe" >
                                                                                     <a [routerLink]="'/sales/customer/'+item?.order?.customer?.slug">
                                                                                         {{item?.order?.customer?.name}} {{item?.order?.customer?.first_name}}
                                                                                     </a>
                                                                                 </td>
+                                                                                <td>
+                                                                                    {{item?.package_quantity }}
+                                                                                    {{item?.packaging_id | abbrPackageName }}
+                                                                                </td>
                                                                                 <td class="text-primary">
-                                                                                    {{item?.advanced_amount | money }}
-                                                                                    <span class="upper-case">
-                                                                                        {{item?.order?.currency?.symbol}}
-                                                                                    </span>
-                                                                                    <br>
-                                                                                    <span *ngIf="item?.used_currency_id"
-                                                                                        class="text-warning">
-                                                                                        {{item?.amount_in_converted_currency
-                                                                                        | money }} {{item?.currency?.symbol}}
-                                                                                    </span>
+                                                                                    {{item?.unit_price | money }}
                                                                                 </td>
-    
-                                                                                <td
-                                                                                    [ngClass]="{'text-danger':item?.remaining_amount >0}">
-                                                                                    {{item?.remaining_amount | money }}
+                                                                                <td class="text-primary">
+                                                                                    {{item?.sub_total | money }}
                                                                                     <span class="upper-case">
                                                                                         {{item?.order?.currency?.symbol}}
                                                                                     </span>
                                                                                 </td>
                                                                                 <td>
-                                                                                    {{item?.created_at | date:'mediumDate'}}
+                                                                                    {{item?.order?.created_at | date:'mediumDate'}}
                                                                                 </td>
                                                                                 <td>
-                                                                                    {{item?.author?.first_name}}
+                                                                                    {{item?.order.author?.first_name}}
                                                                                 </td>
                                                                         </tbody>
                                                                     </table>
@@ -350,16 +364,11 @@
                                                         </div>
     
                                                         <app-nodata
-                                                            *ngIf="histories.length<=0"
+                                                            *ngIf="service?.single?.order_details.length<=0"
                                                             message="Aucun">
                                                         </app-nodata>
                                                     </ng-container>
-                                                    <app-pagination-noservice *ngIf="paymentHistoriesPaginate" [Pagination]="paymentHistoriesPaginate" (selectPage)="paymentHistoriesSwitchPage($event)"></app-pagination-noservice>
                                                 </div>
-                                                <div class="col-12 d-flex justify-content-center" *ngIf="paymentHistoriesService.isLoading()">
-                                                    <app-loading ></app-loading>
-                                                </div>
-                                            
                                             </div>
                                         </div>
 

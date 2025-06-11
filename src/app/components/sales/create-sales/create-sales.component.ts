@@ -8,6 +8,13 @@ import { UtilService } from 'src/app/services/config/util.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
+type OrderDetail = {
+  id: number;
+  product_id: number;
+  packaging_id: number;
+  laravel_through_key: number;
+  unit_price: number;
+};
 
 @Component({
   selector: 'app-create-sales',
@@ -135,6 +142,18 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
       this.params.can_order = false;
       product.quantity = 1;
       this.service.cart.unshift(JSON.parse(JSON.stringify(product)));
+       if(this.service.customer && this.service.customer.product_paid_history) {
+        const latestPerProductAndPackaging = this.getLatestPerProductAndPackaging(this.service.customer.product_paid_history);
+        const latestProduct = latestPerProductAndPackaging.filter((item: OrderDetail) => item.product_id === product.id);
+
+        latestProduct.forEach((productPaidHistory: OrderDetail) => {
+          const selected_packaging = this.utilService.PACKAGING_AND_PRICES.find((item: any) => item.id == productPaidHistory.packaging_id).meta;
+          const price_name: string = this.getPriceNameByPackagingAndCurrency(selected_packaging, this.service.customer.currency_id);
+          this.service.cart[0][price_name+'_client'] = productPaidHistory.unit_price;
+          this.service.cart[0][price_name+'_produit'] = this.service.cart[0][price_name];
+          this.service.cart[0][price_name] = productPaidHistory.unit_price;
+        });
+      }
       this.onSelectPackaging('Carton', 0);
       this.searchKeyword = '';
     }
@@ -328,6 +347,27 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
       }
     );
   }
+
+  /// Client price function starts here
+
+  
+
+  getLatestPerProductAndPackaging(data: OrderDetail[]): OrderDetail[] {
+    const map = new Map<string, OrderDetail>();
+
+    for (const item of data) {
+      const key = `${item.product_id}-${item.packaging_id}`;
+
+      // Keep only the item with the highest ID (latest)
+      if (!map.has(key) || item.id > map.get(key)!.id) {
+        map.set(key, item);
+      }
+    }
+
+    return Array.from(map.values());
+  }
+
+  ///client price function ends here
 
   ngOnDestroy() {
     this.changePage.unsubscribe();

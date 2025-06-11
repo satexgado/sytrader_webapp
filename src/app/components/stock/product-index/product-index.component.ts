@@ -408,7 +408,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
 
             let for_half_package_take_stock_from_wharehouse:boolean=true;
             // manage demi carton stock dispatch
-            if(row[25].toLowerCase() != 'entreprot'){
+            if( row[25] && (row[25].toLowerCase() != 'entreprot')){
               for_half_package_take_stock_from_wharehouse = false;
             }
 

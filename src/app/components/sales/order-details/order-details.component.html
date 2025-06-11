@@ -70,6 +70,14 @@
                                         {{service?.single?.customer?.phone}}
                                     </span>
                                 </div>
+                                 <div *ngIf="service?.single?.customer?.address" class="d-flex mb-3 align-items-center">
+                                    <a class="contact-icon mr-3" href="tel:{{service?.single?.customer?.address}}">
+                                        <i class="fa fa-map-marker-alt"></i>
+                                    </a>
+                                    <span class="text-black">
+                                        {{service?.single?.customer?.address}}
+                                    </span>
+                                </div>
                                 <div *ngIf="profile?.user_type_id == 1"
                                     class="row text-center mt-2 mt-md-4 border-top py-4 bg-light">
                                     <div class="col text-center">

@@ -53,6 +53,7 @@ export class CustomerComponent extends BaseComponent implements OnInit {
       first_name: [null, Validators.required],
       currency_id: [null, Validators.required],
       phone: [null, Validators.required],
+      address: [null, Validators.required],
     });
 
     this.service.toggleModal('#modal__form');
@@ -97,7 +98,9 @@ export class CustomerComponent extends BaseComponent implements OnInit {
       name: [item?.name, Validators.required],
       first_name: [item?.first_name, Validators.required],
       // currency_id: [item?.currency_id, Validators.required],
-      phone: [item?.phone, Validators.required]
+      phone: [item?.phone, Validators.required],
+      address: [item?.address, Validators.required]
+
     });
 
     this.utilService.getCities(item.country_id);

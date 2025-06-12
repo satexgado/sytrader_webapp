@@ -287,8 +287,7 @@
                                         <div class="tab-pane fade" id="historique">
                                             <div class="row">
                                                 <div class="col-xl-12 col-xxl-12">
-                                                    <ng-container *ngIf="(historySubject | async) as histories">
-                                                        <div *ngIf="histories.length>0"
+                                                        <div *ngIf="service?.single?.order_details.length>0"
                                                             class="row">
                                                             <div class="col-12">
                                                                 <div class="table-responsive">
@@ -298,8 +297,8 @@
                                                                             <tr class="border-top-primary">
                                                                                 <th> REF </th>
                                                                                 <th> CLIENT </th>
-                                                                                <th> QUANTITE </th>
                                                                                 <th> P.UNITAIRE </th>
+                                                                                <th> QUANTITE </th>
                                                                                 <th> TOTAL </th>
                                                                                 <th> DATE </th>
                                                                                 <th> VENDEUR </th>
@@ -338,17 +337,17 @@
                                                                                     </a>
                                                                                 </td>
                                                                                 <td>
+                                                                                    {{item?.unit_price | money }}
+                                                                                    <span class="upper-case text-warning">
+                                                                                        {{item?.order?.currency?.symbol}}
+                                                                                    </span>
+                                                                                </td>
+                                                                                <td>
                                                                                     {{item?.package_quantity }}
                                                                                     {{item?.packaging_id | abbrPackageName }}
                                                                                 </td>
-                                                                                <td class="text-primary">
-                                                                                    {{item?.unit_price | money }}
-                                                                                </td>
-                                                                                <td class="text-primary">
+                                                                                <td>
                                                                                     {{item?.sub_total | money }}
-                                                                                    <span class="upper-case">
-                                                                                        {{item?.order?.currency?.symbol}}
-                                                                                    </span>
                                                                                 </td>
                                                                                 <td>
                                                                                     {{item?.order?.created_at | date:'mediumDate'}}
@@ -367,7 +366,6 @@
                                                             *ngIf="service?.single?.order_details.length<=0"
                                                             message="Aucun">
                                                         </app-nodata>
-                                                    </ng-container>
                                                 </div>
                                             </div>
                                         </div>

@@ -8,7 +8,7 @@ import { UtilService } from 'src/app/services/config/util.service';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { Subject } from 'rxjs';
 
-type OrderDetail = {
+export type OrderDetail = {
   id: number;
   product_id: number;
   packaging_id: number;

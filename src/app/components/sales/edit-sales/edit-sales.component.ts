@@ -5,6 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { SearchService } from 'src/app/services/base/search.service';
 import { OrderService } from 'src/app/services/sales/order.service';
 import { UtilService } from 'src/app/services/config/util.service';
+import { OrderDetail } from '../create-sales/create-sales.component';
 
 
 @Component({
@@ -123,7 +124,18 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       const price_name: string = this.getPriceNameByPackagingAndCurrency(packaging, this.customer.currency_id);
       item.product[price_name] = item.unit_price;
       this.cart.push(item.product);
+      if(this.customer && this.customer.product_paid_history) {
+        const latestPerProductAndPackaging = this.getLatestPerProductAndPackaging(this.customer.product_paid_history);
+        const latestProduct = latestPerProductAndPackaging.filter((order66: OrderDetail) => order66.product_id === item.id);
 
+        latestProduct.forEach((productPaidHistory: OrderDetail) => {
+          const selected_packaging = this.utilService.PACKAGING_AND_PRICES.find((order66: any) => order66.id == productPaidHistory.packaging_id).meta;
+          const price_name: string = this.getPriceNameByPackagingAndCurrency(selected_packaging, this.customer.currency_id);
+          this.cart[this.cart.length - 1][price_name+'_client'] = productPaidHistory.unit_price;
+          this.cart[this.cart.length - 1][price_name+'_produit'] = this.cart[this.cart.length - 1][price_name];
+          this.cart[this.cart.length - 1][price_name] = productPaidHistory.unit_price;
+        });
+      }
       this.onSelectPackaging(packaging, index);
       this.onSelectQuantity(item.package_quantity, index);
       index++;
@@ -166,6 +178,19 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       // product.package_quantity = 1;
       product.quantity = 1;
       this.cart.unshift(JSON.parse(JSON.stringify(product)));
+      if(this.customer && this.customer.product_paid_history) {
+        const latestPerProductAndPackaging = this.getLatestPerProductAndPackaging(this.customer.product_paid_history);
+        const latestProduct = latestPerProductAndPackaging.filter((item: OrderDetail) => item.product_id === product.id);
+
+        latestProduct.forEach((productPaidHistory: OrderDetail) => {
+          const selected_packaging = this.utilService.PACKAGING_AND_PRICES.find((item: any) => item.id == productPaidHistory.packaging_id).meta;
+          const price_name: string = this.getPriceNameByPackagingAndCurrency(selected_packaging, this.customer.currency_id);
+          this.cart[0][price_name+'_client'] = productPaidHistory.unit_price;
+          this.cart[0][price_name+'_produit'] = this.cart[0][price_name];
+          this.cart[0][price_name] = productPaidHistory.unit_price;
+          console.log(this.cart[0]);
+        });
+      }
       this.onSelectPackaging('Carton', 0);
       this.searchKeyword = '';
     }
@@ -350,6 +375,21 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
         this.requesting = false;
       }
     );
+  }
+
+  getLatestPerProductAndPackaging(data: OrderDetail[]): OrderDetail[] {
+    const map = new Map<string, OrderDetail>();
+
+    for (const item of data) {
+      const key = `${item.product_id}-${item.packaging_id}`;
+
+      // Keep only the item with the highest ID (latest)
+      if (!map.has(key) || item.id > map.get(key)!.id) {
+        map.set(key, item);
+      }
+    }
+
+    return Array.from(map.values());
   }
 }
 

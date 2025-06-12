@@ -60,9 +60,11 @@
                                                 <tr *ngFor="let item of service.cart; let i=index"
                                                     [ngClass]="{'error': item?.stock_error}">
                                                     <td>{{item?.name}} 
-                                                        <br>  
-                                                        <span class="text-primary" *ngIf="item[item.selected_price+'_client']">P.Client {{item[item.selected_price+'_client']}} | </span>
-                                                        <span class="text-info" *ngIf="item[item.selected_price+'_produit']">P.Produit {{item[item.selected_price+'_produit']}}</span>  
+                                                        <ng-container *ngIf="item[item.selected_price+'_client'] && item[item.selected_price+'_produit'] && (item[item.selected_price+'_produit'] != item[item.selected_price+'_client'])">
+                                                            <br>  
+                                                            <span class="text-primary">P.Client {{item[item.selected_price+'_client']}}</span> | 
+                                                            <span class="text-info">P.Produit {{item[item.selected_price+'_produit']}}</span>  
+                                                        </ng-container>
                                                     </td>
                                                     <td>
 

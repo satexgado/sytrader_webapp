@@ -332,6 +332,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
       (res: any) => {
         if (res.success) {
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.requesting = false;
           this.service.clear();
           this.service.create_notification('success', 'Commande créée avec succès', true, 5000);

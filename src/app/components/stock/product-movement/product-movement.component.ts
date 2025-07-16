@@ -125,6 +125,7 @@ export class ProductMovementComponent extends BaseComponent implements OnInit {
         if (res.success) {
           this.service.add(res.data);
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.service.toggleModal('#modal__form');
           this.service.notify('success', 'SUCCESS');
           this.requesting = false;
@@ -206,6 +207,7 @@ export class ProductMovementComponent extends BaseComponent implements OnInit {
             this.currentItem = null;
             this.requesting = false;
             this.utilService.getProducts();
+            this.utilService.getCustomers();
           } else {
             this.service.notify('error', 'ERROR');
             this.requesting = false;
@@ -285,6 +287,7 @@ export class ProductMovementComponent extends BaseComponent implements OnInit {
             this.init();
           }
           this.utilService.getProducts();
+          this.utilService.getCustomers();
         } else {
           this.service.notify('error', 'ERROR');
         }

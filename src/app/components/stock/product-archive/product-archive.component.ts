@@ -191,6 +191,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
         if (res.success) {
           this.service.add(res.data);
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.service.toggleModal('#modal__form');
           this.service.notify('success', 'SUCCESS');
           this.requesting = false;
@@ -326,6 +327,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
           if (res.success) {
             this.service.edit(res.data, this.currentIndex);
             this.utilService.getProducts();
+            this.utilService.getCustomers();
             this.service.notify('success', 'SUCCESS');
             this.service.toggleModal('#modal__form');
             this.currentItem = null;
@@ -458,6 +460,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
           this.service.notify('success', 'SUCCESS', true);
           this.service.toggleModal('#modal__excel');
           this.utilService.getProducts();
+          this.utilService.getCustomers();
         } else {
           this.service.notify('error', 'ERROR');
         }
@@ -538,6 +541,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
           this.service.create_notification('success', 'Prix modifié avec succèss', true, 6000);
           this.service.toggleModal('#modal__excel');
           this.utilService.getProducts();
+          this.utilService.getCustomers();
         } else {
           this.service.notify('error', 'ERROR');
         }

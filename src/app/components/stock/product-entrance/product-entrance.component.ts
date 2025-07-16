@@ -159,6 +159,7 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
         if (res.success) {
           this.service.add(res.data);
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.service.toggleModal('#modal__form');
           this.service.notify('success', 'SUCCESS');
           this.requesting = false;

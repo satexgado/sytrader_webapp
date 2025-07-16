@@ -361,6 +361,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       (res: any) => {
         if (res.success) {
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.requesting = false;
           this.service.create_notification('success', 'Commande Modifiée avec succès', true, 5000);
           localStorage.removeItem('orderToEdit');

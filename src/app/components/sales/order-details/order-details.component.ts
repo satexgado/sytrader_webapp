@@ -39,6 +39,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   }
 
   printTicketBill(block: string, price = true) {
+    this.service.hide_notification();
     this.service.ADVANCE_ITEM = null;
     this.service.PRINT_BLOCK = 'GLOBAL_BILL';
     this.service.PRINT_FORMAT = 'TICKET';
@@ -51,6 +52,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
 
 
   printAdvanceTicketBill(advance_item: any, price = true) {
+    this.service.hide_notification();
     this.service.ADVANCE_ITEM = advance_item;
     this.service.PRINT_BLOCK = 'ADVANCE_BILL';
     this.service.PRINT_FORMAT = 'TICKET';
@@ -63,6 +65,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   }
 
   printA4Bill(block: string, price = true) {
+    this.service.hide_notification();
     this.service.ADVANCE_ITEM = null;
     this.service.PRINT_BLOCK = 'GLOBAL_BILL';
     this.service.PRINT_FORMAT = 'A4';
@@ -80,6 +83,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
       (res: any) => {
         if (res.success) {
           this.utilService.getProducts();
+          this.utilService.getCustomers();
           this.requesting = false;
           this.service.create_notification('success', 'Commande annulée', true, 5000);
           this.service.toggleModal('#cancelModal');

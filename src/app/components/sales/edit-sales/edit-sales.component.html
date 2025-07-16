@@ -104,7 +104,7 @@
                                                                     *ngIf="sub_item.id == 11 && item.wholesale_selling_price>=0"
                                                                     [value]="sub_item?.meta"
                                                                     [selected]="sub_item.id == item?.packaging_id ">
-                                                                    {{sub_item?.meta}}
+                                                                    {{sub_item?.meta}} ({{item?.article_per_package | money }})
                                                                 </option>
                                                                 <!-- Demi carton -->
                                                                 <option
@@ -125,8 +125,8 @@
                                                                     *ngIf="sub_item.id == 13 && item.package_selling_price>=0"
                                                                     [value]="sub_item?.meta"
                                                                     [selected]="sub_item.id == item?.packaging_id ">
-                                                                    {{sub_item?.meta}}
-                                                                </option>
+                                                                    {{sub_item?.meta}} ({{item?.article_per_custom_package | money }})
+                                                                </option> 
                                                             </ng-container>
 
                                                         </select>

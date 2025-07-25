@@ -181,6 +181,9 @@ export class AccountService extends BaseService {
         case 'customer-index':
           canContinue = true;
           break;
+        case 'customer-debt':
+          canContinue = true;
+          break;
         case 'order-create':
           canContinue = true;
           break;

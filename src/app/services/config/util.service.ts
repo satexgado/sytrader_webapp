@@ -197,14 +197,93 @@ export class UtilService extends BaseService {
         return JSON.parse(JSON.stringify(this.PRODUCTS.find((item: any) => item.id == product_id)));
     }
 
+    findProductsByKeyword( keyword: string): any {
+        // 1. Split the search string into words (ignoring extra spaces)
+        const words = keyword
+            .trim()
+            .split(/\s+/)
+            .map(w => w.toLowerCase());
+
+        // 2. Filter: for each product, we’ll join name+first_name and check every word
+        return this.PRODUCTS.filter(cust => {
+            // build the full name once, lowercase for case‑insensitive matching
+            const fullName = `${cust.name}`.toLowerCase();
+
+            // require that ALL words appear somewhere in fullName
+            return words.every(word => fullName.includes(word));
+        });
+    }
+
+    findProductByKeyword(keyword: string): any {
+        const [firstMatch] = this.findProductsByKeyword(keyword);
+        if (!firstMatch) {
+            return undefined; // or throw an error, or return null, depending on your needs
+        }
+        // shallow‑clone via spread (deep clone if you only have primitives or nested plain objects)
+        return { ...firstMatch };
+    }
+
     // FIND PRODUCT
     findCurrency(currency_id: number): any {
         return JSON.parse(JSON.stringify(this.CURRENCIES.find((item: any) => item.id == currency_id)));
     }
 
+    findCurrencysByKeyword( keyword: string): any {
+        // 1. Split the search string into words (ignoring extra spaces)
+        const words = keyword
+            .trim()
+            .split(/\s+/)
+            .map(w => w.toLowerCase());
+
+        // 2. Filter: for each currency, we’ll join name+first_name and check every word
+        return this.CURRENCIES.filter(cust => {
+            // build the full name once, lowercase for case‑insensitive matching
+            const fullName = `${cust.name}`.toLowerCase();
+
+            // require that ALL words appear somewhere in fullName
+            return words.every(word => fullName.includes(word));
+        });
+    }
+
+    findCurrencyByKeyword(keyword: string): any {
+        const [firstMatch] = this.findCurrencysByKeyword(keyword);
+        if (!firstMatch) {
+            return undefined; // or throw an error, or return null, depending on your needs
+        }
+        // shallow‑clone via spread (deep clone if you only have primitives or nested plain objects)
+        return { ...firstMatch };
+    }
+
+
     // FIND CUSTOMER
     findCustomer(customer_id: number): any {
         return JSON.parse(JSON.stringify(this.CUSTOMERS.find((item: any) => item.id == customer_id)));
+    }
+
+    findCustomersByKeyword( keyword: string): any {
+        // 1. Split the search string into words (ignoring extra spaces)
+        const words = keyword
+            .trim()
+            .split(/\s+/)
+            .map(w => w.toLowerCase());
+
+        // 2. Filter: for each customer, we’ll join name+first_name and check every word
+        return this.CUSTOMERS.filter(cust => {
+            // build the full name once, lowercase for case‑insensitive matching
+            const fullName = `${cust.name} ${cust.first_name}`.toLowerCase();
+
+            // require that ALL words appear somewhere in fullName
+            return words.every(word => fullName.includes(word));
+        });
+    }
+
+    findCustomerByKeyword(keyword: string): any {
+        const [firstMatch] = this.findCustomersByKeyword(keyword);
+        if (!firstMatch) {
+            return undefined; // or throw an error, or return null, depending on your needs
+        }
+        // shallow‑clone via spread (deep clone if you only have primitives or nested plain objects)
+        return { ...firstMatch };
     }
 
     // CONVERT ANY CURRENCY TO GMD

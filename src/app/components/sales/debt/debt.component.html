@@ -1,0 +1,291 @@
+<app-header [title]="'Dettes des clients'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body">
+
+    <div class="container-fluid">
+
+        <div class="col-xl-12 col-xxl-12">
+            <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
+                <div class="col-12">
+                    <div class="table-responsive">
+                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                            <thead>
+                                <tr class="border-top-primary upper-case">
+                                    <th>CLIENT </th>
+                                    <th>DESIGNATION</th>
+                                    <th>TOTAL </th>
+                                    <th>PAYE </th>
+                                    <th>DATE </th>
+                                    <th>COMMENTAIRE </th>
+                                    <!-- <th> ACTIONS </th> -->
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let item of SOURCE.data.data; let i=index">
+                                    <td [routerLink]="'/sales/order/details/'+item?.id">
+                                        {{item?.customer?.name}} {{item?.customer?.first_name}}
+                                    </td>
+                                    <td>
+                                       {{item?.name}}  
+                                    </td>
+                                    <td>
+                                        {{item?.final_amount | money }}
+                                        <span class="upper-case">{{ item?.currency?.symbol }} </span>
+                                    </td>
+                                    <td [routerLink]="'/sales/order/details/'+item?.id">
+                                        <span *ngIf="item?.status_id ==19" class="text-success">Oui</span>
+                                        <span *ngIf="item?.status_id !=19" class="text-danger">Non</span>
+                                    </td>
+                                    <td>{{item?.debt_date | date:'mediumDate'}} </td>
+                                    <td class="text-success"> 
+                                        <button class="btn btn-sm btn-outline-primary" (click)="showDebtCommentInModal(item.commentaire)">Voir</button>    
+                                    </td>
+                                    <td *ngIf="false">
+                                        <div *ngIf="item?.is_editable" class="dropdown dropup">
+                                            <button type="button" class="btn btn-light btn-lg" data-toggle="dropdown">
+                                                <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
+                                                    <g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd">
+                                                        <rect x="0" y="0" width="24" height="24" />
+                                                        <circle fill="#000000" cx="5" cy="12" r="2" />
+                                                        <circle fill="#000000" cx="12" cy="12" r="2" />
+                                                        <circle fill="#000000" cx="19" cy="12" r="2" />
+                                                    </g>
+                                                </svg>
+                                            </button>
+                                            <div class="dropdown-menu">
+                                                <a (click)="initEditForm(item, i)" class="dropdown-item"> <i
+                                                        class="ti-pencil mr-2"></i>
+                                                    Modifier</a>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                            </tbody>
+                        </table>
+                    </div>
+
+                </div>
+
+                <app-pagination *ngIf="!service.isLoading()"></app-pagination>
+            </div>
+        </div>
+
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-loading *ngIf="service.isLoading()"></app-loading>
+    </div>
+
+</div>
+
+<!-- ACTION BUTTON -->
+<div class="button-fixed-bottom-right">
+
+    <div class="dropdown dropup">
+        <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
+
+            <i class="fas fa-plus-circle "></i>
+        </button>
+        <div class="dropdown-menu">
+            <a (click)="initAddForm()" class="dropdown-item">
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
+            </a>
+            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
+                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les dettes via import excel
+            </a>
+        </div>
+    </div>
+</div>
+
+
+<!-- ADD MODAL -->
+<div class="modal fade" id="modal__form" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered modal-ld">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title"> {{modalTitle}} </h5>
+                <button type="button" class="close" (click)="when_closing_form_modal()">
+                    <span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div *ngIf="forms.add" class="col-md-12">
+                    <form [formGroup]="forms.add" (ngSubmit)="add()">
+
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label> Client </label>
+                                <ng-multiselect-dropdown id="customer_id" (onSelect)="whenSelectingCustomer($event)"
+                                    [placeholder]="'Choisissez'" [settings]="dropdownSettings"
+                                    [data]="utilService.CUSTOMERS">
+                                </ng-multiselect-dropdown>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="nom">Designation</label>
+                                <input type="text" formControlName="name" class="form-control"
+                                    placeholder="Designation" id="nom">
+                            </div>
+
+                            <div class="form-group col-md-6">
+                                <label>
+                                    Montant
+                                    <b *ngIf="params?.currency" class="text-success">
+                                        ({{params.currency.symbol}})
+                                    </b>
+                                </label>
+                                <input formControlName="fixed_amount" type="number" min="1"
+                                    class="form-control">
+                            </div>
+
+                            <div class="form-group col-md-6">
+                                <label> Date dette. </label>
+                                <input formControlName="entrance_date" type="date" class="form-control">
+                            </div>
+
+                            <div class="form-group col-md-12">
+                                <label>Commentaire</label>
+                                <textarea class="form-control" formControlName="commentaire" rows="3"></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="text-center col-12">
+                                <button type="submit" [disabled]="forms.add.invalid || requesting"
+                                    class="btn btn-primary btn-rounded mb-2">
+                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                                </button>
+                            </div>
+                        </div>
+
+                    </form>
+                </div>
+
+                <div *ngIf="forms.edit" class="col-md-12">
+                    <form [formGroup]="forms.edit" (ngSubmit)="edit()" class="form" role="form" autocomplete="off">
+                        <div class="form-row">
+                            <div class="form-group col-md-6">
+                                <label> Client </label>
+                                <ng-multiselect-dropdown id="customer_id" (onSelect)="whenSelectingCustomer($event)"
+                                    [placeholder]="'Choisissez'" [settings]="dropdownSettings"
+                                    [data]="utilService.CUSTOMERS">
+                                </ng-multiselect-dropdown>
+                            </div>
+                            <div class="form-group col-md-6">
+                                <label for="nom">Designation</label>
+                                <input type="text" formControlName="name" class="form-control"
+                                    placeholder="Votre nom" id="nom">
+                            </div>
+
+                            <div class="form-group col-md-6">
+                                <label>
+                                    Montant
+                                    <b *ngIf="params?.currency" class="text-success">
+                                        ({{params.currency.symbol}})
+                                    </b>
+                                </label>
+                                <input formControlName="fixed_amount" type="number" min="1"
+                                    class="form-control">
+                            </div>
+
+                            <div class="form-group col-md-6">
+                                <label> Date dette. </label>
+                                <input formControlName="entrance_date" type="date" class="form-control">
+                            </div>
+
+                            <div class="form-group col-md-12">
+                                <label>Commentaire</label>
+                                <textarea class="form-control" formControlName="commentaire" rows="3"></textarea>
+                            </div>
+
+                        </div>
+
+                        <div class="row">
+                            <div class="col-sm-12 text-center">
+                                <button [disabled]="forms.edit.invalid || requesting" type="submit"
+                                    class="btn btn-md btn-primary shadow-primary">
+                                    {{'VALIDATE' | translate}}
+                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+
+<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
+    aria-labelledby="confirmModal" aria-hidden="true">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment supprimer cet élément ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
+                        (click)="delete('#confirmModal')">
+                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+
+<!-- EXCEL IMPORT MODAL -->
+<div class="modal fade" id="modal__excel" data-backdrop="static">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" *ngIf="modalTitle"> {{ modalTitle }} </h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <div class="col-md-12">
+                    <div *ngIf="!requesting" class="basic-form">
+                        <form>
+                            <div class="form-row">
+
+                                <div *ngIf="params?.editStockViaExcelFileImport" class="form-group col-md-12">
+                                    <label> Insérer le fichier Excel contenant les dettes </label>
+                                    <input class="form-control" type="file" (change)="editStockFromExcelFile()"
+                                        id="debtInput">
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <app-loading *ngIf="requesting"></app-loading>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- DETTE COMMENT MODAL -->
+<div class="modal fade" id="modal_comment" >
+    <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content">
+            <div *ngIf="currentItem" class="modal-header">
+                <h5 class="modal-title"> Commentaires Dettes</h5>
+                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                </button>
+            </div>
+            <div class="modal-body">
+                <p *ngIf="currentItem">
+                    currentItem
+                </p>
+            </div>
+        </div>
+    </div>
+</div>

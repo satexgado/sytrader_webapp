@@ -16,6 +16,7 @@ import { OrderPrintComponent } from './order-print/order-print.component';
 import { authGuard } from 'src/app/services/account/auth.guard';
 import { AutofocusDirective } from 'src/app/directives/autofocus.directive';
 import { NoScrollInputDirective } from 'src/app/directives/noscroll.directive';
+import { CustomerDebtComponent } from './debt/debt.component';
 // INSTALLED
 
 const appRoute: Routes = [
@@ -29,6 +30,13 @@ const appRoute: Routes = [
   { path: 'customer/page/:page', component: CustomerComponent, canActivate: [authGuard], data: { component: 'customer-index' } },
   { path: 'customer/search/:keyword', component: CustomerComponent, canActivate: [authGuard], data: { component: 'customer-index' } },
   { path: 'customer/search/:keyword/page/:page', component: CustomerComponent, canActivate: [authGuard], data: { component: 'customer-index' } },
+
+  { path: 'customer-debt', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
+  // { path: 'customer-debt/:slug', component: CustomerDetailsComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
+  { path: 'customer-debt/page/:page', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
+  { path: 'customer-debt/search/:keyword', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
+  { path: 'customer-debt/search/:keyword/page/:page', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
+
 
   { path: 'order', component: OrdersComponent, canActivate: [authGuard], data: { component: 'order-index' }, },
   { path: 'order/page/:page', component: OrdersComponent, canActivate: [authGuard], data: { component: 'order-index' }, },
@@ -54,7 +62,7 @@ const appRoute: Routes = [
 ];
 
 @NgModule({
-  declarations: [CreateSalesComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent, AutofocusDirective, NoScrollInputDirective],
+  declarations: [CreateSalesComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent, CustomerDebtComponent, AutofocusDirective, NoScrollInputDirective],
   imports: [
     SharedModule,
     RouterModule.forChild(appRoute),

@@ -37,7 +37,6 @@ const appRoute: Routes = [
   { path: 'customer-debt/search/:keyword', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
   { path: 'customer-debt/search/:keyword/page/:page', component: CustomerDebtComponent, canActivate: [authGuard], data: { component: 'customer-debt' } },
 
-
   { path: 'order', component: OrdersComponent, canActivate: [authGuard], data: { component: 'order-index' }, },
   { path: 'order/page/:page', component: OrdersComponent, canActivate: [authGuard], data: { component: 'order-index' }, },
   { path: 'order/search/:keyword', component: OrdersComponent, canActivate: [authGuard], data: { component: 'order-index' }, },

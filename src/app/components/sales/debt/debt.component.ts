@@ -25,7 +25,7 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
     private formBuilder: FormBuilder,
     private routeObserver: ActivatedRoute
   ) {
-    super(service, 'debt', '', routeObserver);
+    super(service, 'sales/customer-debt', '', routeObserver);
   }
 
   ngOnInit() {
@@ -55,6 +55,13 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
       }
     });
 
+    this.routeObserver.data.subscribe((data: any) => {
+      if (data?.statut) {
+        this.serverAdditionalUrlParam = '/by-status/' + data.statut;
+        this.localUrl = ""
+        super.ngOnInit();
+      }
+    });
 
   }
 
@@ -65,6 +72,7 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
     this.modalTitle = 'Nouvelle entrée';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
+      customer: [null, Validators.required],
       commentaire: [null],
       fixed_amount: [null, [Validators.required, Validators.min(1)]],
       debt_date: [today, Validators.required],
@@ -73,10 +81,14 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
   }
 
   whenSelectingCustomer(customer: any) {
-    this.params.customer = customer;
-    this.params.currency = this.utilService.findCurrency(customer.currency_id);
-    this.params.customer_id = customer.id;
-    this.params.currency_id = customer.currency_id;
+    this.params.customer = this.utilService.findCustomer(customer.id);
+    if (!this.params.customer) {
+      this.service.notify('error', 'Aucun client trouvé');
+      return;
+    }
+    this.params.currency = this.utilService.findCurrency(this.params.customer.currency_id);
+    this.params.customer_id = this.params.customer.id;
+    this.params.currency_id = this.params.customer.currency_id;
   }
 
 
@@ -97,6 +109,7 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
           this.service.toggleModal('#modal__form');
           this.service.notify('success', 'SUCCESS');
           this.requesting = false;
+
         } else {
           this.service.notify('error', 'ERROR');
           this.requesting = false;
@@ -125,10 +138,11 @@ export class CustomerDebtComponent extends BaseComponent implements OnInit {
     this.forms.edit = this.formBuilder.group({
       name: [item?.name, Validators.required],
       commentaire: [item?.commentaire, [Validators.required]],
+      customer: [item?.customer, [Validators.required]],
       fixed_amount: [item?.fixed_amount, [Validators.required, Validators.min(1)]],
       debt_date: [item?.debt_date, Validators.required],
     });
-    this.params.customer = item.customer;
+    this.whenSelectingCustomer(item.customer);
     this.service.toggleModal('#modal__form');
   }
 

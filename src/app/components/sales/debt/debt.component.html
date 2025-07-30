@@ -17,7 +17,22 @@
                                     <th>CLIENT </th>
                                     <th>DESIGNATION</th>
                                     <th>TOTAL </th>
-                                    <th>PAYE </th>
+                                    <th>
+                                        <div class="dropdown dropup">
+                                            STATUT 
+                                            <i class="fas fa-filter" data-toggle="dropdown"></i>
+                                            <div class="dropdown-menu">
+                                                <a [routerLink]="'/stock/product/details/'+item?.slug"
+                                                    class="dropdown-item">
+                                                    <i class="ti-file mr-2"></i> Détails
+                                                </a>
+                                                <div class="dropdown-divider"></div>
+                                                <a (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                    data-target="#confirmModal" class="dropdown-item text-danger">
+                                                    <i class="ti-trash mr-2"></i> Tous
+                                                </a>
+                                            </div>
+                                        </div> </th>
                                     <th>DATE </th>
                                     <th>COMMENTAIRE </th>
                                     <!-- <th> ACTIONS </th> -->
@@ -36,12 +51,30 @@
                                         <span class="upper-case">{{ item?.currency?.symbol }} </span>
                                     </td>
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        <span *ngIf="item?.status_id ==19" class="text-success">Oui</span>
-                                        <span *ngIf="item?.status_id !=19" class="text-danger">Non</span>
+
+                                        <span *ngIf="item.status_id == 19">
+                                            <i class="text-success fas fa-check-circle mr-2"></i> Payé
+                                        </span>
+            
+                                        <span *ngIf="item.status_id == 21" class="text-danger">
+                                            Impayé
+                                        </span>
+    
+                                        <span *ngIf="item.status_id == 18" class="text-warning">
+                                            En attente
+                                        </span>
+    
+                                        <span *ngIf="item.status_id == 20" class="text-danger">
+                                            Annulé
+                                        </span>
+    
+                                        <span *ngIf="item.status_id == 23" class="text-warning">
+                                            Validé/En attente
+                                        </span>
                                     </td>
                                     <td>{{item?.debt_date | date:'mediumDate'}} </td>
                                     <td class="text-success"> 
-                                        <button class="btn btn-sm btn-outline-primary" (click)="showDebtCommentInModal(item.commentaire)">Voir</button>    
+                                        <button class="btn btn-sm btn-outline-primary" *ngIf="item.commentaire" (click)="showDebtCommentInModal(item.commentaire)">Voir</button>    
                                     </td>
                                     <td *ngIf="false">
                                         <div *ngIf="item?.is_editable" class="dropdown dropup">
@@ -116,7 +149,7 @@
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label> Client </label>
-                                <ng-multiselect-dropdown id="customer_id" (onSelect)="whenSelectingCustomer($event)"
+                                <ng-multiselect-dropdown id="customer_id" formControlName="customer"  (onSelect)="whenSelectingCustomer($event)"
                                     [placeholder]="'Choisissez'" [settings]="dropdownSettings"
                                     [data]="utilService.CUSTOMERS">
                                 </ng-multiselect-dropdown>
@@ -140,7 +173,7 @@
 
                             <div class="form-group col-md-6">
                                 <label> Date dette. </label>
-                                <input formControlName="entrance_date" type="date" class="form-control">
+                                <input formControlName="debt_date" type="date" class="form-control">
                             </div>
 
                             <div class="form-group col-md-12">
@@ -167,7 +200,7 @@
                         <div class="form-row">
                             <div class="form-group col-md-6">
                                 <label> Client </label>
-                                <ng-multiselect-dropdown id="customer_id" (onSelect)="whenSelectingCustomer($event)"
+                                <ng-multiselect-dropdown id="customer_id" formControlName="customer" (onSelect)="whenSelectingCustomer($event)"
                                     [placeholder]="'Choisissez'" [settings]="dropdownSettings"
                                     [data]="utilService.CUSTOMERS">
                                 </ng-multiselect-dropdown>
@@ -191,7 +224,7 @@
 
                             <div class="form-group col-md-6">
                                 <label> Date dette. </label>
-                                <input formControlName="entrance_date" type="date" class="form-control">
+                                <input formControlName="debt_date" type="date" class="form-control">
                             </div>
 
                             <div class="form-group col-md-12">
@@ -283,7 +316,7 @@
             </div>
             <div class="modal-body">
                 <p *ngIf="currentItem">
-                    currentItem
+                    {{currentItem}}
                 </p>
             </div>
         </div>

@@ -52,9 +52,12 @@
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
-                                            {{ item?.details?.length }} articles
+                                            <ng-container *ngIf="item?.details?.length > 0">
+                                               {{ item?.details?.length }} article(s)
+                                            </ng-container>
+                                        
                                             <ng-container *ngIf="item?.services?.length > 0">
-                                                {{ item?.services?.length }} services
+                                                {{ item?.services?.length }} service(s)
                                             </ng-container>
                                         </a>
                                     </td>
@@ -143,120 +146,112 @@
     </div>
 </div>
 
-<!-- ACTION BUTTON -->
-<div class="button-fixed-bottom-right">
+<ng-container *ngIf="profile?.user_type_id == 1">
+    <!-- ACTION BUTTON -->
+    <div class="button-fixed-bottom-right">
 
-    <div class="dropdown dropup">
-        <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
+        <div class="dropdown dropup">
+            <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
 
-            <i class="fas fa-plus-circle "></i>
-        </button>
-        <div class="dropdown-menu">
-            <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
-            </a>
-            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
-                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les dettes via import excel
-            </a>
+                <i class="fas fa-plus-circle "></i>
+            </button>
+            <div class="dropdown-menu">
+                <a (click)="initAddForm()" class="dropdown-item">
+                    <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
+                </a>
+                <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
+                    <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les dettes via import excel
+                </a>
+            </div>
         </div>
     </div>
-</div>
 
 
-<!-- ADD MODAL -->
-<div class="modal fade" id="modal__form" data-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered modal-ld">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title"> {{modalTitle}} </h5>
-                <button type="button" class="close" (click)="when_closing_form_modal()">
-                    <span>&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div *ngIf="forms.add" class="col-md-12">
-                    <form [formGroup]="forms.add" (ngSubmit)="add()">
-
-                        <div class="form-row">
-                            <div class="form-group col-md-6">
-                                <label> Client </label>
-                                <ng-multiselect-dropdown id="customer_id" formControlName="customer"  (onSelect)="whenSelectingCustomer($event)"
-                                    [placeholder]="'Choisissez'" [settings]="dropdownSettings"
-                                    [data]="utilService.CUSTOMERS">
-                                </ng-multiselect-dropdown>
-                            </div>
-                            <div class="form-group col-md-6">
-                                <label for="nom">Designation</label>
-                                <input type="text" formControlName="name" class="form-control"
-                                    placeholder="Designation" id="nom">
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label>
-                                    Montant
-                                    <b *ngIf="params?.currency" class="text-success">
-                                        ({{params.currency.symbol}})
-                                    </b>
-                                </label>
-                                <input formControlName="fixed_amount" type="number" min="1"
-                                    class="form-control">
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label> Date dette. </label>
-                                <input formControlName="debt_date" type="date" class="form-control">
-                            </div>
-
-                            <div class="form-group col-md-12">
-                                <label>Commentaire</label>
-                                <textarea class="form-control" formControlName="commentaire" rows="3"></textarea>
-                            </div>
-
-                        </div>
-
-                        <div class="row">
-                            <div class="text-center col-12">
-                                <button type="submit" [disabled]="forms.add.invalid || requesting"
-                                    class="btn btn-primary btn-rounded mb-2">
-                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
-                                </button>
-                            </div>
-                        </div>
-
-                    </form>
+    <!-- ADD MODAL -->
+    <div class="modal fade" id="modal__form" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered modal-ld">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title"> {{modalTitle}} </h5>
+                    <button type="button" class="close" (click)="when_closing_form_modal()">
+                        <span>&times;</span>
+                    </button>
                 </div>
-            </div>
-        </div>
-    </div>
-</div>
+                <div class="modal-body">
+                    <div *ngIf="forms.add" class="col-md-12">
+                        <form [formGroup]="forms.add" (ngSubmit)="add()">
 
-<!-- EXCEL IMPORT MODAL -->
-<div class="modal fade" id="modal__excel" data-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" *ngIf="modalTitle"> {{ modalTitle }} </h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
-                </button>
-            </div>
-            <div class="modal-body">
-                <div class="col-md-12">
-                    <div *ngIf="!requesting" class="basic-form">
-                        <form>
                             <div class="form-row">
+                                <div class="form-group col-md-12">
+                                    <label> Client </label>
+                                    <ng-multiselect-dropdown id="customer_id" formControlName="customer"  (onSelect)="whenSelectingCustomer($event)"
+                                        [placeholder]="'Choisissez'" [settings]="dropdownSettings"
+                                        [data]="utilService.CUSTOMERS">
+                                    </ng-multiselect-dropdown>
+                                </div>
+                                <div class="form-group col-md-6">
+                                    <label for="nom">Designation</label>
+                                    <input type="text" formControlName="name" class="form-control"
+                                        placeholder="Designation" id="nom">
+                                </div>
 
-                                <div *ngIf="params?.editStockViaExcelFileImport" class="form-group col-md-12">
-                                    <label> Insérer le fichier Excel contenant les dettes </label>
-                                    <input class="form-control" type="file" (change)="editStockFromExcelFile()"
-                                        id="debtInput">
+                                <div class="form-group col-md-6">
+                                    <label>
+                                        Montant
+                                        <b *ngIf="params?.currency" class="text-success">
+                                            ({{params.currency.symbol}})
+                                        </b>
+                                    </label>
+                                    <input formControlName="fixed_amount" type="number" min="1"
+                                        class="form-control">
+                                </div>
+
+                            </div>
+
+                            <div class="row">
+                                <div class="text-center col-12">
+                                    <button type="submit" [disabled]="forms.add.invalid || requesting"
+                                        class="btn btn-primary btn-rounded mb-2">
+                                        <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
+                                    </button>
                                 </div>
                             </div>
+
                         </form>
                     </div>
-
-                    <app-loading *ngIf="requesting"></app-loading>
                 </div>
             </div>
         </div>
     </div>
-</div>
+
+    <!-- EXCEL IMPORT MODAL -->
+    <div class="modal fade" id="modal__excel" data-backdrop="static">
+        <div class="modal-dialog modal-dialog-centered" role="document">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" *ngIf="modalTitle"> {{ modalTitle }} </h5>
+                    <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="col-md-12">
+                        <div *ngIf="!requesting" class="basic-form">
+                            <form>
+                                <div class="form-row">
+
+                                    <div *ngIf="params?.editStockViaExcelFileImport" class="form-group col-md-12">
+                                        <label> Insérer le fichier Excel contenant les dettes </label>
+                                        <input class="form-control" type="file" (change)="editStockFromExcelFile()"
+                                            id="debtInput">
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <app-loading *ngIf="requesting"></app-loading>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</ng-container>

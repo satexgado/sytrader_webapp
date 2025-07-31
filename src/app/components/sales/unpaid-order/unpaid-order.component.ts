@@ -73,7 +73,6 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
       name: [null, Validators.required],
       customer: [null, Validators.required],
       fixed_amount: [null, [Validators.required, Validators.min(1)]],
-      debt_date: [today, Validators.required],
     });
     this.service.toggleModal('#modal__form');
   }
@@ -91,10 +90,16 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
 
 
   add() {
-    const formValue = this.forms.add.value;
-    formValue.customer_id = this.params.customer_id;
-    formValue.currency_id = this.params.currency_id;
-    formValue.final_amount = formValue.fixed_amount;
+    const form = this.forms.add.value;
+
+    const formValue = {
+      customer_id: this.params.customer_id,
+      currency_id: this.params.currency_id,
+      fixed_amount: form.fixed_amount,
+      final_amount: form.fixed_amount,
+      is_debt: true,
+      services: [{name: form.name, price: form.fixed_amount}],
+    };
 
     this.requesting = true;
 
@@ -138,41 +143,49 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     this.service.toggleModal('#modal__excel');
   }
 
-  editStockFromExcelFile() {
+  async editStockFromExcelFile() {
+      
       const input: any = document.getElementById('debtInput');
       this.imported_debts = [];
-      readXlsxFile(input.files[0]).then((rows: any) => {
-  
+      readXlsxFile(input.files[0]).then(async (rows: any) => {
+        
         if (rows?.length) {
           //remove column label: they are first elements
           rows.splice(0, 1);
           //format data to debt model
-          rows.every((row: any) => {
-  
-            if (row?.length != 3) {
+          for (const row of rows) {
+            if (row?.length != 4) {
               this.service.create_notification('info', 'Votre fichier ne doit contenir que 2 colonnes', true, 10000);
-              return false;
+              break;
             }
             this.params.total_imported_file = rows.length;
   
             if (row[0]) {
+              this.requesting = true;
               let customer = this.utilService.findCustomerByKeyword(row[0]);
-              let currency = this.utilService.findCurrencyByKeyword(row[3]);
-              let amount = this.utilService.convertToAnyCurrency(currency.id, row[4], customer.currency_id);
+              let currency = await this.utilService.findCurrencyByKeyword(row[2]);
+              if(!customer) {
+                this.service.create_notification('error', 'Client ' + row[0] + ' introuvable', true, 10000);
+                break;
+              }
+
+              if(!currency) {
+                this.service.create_notification('error', 'Devise ' + row[2] + ' introuvable', true, 10000);
+                break;
+              }
+              let amount = this.utilService.convertToAnyCurrency(currency.id, row[3], customer.currency_id);
               const debt_item: any = {
-                name: row[1],
-                commentaire: row[2],
                 customer_id: customer.id,
                 currency_id: customer.currency_id,
                 final_amount: amount,
                 fixed_amount: amount,
-                debt_date: this.service.today()
+                is_debt: true,
+                services: [{name: row[1], price: amount}],
               };
   
               this.imported_debts.push(debt_item);
-              return true;
             }
-          });
+          }
           //send it to API
           this.storeImportedStockToApi();
         }
@@ -184,15 +197,16 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     }
   
     storeImportedStockToApi() {
-      this.service.create_notification('info', 'Editition des dettes de  ' + this.params.total_imported_file + 'clients', true, 10000);
-      const formValue = { products: this.imported_debts };
+      this.service.create_notification('info', 'Editition des dettes de  ' + this.params.total_imported_file + ' clients', true, 10000);
+      const formValue = { orders: this.imported_debts };
       this.requesting = true;
   
-      this.service.put(this.service.getServerUrl() + '/stock/many', formValue).subscribe(
+      this.service.post(this.service.getServerUrl() + '/store/many', formValue).subscribe(
         (res: any) => {
           if (res.success) {
             this.params.total_imported_file = null;
             this.params.editStockViaExcelFileImport = false;
+            this.imported_debts = [];            
             this.init();
             this.service.create_notification('success', 'Dettes modifié avec succèss', true, 6000);
             this.service.toggleModal('#modal__excel');

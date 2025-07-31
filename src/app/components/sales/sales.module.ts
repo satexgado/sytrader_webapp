@@ -16,6 +16,7 @@ import { OrderPrintComponent } from './order-print/order-print.component';
 import { authGuard } from 'src/app/services/account/auth.guard';
 import { AutofocusDirective } from 'src/app/directives/autofocus.directive';
 import { NoScrollInputDirective } from 'src/app/directives/noscroll.directive';
+import { PendingOrderComponent } from './pending-order/pending-order.component';
 // INSTALLED
 
 const appRoute: Routes = [
@@ -51,10 +52,15 @@ const appRoute: Routes = [
   { path: 'canceled/search/:keyword', component: CanceledOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
   { path: 'canceled/search/:keyword/page/:page', component: CanceledOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
 
+  { path: 'pending', component: PendingOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
+  { path: 'pending/page/:page', component: PendingOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
+  { path: 'pending/search/:keyword', component: PendingOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
+  { path: 'pending/search/:keyword/page/:page', component: PendingOrderComponent, canActivate: [authGuard], data: { component: 'sales' } },
+
 ];
 
 @NgModule({
-  declarations: [CreateSalesComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent,  AutofocusDirective, NoScrollInputDirective],
+  declarations: [CreateSalesComponent, PendingOrderComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent,  AutofocusDirective, NoScrollInputDirective],
   imports: [
     SharedModule,
     RouterModule.forChild(appRoute),

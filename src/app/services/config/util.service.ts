@@ -130,6 +130,18 @@ export class UtilService extends BaseService {
         this.get('currency/all').subscribe((res: any) => (this.CURRENCIES = res?.data));
     }
 
+    async getCurrenciesAsync(): Promise<void> {
+        try {
+            const res:any = await this.get('currency/all').toPromise(); // Note: requires RxJS < 7
+            this.CURRENCIES = res?.data;
+            // Logic here will run *after* the data is set
+        } catch (error) {
+            console.error('Error fetching currencies', error);
+        }
+    }
+
+
+
     getDefaultCurrency() {
         this.get('currency/default').subscribe((res: any) => (this.DEFAULT_CURRENCY = res?.data));
     }
@@ -149,6 +161,19 @@ export class UtilService extends BaseService {
             this.afterGettingProductFromApiSubject.next(true);
         });
     }
+
+    async getProductsAsync(): Promise<void> {
+        try {
+            const res:any = await this.get('product/all').toPromise(); // Note: requires RxJS < 7
+            this.PRODUCTS = res?.data;
+            this.setLoading(true);
+            this.afterGettingProductFromApiSubject.next(true);
+            // Logic here will run *after* the data is set
+        } catch (error) {
+            console.error('Error fetching currencies', error);
+        }
+    }
+
 
     getFundList() {
         this.get('fund/all').subscribe((res: any) => (this.FUNDS_LIST = res?.data));
@@ -173,6 +198,23 @@ export class UtilService extends BaseService {
                 this.CUSTOMERS = temp;
             }
         })
+    }
+
+     async getCustomersAsync(): Promise<void> {
+        try {
+            const res:any = await this.get('customer/all').toPromise(); // Note: requires RxJS < 7
+             if (res?.data?.length) {
+                let temp: any[] = [];
+                res.data.forEach((item: any) => {
+                    item.name = item.first_name + ' ' + item.name;
+                    temp.push(item);
+                });
+                this.CUSTOMERS = temp;
+            }
+            // Logic here will run *after* the data is set
+        } catch (error) {
+            console.error('Error fetching currencies', error);
+        }
     }
 
     getExpenseTypes() {
@@ -204,6 +246,11 @@ export class UtilService extends BaseService {
             .split(/\s+/)
             .map(w => w.toLowerCase());
 
+        // If PRODUCTS is empty, fetch it
+        if(this.PRODUCTS.length == 0) {
+            this.getProductsAsync();
+        }
+        
         // 2. Filter: for each product, we’ll join name+first_name and check every word
         return this.PRODUCTS.filter(cust => {
             // build the full name once, lowercase for case‑insensitive matching
@@ -228,25 +275,38 @@ export class UtilService extends BaseService {
         return JSON.parse(JSON.stringify(this.CURRENCIES.find((item: any) => item.id == currency_id)));
     }
 
-    findCurrencysByKeyword( keyword: string): any {
+    async findCurrencysByKeyword(keyword: string): Promise<any[]> {
         // 1. Split the search string into words (ignoring extra spaces)
         const words = keyword
             .trim()
             .split(/\s+/)
             .map(w => w.toLowerCase());
 
+        // If CURRENCIES is empty, fetch it
+        if (this.CURRENCIES.length == 0) {
+            try {
+                const res: any = await this.get('currency/all').toPromise(); // Note: requires RxJS < 7
+                this.CURRENCIES = res?.data;
+                // Logic here will run *after* the data is set
+            } catch (error) {
+                console.error('Error fetching currencies', error);
+            }
+        }
         // 2. Filter: for each currency, we’ll join name+first_name and check every word
         return this.CURRENCIES.filter(cust => {
             // build the full name once, lowercase for case‑insensitive matching
             const fullName = `${cust.name}`.toLowerCase();
+            const fullCode = `${cust.code}`.toLowerCase();
+            const fullSymbol = `${cust.symbol}`.toLowerCase();
 
             // require that ALL words appear somewhere in fullName
-            return words.every(word => fullName.includes(word));
+            return words.every(word => fullName.includes(word) || fullCode.includes(word) || fullSymbol.includes(word));
         });
     }
 
-    findCurrencyByKeyword(keyword: string): any {
-        const [firstMatch] = this.findCurrencysByKeyword(keyword);
+    async findCurrencyByKeyword(keyword: string): Promise<any> {
+        const results = await this.findCurrencysByKeyword(keyword);
+        const [firstMatch] = results;
         if (!firstMatch) {
             return undefined; // or throw an error, or return null, depending on your needs
         }
@@ -266,7 +326,11 @@ export class UtilService extends BaseService {
             .trim()
             .split(/\s+/)
             .map(w => w.toLowerCase());
-
+        // If CUSTOMERS is empty, fetch it
+        if(this.CUSTOMERS.length == 0) {
+            this.getCustomersAsync();
+        }
+        
         // 2. Filter: for each customer, we’ll join name+first_name and check every word
         return this.CUSTOMERS.filter(cust => {
             // build the full name once, lowercase for case‑insensitive matching

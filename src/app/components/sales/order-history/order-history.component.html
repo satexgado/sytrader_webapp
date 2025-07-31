@@ -60,9 +60,12 @@
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
-                                            {{ item?.details?.length }} articles
+                                            <ng-container *ngIf="item?.details?.length > 0">
+                                               {{ item?.details?.length }} article(s)
+                                            </ng-container>
+                                        
                                             <ng-container *ngIf="item?.services?.length > 0">
-                                                {{ item?.services?.length }} services
+                                                {{ item?.services?.length }} service(s)
                                             </ng-container>
                                         </a>
                                     </td>
@@ -103,7 +106,7 @@
                     <div class="col-12">
                         <div class="table-responsive">
                             <ng-container *ngIf="currentItem">
-                                <table 
+                                <table *ngIf="currentItem?.details?.length > 0"
                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                     <thead>
                                         <tr class="border-top-primary">

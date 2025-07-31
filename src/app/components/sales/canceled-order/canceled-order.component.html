@@ -43,7 +43,13 @@
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
-                                            {{ item?.details?.length }} articles
+                                            <ng-container *ngIf="item?.details?.length > 0">
+                                               {{ item?.details?.length }} article(s)
+                                            </ng-container>
+                                        
+                                            <ng-container *ngIf="item?.services?.length > 0">
+                                                {{ item?.services?.length }} service(s)
+                                            </ng-container>
                                         </a>
                                     </td>
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
@@ -80,8 +86,8 @@
             <div class="modal-body">
                 <div class="row">
                     <div class="col-12">
-                        <div class="table-responsive">
-                            <table *ngIf="currentItem"
+                        <div class="table-responsive" *ngIf="currentItem">
+                            <table *ngIf="currentItem?.details?.length > 0"
                                 class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                 <thead>
                                     <tr class="border-top-primary">
@@ -101,6 +107,26 @@
                                     </tr>
                                 </tbody>
                             </table>
+                            <table *ngIf="currentItem?.services?.length > 0"
+                                    class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
+                                    <thead>
+                                        <tr class="border-top-primary">
+                                            <th> SERVICE </th>
+                                            <th> PRIX </th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr *ngFor="let item of currentItem?.services" class="handMe">
+                                            <td>
+                                                {{item?.name | uppercase}}
+                                            </td>
+                                            <td>
+                                                {{item?.price | money }}
+                                                <span class="upper-case">{{ currentItem?.currency?.symbol }} </span>
+                                            </td>
+                                        </tr>
+                                    </tbody>
+                                </table>
                         </div>
                     </div>
                 </div>

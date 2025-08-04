@@ -118,7 +118,7 @@
                                                                     *ngIf="sub_item.id == 22 && item?.wholesale_half_selling_price>=0"
                                                                     [value]="sub_item?.meta"
                                                                     [selected]="sub_item.id == item?.packaging_id ">
-                                                                    {{sub_item?.meta}} 
+                                                                    {{sub_item?.meta}} ({{ (item?.article_per_package ? item.article_per_package / 2 : 0) | money }})
                                                                 </option>
                                                                 <!-- Douzaine -->
                                                                 <option

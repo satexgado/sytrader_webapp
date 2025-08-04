@@ -1,5 +1,5 @@
 import { SearchService } from 'src/app/services/base/search.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import { ActivatedRoute, ParamMap } from '@angular/router';
@@ -85,7 +85,8 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
     public searchService: SearchService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'stock/product', '', routeObserver);
   }
@@ -146,6 +147,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouvel article';
     this.forms.add = this.formBuilder.group({
       category_id: [null, Validators.required],
@@ -214,6 +216,7 @@ export class ProductArchiveComponent extends BaseComponent implements OnInit {
   initEditForm(item: any, index: any) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Modification d'un article ";
     //save current item

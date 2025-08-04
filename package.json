@@ -1,6 +1,6 @@
 {
   "name": "sytrader",
-  "version": "6.7",
+  "version": "6.9",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",

@@ -1,5 +1,5 @@
 import { SearchService } from 'src/app/services/base/search.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -18,7 +18,8 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
     public searchService: SearchService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'utilisateur', '', routeObserver);
   }
@@ -49,6 +50,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouvel utilisateur';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
@@ -90,6 +92,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
   initEditForm(item: any, index: any) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Modification d'un utilisateur ";
     //save current item
@@ -142,6 +145,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
   initAccountForm(item: any, index: number) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = 'Création du compte de ' + item?.prenom;
     //save current item
@@ -185,6 +189,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
   initMailForm(item: any, index: number) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Modification de l'email de " + item?.prenom;
     //save current item
@@ -227,6 +232,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
   initPasswordForm(item: any, index: number) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = 'Configuration du mot de passe de ' + item?.first_name;
     //save current item

@@ -122,14 +122,14 @@
                         <div class="form-row">
                             <div class="form-group col-md-12">
                                 <label> Fournisseur </label>
-                                <ng-multiselect-dropdown id="supplier_id" (onSelect)="whenSelectingSupplier($event)"
+                                <ng-multiselect-dropdown id="supplier_id" #supplierDropdown  (onSelect)="whenSelectingSupplier($event)"
                                     [placeholder]="'Choisissez'" [settings]="dropdownSettings"
                                     [data]="utilService.SUPPLIERS">
                                 </ng-multiselect-dropdown>
                             </div>
                             <div class="form-group col-md-12">
                                 <label> Article </label>
-                                <ng-multiselect-dropdown id="product" (onSelect)="whenSelectingProduct($event)"
+                                <ng-multiselect-dropdown id="product" #productDropdown (onSelect)="whenSelectingProduct($event)"
                                     [settings]="dropdownSettings" [placeholder]="'Choisissez'"
                                     [data]="utilService.PRODUCTS">
                                 </ng-multiselect-dropdown>

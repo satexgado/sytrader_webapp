@@ -1,5 +1,5 @@
 import { SearchService } from 'src/app/services/base/search.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -22,7 +22,8 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     public searchService: SearchService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'sales/debt', '/by-status/21', routeObserver);
 
@@ -66,6 +67,8 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
+
     let today: any = this.service.today();
 
     this.modalTitle = 'Nouvelle dette';
@@ -128,6 +131,7 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
   when_closing_form_modal() {
     this.service.toggleModal('#modal__form');
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
   }
 
    destroyPreviousForms() {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -18,7 +18,8 @@ export class CityComponent extends BaseComponent implements OnInit {
     public utilService: UtilService,
     public searchService: SearchService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, '/config/city', '', routeObserver);
   }
@@ -46,6 +47,7 @@ export class CityComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouvelle localité';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
@@ -81,6 +83,7 @@ export class CityComponent extends BaseComponent implements OnInit {
     this.currentItem = item;
     this.currentIndex = index;
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = 'Modification de la localité';
     //init our edit form

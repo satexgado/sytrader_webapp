@@ -1,5 +1,5 @@
 import { SearchService } from 'src/app/services/base/search.service';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit, ViewChild } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -17,13 +17,17 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
 
   dropdownSettings: any = {};
   imported_products: any[] = [];
+  @ViewChild('supplierDropdown') supplierDropdown: any;
+  @ViewChild('productDropdown') productDropdown: any;
+
 
   constructor(
     public service: EntranceService,
     public searchService: SearchService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'stock/entrance', '', routeObserver);
   }
@@ -60,6 +64,8 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
+
     let today: any = this.service.today();
 
     this.modalTitle = 'Nouvelle entrée';
@@ -69,6 +75,7 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
       additional_fees: [null, [Validators.required, Validators.min(0)]],
       entrance_date: [today, Validators.required],
     });
+
     this.service.toggleModal('#modal__form');
   }
 
@@ -181,6 +188,7 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
   initEditForm(item: any, index: any) {
     // destroy all previous forms
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Modification ";
     //save current item
@@ -233,12 +241,15 @@ export class ProductEntranceComponent extends BaseComponent implements OnInit {
   when_closing_form_modal() {
     this.service.toggleModal('#modal__form');
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
   }
 
   destroyPreviousForms() {
     this.forms.add = null;
     this.forms.edit = null;
     this.params = {};
+
+    
   }
 
 

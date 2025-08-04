@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormControl, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -27,7 +27,8 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     public utilService: UtilService,
     public searchService: SearchService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'finance/expense', '', routeObserver);
   }
@@ -64,6 +65,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouveau decaissement';
     this.forms.add = this.formBuilder.group({
       expense_category_id: [null, Validators.required],
@@ -163,6 +165,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
           this.service.notify('success', 'SUCCESS');
           this.service.toggleModal('#modal__form');
           this.destroyPreviousForms();
+          this.cdRef.detectChanges();
           this.requesting = false;
 
         } else {
@@ -181,6 +184,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     this.currentItem = item;
     this.currentIndex = index;
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = 'Modification de la catégorie';
     //init our edit form
@@ -238,6 +242,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
             this.service.notify('success', 'SUCCESS');
             this.service.toggleModal('#modal__form');
             this.destroyPreviousForms();
+            this.cdRef.detectChanges();
             this.currentItem = null;
             this.requesting = false;
           } else {

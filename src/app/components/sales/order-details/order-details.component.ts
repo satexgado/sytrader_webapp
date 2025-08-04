@@ -1,7 +1,7 @@
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { OrderService } from 'src/app/services/sales/order.service';
 import { UtilService } from 'src/app/services/config/util.service';
 
@@ -23,7 +23,8 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
     public service: OrderService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, 'sales/order/details', '', routeObserver);
     this.canInitData = false;
@@ -149,6 +150,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouveau versement';
     this.fund_id = null;
     this.forms.add = this.formBuilder.group({
@@ -257,6 +259,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   initEditForm(item: any) {
     this.currentItem = item;
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Modification d'un versement";
     //init our edit form

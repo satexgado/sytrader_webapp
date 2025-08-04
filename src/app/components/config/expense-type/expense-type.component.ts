@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, Validators } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -17,7 +17,8 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
     public searchService: SearchService,
     public utilService: UtilService,
     private formBuilder: FormBuilder,
-    private routeObserver: ActivatedRoute
+    private routeObserver: ActivatedRoute,
+    private cdRef: ChangeDetectorRef
   ) {
     super(service, '/config/expense-type', '', routeObserver);
   }
@@ -33,6 +34,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
 
   initAddForm() {
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     this.modalTitle = 'Nouveau type de dépense';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required]
@@ -69,6 +71,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
     this.currentItem = item;
     this.currentIndex = index;
     this.destroyPreviousForms();
+    this.cdRef.detectChanges();
     //set Modal Title Form
     this.modalTitle = "Edition d'un type de dépense";
     //init our edit form

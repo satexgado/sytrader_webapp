@@ -26,7 +26,7 @@ export class CategorieComponent extends BaseComponent implements OnInit {
     private routeObserver: ActivatedRoute,
     private cdRef: ChangeDetectorRef
   ) {
-    super(service, 'categorie', '', routeObserver);
+    super(service, '/config/category', '', routeObserver);
   }
 
   ngOnInit() {

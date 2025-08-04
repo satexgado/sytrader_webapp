@@ -25,7 +25,7 @@ export class CurrencyComponent extends BaseComponent implements OnInit {
     private routeObserver: ActivatedRoute,
     private cdRef: ChangeDetectorRef
   ) {
-    super(service, 'currency', '', routeObserver);
+    super(service, 'config/currency', '', routeObserver);
   }
 
   ngOnInit() {

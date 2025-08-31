@@ -432,8 +432,6 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
               entrance_date: this.service.mysql_date_format(row[11]),
               wholesale_selling_price: row[12],
               wholesale_selling_price_in_xof: row[13],
-              wholesale_half_selling_price: row[14],
-              wholesale_half_selling_price_in_xof: row[15],
               article_per_custom_package: row[16],
               package_selling_price: row[17],
               package_selling_price_in_xof: row[18],
@@ -446,6 +444,14 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
               parent_product_name: row[24],
               for_half_package_take_stock_from_wharehouse: for_half_package_take_stock_from_wharehouse
             };
+
+            // Ajout conditionnel du champ uniquement si la valeur est définie
+            if (row[14] !== null && row[14] !== undefined && row[14] !== '') {
+              product_item.wholesale_half_selling_price = row[14];
+            }
+            if (row[15] !== null && row[15] !== undefined && row[15] !== '') {
+              product_item.wholesale_half_selling_price_in_xof = row[15];
+            }
             this.imported_products.push(product_item);
             return true;
           }
@@ -517,8 +523,6 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
               name: row[0],
               wholesale_selling_price: row[1],
               wholesale_selling_price_in_xof: row[2],
-              wholesale_half_selling_price: row[3],
-              wholesale_half_selling_price_in_xof: row[4],
               package_selling_price: row[5],
               package_selling_price_in_xof: row[6],
               dozen_selling_price: row[7],
@@ -527,6 +531,20 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
               retail_price_in_xof: row[10],
 
             };
+
+            // Ajout conditionnel du champ uniquement si la valeur est définie
+            if (row[3] !== null && row[3] !== undefined && row[3] !== '') {
+              product_item.wholesale_half_selling_price = row[3] ;
+            } else {
+              product_item.wholesale_half_selling_price = 0;
+            }
+
+            if (row[4] !== null && row[4] !== undefined && row[4] !== '') {
+              product_item.wholesale_half_selling_price_in_xof = row[4];
+            } else {
+              product_item.wholesale_half_selling_price_in_xof = 0;
+            }
+            
             this.imported_products.push(product_item);
             return true;
           }

@@ -3,7 +3,8 @@
     <div class="col-md-12 ticket-customer-info">
         <h1 class="border-dotted pb-3 text-center">S.Y TRADER</h1>
         <div> Order N°: {{order?.id}} </div>
-        <div> Date: {{order?.created_at | date:'short'}}</div>
+        <div *ngIf="service.PRINT_BLOCK == 'GLOBAL_BILL'"> Date: {{order?.created_at | date:'short'}}</div>
+        <div *ngIf="service.PRINT_BLOCK == 'ADVANCE_BILL'"> Date: {{service?.ADVANCE_ITEM?.created_at | date:'short'}}</div>
         <div>
             Customer: <b>
                 {{order?.customer?.first_name}} <span class="upper-case">{{order?.customer?.name}}</span>
@@ -76,22 +77,26 @@
                     </td>
                 </tr>
                 <ng-container *ngIf="service.WITH_PRICE">
-                    <tr class="text-bold border-top-dotted">
+                    <tr class="border-top-dotted">
                         <td colspan="3"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} ) </td>
                         <td> {{order?.fixed_amount | money}} </td>
                     </tr>
                     <tr *ngIf="order?.fixed_amount - order?.final_amount > 0">
                         <td colspan="3"> DISCOUNT ( {{order?.currency?.symbol}} ) </td>
                         <td>
-                            {{(order?.fixed_amount - order?.final_amount) | money}}
+                            {{ (+order?.fixed_amount || 0) - (+order?.final_amount || 0) | money }}
                         </td>
                     </tr>
-                    <tr class="text-bold border-top-dotted" *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                    <tr  *ngIf="order?.fixed_amount - order?.final_amount > 0">
                         <td colspan="3"> TOTAL AFTER DISCOUNT ( {{order?.currency?.symbol}} ) </td>
                         <td> {{order?.final_amount | money}} </td>
                     </tr>
-                    <tr *ngIf="order?.customer?.total_debts>0" class="text-bolds">
+                    <tr *ngIf="(+order?.customer?.total_debts || 0) - (+order?.final_amount || 0)>0">
                         <td colspan="3"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                        <td> {{ (+order?.customer?.total_debts || 0) - (+order?.final_amount || 0) | money }}  </td>
+                    </tr>
+                    <tr  class="text-bold">
+                        <td colspan="3"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
                         <td> {{order?.customer?.total_debts | money}} </td>
                     </tr>
                 </ng-container>
@@ -102,15 +107,15 @@
         <table *ngIf="service.PRINT_BLOCK == 'ADVANCE_BILL' && service.WITH_PRICE" class="table table-sm upper-case ticket">
             <thead>
                 <tr>
-                    <th>DEBT </th>
+                    <th>TOTAL </th>
                     <th>AMOUNT PAID</th>
-                    <th>REMAINING DEBT</th>
+                    <th>REMAINING</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
                     <td>
-                        {{order?.customer?.total_debts | money}} {{order?.currency?.symbol}}
+                        {{order?.final_amount | money}} {{order?.currency?.symbol}}
                     </td>
                     <td>
                         {{service.ADVANCE_ITEM?.advanced_amount | money }} {{order?.currency?.symbol}}
@@ -280,23 +285,27 @@
                     </tr>
                     <ng-container *ngIf="service.WITH_PRICE">
                         <tr class=" border-top border-top-primary">
-                            <td class="" colspan="5" class="text-primary"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} )
+                            <td class="" colspan="5" class="text-primary" > VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} )
                             </td>
                             <td class="text-bold"> {{order?.fixed_amount | money}} </td>
                         </tr>
                         <tr *ngIf="order?.fixed_amount - order?.final_amount > 0">
                             <td colspan="5" class="text-success"> DISCOUNT ( {{order?.currency?.symbol}} ) </td>
                             <td class="text-bold">
-                                {{(order?.fixed_amount - order?.final_amount) | money}}
+                                {{ (+order?.fixed_amount || 0) - (+order?.final_amount || 0) | money }}
                             </td>
                         </tr>
-                        <tr class=" border-top border-top-primary" *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                        <tr  *ngIf="order?.fixed_amount - order?.final_amount > 0">
                             <td class="" colspan="5" class="text-primary"> TOTAL AFTER DISCOUNT ( {{order?.currency?.symbol}} )
                             </td>
                             <td class="text-bold"> {{order?.final_amount | money}} </td>
                         </tr>
-                        <tr *ngIf="order?.customer?.total_debts>0">
+                        <tr *ngIf="(+order?.customer?.total_debts || 0) - (+order?.final_amount || 0)>0">
                             <td colspan="5" class="text-danger"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                            <td class="text-bold"> {{ (+order?.customer?.total_debts || 0) - (+order?.final_amount || 0) | money }} </td>
+                        </tr>
+                        <tr class="text-bold">
+                            <td colspan="5" class="text-primary"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
                             <td class="text-bold"> {{order?.customer?.total_debts | money}} </td>
                         </tr>
                     </ng-container>

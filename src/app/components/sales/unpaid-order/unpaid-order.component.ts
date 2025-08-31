@@ -156,10 +156,14 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
         if (rows?.length) {
           //remove column label: they are first elements
           rows.splice(0, 1);
+          let index = 0;
+          let hasError = false;
           //format data to debt model
           for (const row of rows) {
+            const currentIndexPlusOne = index + 1;
+            
             if (row?.length != 4) {
-              this.service.create_notification('info', 'Votre fichier ne doit contenir que 2 colonnes', true, 10000);
+              this.service.create_notification('info', 'Votre fichier ne doit contenir que 4 colonnes', true, 30000);
               break;
             }
             this.params.total_imported_file = rows.length;
@@ -168,15 +172,29 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
               this.requesting = true;
               let customer = this.utilService.findCustomerByKeyword(row[0]);
               let currency = await this.utilService.findCurrencyByKeyword(row[2]);
+              
               if(!customer) {
-                this.service.create_notification('error', 'Client ' + row[0] + ' introuvable', true, 10000);
+                this.service.create_notification('error', 'Client ' + row[0] + ' introuvable sur la ligne ' + currentIndexPlusOne, true, 30000);
+                hasError = true;
                 break;
               }
 
               if(!currency) {
-                this.service.create_notification('error', 'Devise ' + row[2] + ' introuvable', true, 10000);
+                this.service.create_notification('error', 'Devise ' + row[2] + ' introuvable sur la ligne ' + currentIndexPlusOne, true, 30000);
+                hasError = true;
                 break;
               }
+
+              if (!row[3] || isNaN(row[3])) {
+                this.service.create_notification('error', 'Montant ' + row[3] + ' incorrect sur la ligne ' + currentIndexPlusOne, true, 10000);
+                hasError = true;
+                break;
+              }  else if (parseFloat(row[3]) <= 0) {
+                this.service.create_notification('error', 'Montant ' + row[3] + ' doit être positif sur la ligne ' + currentIndexPlusOne, true, 10000);
+                hasError = true;
+                break;
+              }
+
               let amount = this.utilService.convertToAnyCurrency(currency.id, row[3], customer.currency_id);
               const debt_item: any = {
                 customer_id: customer.id,
@@ -186,12 +204,14 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
                 is_debt: true,
                 services: [{name: row[1], price: amount}],
               };
-  
               this.imported_debts.push(debt_item);
             }
+            index++;
           }
           //send it to API
-          this.storeImportedStockToApi();
+          if (!hasError && this.imported_debts.length) {
+            this.storeImportedStockToApi();          
+          }  
         }
         else {
           this.service.create_notification('error', 'Fichier incorrect', true, 10000);

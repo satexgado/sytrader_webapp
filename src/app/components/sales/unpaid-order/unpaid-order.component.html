@@ -159,7 +159,7 @@
                 <a (click)="initAddForm()" class="dropdown-item">
                     <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
                 </a>
-                <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
+                <a data-toggle="modal" *ngIf="this.utilService.CUSTOMERS && this.utilService.CUSTOMERS.length && this.utilService.CURRENCIES && this.utilService.CURRENCIES.length" (click)="initStockViaExcelImportForm()" class="dropdown-item">
                     <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les dettes via import excel
                 </a>
             </div>
@@ -202,7 +202,7 @@
                                             ({{params.currency.symbol}})
                                         </b>
                                     </label>
-                                    <input formControlName="fixed_amount" type="number" min="1"
+                                    <input formControlName="fixed_amount" type="number"
                                         class="form-control">
                                 </div>
 

@@ -334,6 +334,17 @@
                                     </ng-container>
                                 </ng-container>
 
+                                <!-- DETTE EN ATTENTE -->
+                                <ng-container *ngIf="(!service?.single?.payments?.length) && (service?.single?.details?.length == 0) && (service?.single?.status_id == 19 || service?.single?.status_id == 21)">
+                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1]">
+                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                            data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
+                                            <i class="text-warning ti-back-right mr-2"></i> Annuler la
+                                            dette
+                                        </a>
+                                    </ng-container>
+                                </ng-container>
+
                                 <ng-container
                                     *ngIf="service?.single?.status_id != 20 && profile?.user_type_id | isAuthorized:[1,2] ">
                                     <a (click)="printTicketBill('bill')" class="dropdown-item">

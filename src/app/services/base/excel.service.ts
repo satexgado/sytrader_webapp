@@ -15,10 +15,10 @@ export class ExcelService {
 
     // Add totals row
     const totalsRow = {
-        'Date': 'Somme',
-        'Montant': totalMontant,
-        'Reglement': totalReglement,
-        'Solde': ''
+        'DATE': 'Somme',
+        'MONTANT CREDIT': totalMontant,
+        'MONTANT VERSEMENT': totalReglement,
+        'BALANCE': ''
     };
       
     const dataWithTotals = [...data, totalsRow];

@@ -224,10 +224,10 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
 
   exportReleve(releves:any[]) {
     const exportData = this.getSortedPayments2(releves).map(payment => ({
-      'Date': `${this.datePipe.transform(payment.date, 'shortDate')}`,
-      'Montant': payment.montant,
-      'Reglement': payment.reglement,
-      'Solde': payment.solde,
+      'DATE': `${this.datePipe.transform(payment.date, 'shortDate')}`,
+      'MONTANT CREDIT': payment.montant,
+      'MONTANT VERSEMENT': payment.reglement,
+      'BALANCE': payment.solde,
     }));
     this.excelService.exportReleveToExcel(exportData, `releve_client_${this.service?.single?.first_name}_${this.service?.single?.name}`);
   }

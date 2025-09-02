@@ -184,7 +184,6 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
   .flat()
   .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
 
-  console.log('entryToCheck', entryToCheck);
   // Group payments by date
   const paymentGroups = entryToCheck.reduce((acc, payment) => {
     const paymentDate = new Date(payment.date).toISOString().split('T')[0];
@@ -222,12 +221,53 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
     return finalEntries;
   }
 
+  getSortedPayments4(releves: any[]) {
+  let solde = 0;
+  
+  // 1. Filtrer et traiter les relevés
+  const allEntries = releves
+    .filter(releve => releve.status_id != 18)
+    .flatMap(releve => {
+      const sortedPayments = [...releve.payments].sort((a, b) => 
+        new Date(a.created_at).getTime() - new Date(b.created_at).getTime()
+      );
+
+      // 2. Créer l'entrée pour le relevé
+      const releveEntry = {
+        date: releve.created_at,
+        montant: Number(releve.final_amount),
+        reglement: 0,
+        solde: 0
+      };
+
+      // 3. Créer les entrées pour les paiements
+      const paymentsEntries = sortedPayments.map(payment => ({
+        date: payment.created_at,
+        montant: 0,
+        reglement: Number(payment.advanced_amount),
+        solde: 0 // Solde temporaire
+      }));
+
+      
+      // 4. Combiner paiements + relevé
+      return [...paymentsEntries, releveEntry];
+    })
+    // 5. Trier toutes les entrées par date
+    .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime());
+
+  // 6. Calculer le solde progressif
+  return allEntries.map(entry => {
+    solde += entry.montant - entry.reglement;
+    return { ...entry, solde };
+  });
+}
+
   exportReleve(releves:any[]) {
-    const exportData = this.getSortedPayments2(releves).map(payment => ({
+    const exportData = this.getSortedPayments4(releves).map(payment => ({
       'DATE': `${this.datePipe.transform(payment.date, 'shortDate')}`,
-      'MONTANT CREDIT': payment.montant,
-      'MONTANT VERSEMENT': payment.reglement,
-      'BALANCE': payment.solde,
+      'MONTANT CREDIT': payment.montant>0 ? payment.montant : '',
+      'MONTANT VERSEMENT': payment.reglement>0 ? payment.reglement : '',
+      'BALANCE': payment.solde>0 ? payment.solde : '',
     }));
     this.excelService.exportReleveToExcel(exportData, `releve_client_${this.service?.single?.first_name}_${this.service?.single?.name}`);
   }

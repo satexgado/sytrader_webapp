@@ -77,7 +77,7 @@
                     </td>
                 </tr>
                 <ng-container *ngIf="service.WITH_PRICE">
-                    <tr class="border-top-dotted">
+                    <tr class="border-top-dotted" [class.text-bold]="!((order?.fixed_amount - order?.final_amount > 0)||((+order?.customer?.total_debts || 0) - (order?.status_id != 18 ? (+order?.final_amount || 0) : 0) > 0))">
                         <td colspan="3"> VAT INCLUSE TOTAL ( {{order?.currency?.symbol}} ) </td>
                         <td> {{order?.fixed_amount | money}} </td>
                     </tr>
@@ -87,18 +87,25 @@
                             {{ (+order?.fixed_amount || 0) - (+order?.final_amount || 0) | money }}
                         </td>
                     </tr>
-                    <tr  *ngIf="order?.fixed_amount - order?.final_amount > 0">
+                    <tr [class.text-bold]="!((+order?.customer?.total_debts || 0) - (order?.status_id != 18 ? (+order?.final_amount || 0) : 0) > 0)" *ngIf="order?.fixed_amount - order?.final_amount > 0">
                         <td colspan="3"> TOTAL AFTER DISCOUNT ( {{order?.currency?.symbol}} ) </td>
                         <td> {{order?.final_amount | money}} </td>
                     </tr>
-                    <tr *ngIf="(+order?.customer?.total_debts || 0) - (+order?.final_amount || 0)>0">
-                        <td colspan="3"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
-                        <td> {{ (+order?.customer?.total_debts || 0) - (+order?.final_amount || 0) | money }}  </td>
-                    </tr>
-                    <tr  class="text-bold">
-                        <td colspan="3"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
-                        <td> {{order?.customer?.total_debts | money}} </td>
-                    </tr>
+                    <ng-container *ngIf="((+order?.customer?.total_debts || 0) - (order?.status_id != 18 ? (+order?.final_amount || 0) : 0) > 0)">
+                        <tr>
+                            <td colspan="3"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                            <td>
+                                {{
+                                ((+order?.customer?.total_debts || 0) -
+                                (order?.status_id != 18 ? (+order?.final_amount || 0) : 0)) | money
+                                }}
+                            </td>
+                        </tr>
+                        <tr class="text-bold">
+                            <td colspan="3"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
+                            <td> {{order?.customer?.total_debts+ (order?.status_id === 18 ? (+order?.final_amount || 0) : 0) | money}} </td>
+                        </tr>
+                    </ng-container>
                 </ng-container>
             </tbody>
         </table>
@@ -300,14 +307,17 @@
                             </td>
                             <td class="text-bold"> {{order?.final_amount | money}} </td>
                         </tr>
-                        <tr *ngIf="(+order?.customer?.total_debts || 0) - (+order?.final_amount || 0)>0">
-                            <td colspan="5" class="text-danger"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
-                            <td class="text-bold"> {{ (+order?.customer?.total_debts || 0) - (+order?.final_amount || 0) | money }} </td>
-                        </tr>
-                        <tr class="text-bold">
-                            <td colspan="5" class="text-primary"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
-                            <td class="text-bold"> {{order?.customer?.total_debts | money}} </td>
-                        </tr>
+                        <ng-container *ngIf="((+order?.customer?.total_debts || 0) - (order?.status_id != 18 ? (+order?.final_amount || 0) : 0) > 0)">
+                            <tr>
+                                <td colspan="5" class="text-danger"> REMAINING DEBT ( {{order?.currency?.symbol}} ) </td>
+                                <td class="text-bold"> {{ (+order?.customer?.total_debts || 0) - (order?.status_id != 18 ? (+order?.final_amount || 0) : 0) | money }} </td>
+                            </tr>
+                            <tr>
+                                <td colspan="5" class="text-primary"> TOTAL AMOUNT DUE ( {{order?.currency?.symbol}} ) </td>
+                                <td class="text-bold"> {{order?.customer?.total_debts+ (order?.status_id === 18 ? (+order?.final_amount || 0) : 0) | money}} </td>
+                            </tr>
+                        </ng-container>
+                        
                     </ng-container>
                 </tbody>
             </table>

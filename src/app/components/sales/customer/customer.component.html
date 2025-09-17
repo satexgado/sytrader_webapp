@@ -29,12 +29,72 @@
                     <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                         <thead>
                             <tr class="border-top-primary">
-                                <th>#REF</th>
+                                <th class="handMe" 
+                                    (mouseenter)="hoveredColumn = 'id'" 
+                                    (mouseleave)="hoveredColumn = null" 
+                                    (click)="sortByColumn('id', 'asc')"
+                                    title="Trier par reference">
+                                    #REF
+                                    <a class="ml-2">
+                                        <i *ngIf="sortColumn === 'id' && sortDirection === 'desc'"
+                                        class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                        <i *ngIf="(sortColumn === 'id' && sortDirection === 'asc') || (hoveredColumn === 'id' && sortColumn !== 'id')"
+                                        class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                    </a>
+                                </th>
                                 <th><i class="fas fa-image"></i> </th>
-                                <th> IDENTITE </th>
-                                <th> TEL </th>
-                                <th> DEVISE </th>
-                                <th *ngIf="profile?.user_type_id == 1"> DETTE </th>
+                                <th class="handMe" 
+                                    (mouseenter)="hoveredColumn = 'full_name'" 
+                                    (mouseleave)="hoveredColumn = null" 
+                                    (click)="sortByColumn('full_name', 'asc')"
+                                    title="Trier par nom et prénom">
+                                    IDENTITE
+                                    <a class="ml-2">
+                                        <i *ngIf="sortColumn === 'full_name' && sortDirection === 'desc'"
+                                        class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                        <i *ngIf="(sortColumn === 'full_name' && sortDirection === 'asc') || (hoveredColumn === 'full_name' && sortColumn !== 'full_name')"
+                                        class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                    </a>
+                                </th>
+                                <th class="handMe" 
+                                    (mouseenter)="hoveredColumn = 'phone'" 
+                                    (mouseleave)="hoveredColumn = null" 
+                                    (click)="sortByColumn('phone', 'asc')"
+                                    title="Trier par reference">
+                                    TEL
+                                    <a class="ml-2">
+                                        <i *ngIf="sortColumn === 'phone' && sortDirection === 'desc'"
+                                        class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                        <i *ngIf="(sortColumn === 'phone' && sortDirection === 'asc') || (hoveredColumn === 'phone' && sortColumn !== 'phone')"
+                                        class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                    </a>
+                                </th>
+                                <th class="handMe" 
+                                    (mouseenter)="hoveredColumn = 'currency'" 
+                                    (mouseleave)="hoveredColumn = null" 
+                                    (click)="sortByColumn('currency', 'asc')"
+                                    title="Trier par devise">
+                                    DEVISE
+                                    <a class="ml-2">
+                                        <i *ngIf="sortColumn === 'currency' && sortDirection === 'desc'"
+                                        class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                        <i *ngIf="(sortColumn === 'currency' && sortDirection === 'asc') || (hoveredColumn === 'currency' && sortColumn !== 'currency')"
+                                        class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                    </a>
+                                </th>
+                                <th class="handMe" *ngIf="profile?.user_type_id == 1"
+                                    (mouseenter)="hoveredColumn = 'total_debts'" 
+                                    (mouseleave)="hoveredColumn = null" 
+                                    (click)="sortByColumn('total_debts', 'asc')"
+                                    title="Trier par dette">
+                                    DETTE
+                                    <a class="ml-2">
+                                        <i *ngIf="sortColumn === 'total_debts' && sortDirection === 'desc'"
+                                        class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                        <i *ngIf="(sortColumn === 'total_debts' && sortDirection === 'asc') || (hoveredColumn === 'total_debts' && sortColumn !== 'total_debts')"
+                                        class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                    </a>
+                                </th>
                                 <th> ACTIONS </th>
                             </tr>
                         </thead>

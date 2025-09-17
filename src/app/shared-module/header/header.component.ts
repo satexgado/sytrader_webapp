@@ -4,6 +4,8 @@ import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import * as system from '../../helpers/app.info';
 import { SearchService } from 'src/app/services/base/search.service';
 import { ActivatedRoute } from '@angular/router';
+import { combineLatest } from 'rxjs';
+import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 declare var $: any;
 declare var jQuery: any;
@@ -35,9 +37,20 @@ export class HeaderComponent implements OnInit {
     });
 
     // keep search's keyword in input after serach operation or a page's refreshing
-    this.activatedRoute.paramMap.subscribe((param: any) => {
-      if (param.has('keyword')) {
-        this.keyword = param.get('keyword');
+    combineLatest([
+            this.activatedRoute.paramMap,
+            this.activatedRoute.queryParamMap
+          ])
+          .pipe(
+            debounceTime(0), // Waits until the call stack clears
+            distinctUntilChanged()
+          )
+          .subscribe(([paramMap, queryParamMap]) => {
+      if (paramMap.has('keyword')) {
+        this.keyword = paramMap.get('keyword');
+      }
+      if (queryParamMap.has('search')) {
+        this.keyword = queryParamMap.get('search');
       }
     });
 

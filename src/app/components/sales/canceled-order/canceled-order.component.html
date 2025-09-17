@@ -14,13 +14,86 @@
                         <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
-                                    <th> REF </th>
-                                    <th> CLIENT </th>
-                                    <th> TOTAL </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'id'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('id', 'asc')"
+                                        title="Trier par reference">
+                                        REF
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'id' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'id' && sortDirection === 'asc') || (hoveredColumn === 'id' && sortColumn !== 'id')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'customer'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('customer', 'asc')"
+                                        title="Trier par désignation">
+                                        CLIENT
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'customer' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'customer' && sortDirection === 'asc') || (hoveredColumn === 'customer' && sortColumn !== 'customer')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'final_amount'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('final_amount', 'asc')"
+                                        title="Trier par total">
+                                        TOTAL
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'final_amount' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'final_amount' && sortDirection === 'asc') || (hoveredColumn === 'final_amount' && sortColumn !== 'final_amount')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                     <th> PAYE </th>
-                                    <th> ARTICLES </th>
-                                    <th> DATE </th>
-                                    <th> VENDEUR </th>
+
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'article'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('article', 'asc')"
+                                        title="Trier par articles">
+                                        ARTICLES
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'article' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'article' && sortDirection === 'asc') || (hoveredColumn === 'article' && sortColumn !== 'article')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'created_at'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('created_at', 'asc')"
+                                        title="Trier par désignation">
+                                        DATE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'created_at' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'created_at' && sortDirection === 'asc') || (hoveredColumn === 'created_at' && sortColumn !== 'created_at')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'author'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('author', 'asc')"
+                                        title="Trier par désignation">
+                                        VENDEUR
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'author' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'author' && sortDirection === 'asc') || (hoveredColumn === 'author' && sortColumn !== 'author')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -29,7 +102,7 @@
                                         CMD-{{item?.id}}
                                     </td>
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        {{item?.customer?.name}} {{item?.customer?.first_name}}
+                                       {{item?.customer?.first_name}} {{item?.customer?.name}} 
                                     </td>
 
                                     <td [routerLink]="'/sales/order/details/'+item?.id" class=" text-primary">

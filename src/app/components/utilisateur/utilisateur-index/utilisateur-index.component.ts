@@ -2,7 +2,7 @@ import { SearchService } from 'src/app/services/base/search.service';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from 'src/app/services/account/user.service';
 import { UtilService } from 'src/app/services/config/util.service';
 
@@ -19,6 +19,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
     public utilService: UtilService,
     private formBuilder: FormBuilder,
     private routeObserver: ActivatedRoute,
+    private router: Router,
     private cdRef: ChangeDetectorRef
   ) {
     super(service, 'utilisateur', '', routeObserver);
@@ -35,12 +36,31 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
     this.searchService.activeComponent = 'utilisateur';
     this.searchService.searchSubject.subscribe((searchKeyword: string) => {
       if (this.searchService.activeComponent == 'utilisateur') {
-        // trigger when searchKeyword is deleted inside input, so we reset origin data
+        // Get current query parameters
+        const currentQueryParams = { ...this.routeObserver.snapshot.queryParams };
+        
         if (searchKeyword == 'RESET-ORGIN-DATA') {
-          this.service.goTo(this.localUrl);
+          // Remove search parameter and navigate
+          delete currentQueryParams['search'];
+          this.router.navigate([this.localUrl], { 
+            queryParams: currentQueryParams,
+            // queryParamsHandling: 'merge'
+          });
+          
         } else if (!/^ *$/.test(searchKeyword) && searchKeyword.length) {
-          // trigger when searchKeyword is correct and valid, so we can search data
-          this.service.goTo(this.localUrl + '/search/' + searchKeyword);
+          // Add/update search parameter and navigate
+          this.router.navigate([this.localUrl], { 
+            queryParams: { ...currentQueryParams, search: searchKeyword },
+            queryParamsHandling: 'merge'
+          });
+        } else {
+          // Empty search - remove search parameter if it exists
+          if (currentQueryParams['search']) {
+            delete currentQueryParams['search'];
+            this.router.navigate([this.localUrl], { 
+              queryParams: currentQueryParams
+            });
+          }
         }
       }
     });

@@ -4,7 +4,8 @@ import { PageService } from '../services/base/page.service';
 import { AccountService } from '../services/account/account.service';
 import { BaseService } from '../services/base/base.service';
 import { AppInjector } from '../services/base/injector';
-import { Subject } from 'rxjs';
+import { combineLatest, Subject } from 'rxjs';
+import { map, debounceTime, distinctUntilChanged } from 'rxjs/operators';
 
 declare var $: any;
 
@@ -139,43 +140,80 @@ export class BaseComponent implements OnInit {
 
     //listen to route param changes in serverUrl
     if (this.activatedRoute) {
-      this.activatedRoute.paramMap.subscribe((param) => {
+      combineLatest([
+        this.activatedRoute.paramMap,
+        this.activatedRoute.queryParamMap
+      ])
+      .pipe(
+        debounceTime(0), // Waits until the call stack clears
+        distinctUntilChanged()
+      )
+      .subscribe(([paramMap, queryParamMap]) => {
         // EXAMPLE
-        if (param.has('status_id')) {
+        if (paramMap.has('status_id')) {
           this.serverUrlWithParam =
-            this.serverUrl + '/by-status/' + param.get('status_id');
-          this.params.status_id = param.get('status_id');
+            this.serverUrl + '/by-status/' + paramMap.get('status_id');
+          this.params.status_id = paramMap.get('status_id');
           // add etat param to local url navigation
           this.localUrlWithParam =
-            this.localUrl + '/by-status/' + param.get('status_id');
-          this.currentRouteParam = 'status_id' + param.get('status_id');
+            this.localUrl + '/by-status/' + paramMap.get('status_id');
+          this.currentRouteParam = 'status_id' + paramMap.get('status_id');
         }
 
         // General search
-        if (param.has('keyword') && this.canSearch) {
+        if (paramMap.has('keyword') && this.canSearch) {
           this.serverUrlWithParam =
-            this.serverUrl + '/search/' + param.get('keyword');
-          this.params.keyword = param.get('keyword');
+            this.serverUrl + '/search/' + paramMap.get('keyword');
+          this.params.keyword = paramMap.get('keyword');
           // update angular local router
           this.localUrlWithParam =
-            this.localUrl + '/search/' + param.get('keyword');
-          this.searchKeyword = param.get('keyword');
+            this.localUrl + '/search/' + paramMap.get('keyword');
+          this.searchKeyword = paramMap.get('keyword');
         }
 
         // sort results by name
-        if (param.has('sort_by')) {
+        if (paramMap.has('sort_by')) {
           this.serverUrlWithParam =
-            this.serverUrl + '/sort/' + param.get('sort_by');
-          this.params.sort_by = param.get('sort_by');
+            this.serverUrl + '/sort/' + paramMap.get('sort_by');
+          this.params.sort_by = paramMap.get('sort_by');
           // update angular local router
           this.localUrlWithParam =
-            this.localUrl + '/sort/' + param.get('sort_by');
+            this.localUrl + '/sort/' + paramMap.get('sort_by');
 
         }
 
         //generate good link for pagination if exist
-        if (param.has('page')) {
-          this.serverPaginationUrl = '?page=' + param.get('page');
+        
+       if (queryParamMap.has('search') || queryParamMap.has('order') || paramMap.has('page')) {
+          const params: string[] = [];
+          
+          if (queryParamMap.has('search')&& this.canSearch) {
+            const searchValue = queryParamMap.get('search');
+            if (searchValue) {
+              params.push(`search=${encodeURIComponent(searchValue)}`);
+              this.searchKeyword = searchValue;
+              this.params.keyword = searchValue;
+            }
+          }
+          
+          if (queryParamMap.has('order')) {
+            const orderValue = queryParamMap.get('order');
+            if (orderValue) {
+              params.push(`order=${encodeURIComponent(orderValue)}`);
+              this.params.sort_by = orderValue;
+            }
+          }
+          
+          if (paramMap.has('page')) {
+            const pageValue = paramMap.get('page');
+            if (pageValue) {
+              params.push(`page=${encodeURIComponent(pageValue)}`);
+            }
+          }
+          
+          if (params.length > 0) {
+            this.serverPaginationUrl = '?' + params.join('&');
+          }
         }
 
         // check if data have been got from server were component is init
@@ -186,8 +224,8 @@ export class BaseComponent implements OnInit {
         // ONLY USED FOR SHOWING (show details)
         if (this.canGetById) {
           this.baseService.single = null;
-          if (param.has('id')) {
-            this.id = parseInt(param.get('id'));
+          if (paramMap.has('id')) {
+            this.id = parseInt(paramMap.get('id'));
             if (this.id) {
               this.baseService.getById(this.id, true);
             } else {
@@ -197,8 +235,8 @@ export class BaseComponent implements OnInit {
         }
 
         if (this.canGetBySlug) {
-          if (param.has('slug')) {
-            this.slug = param.get('slug').toString();
+          if (paramMap.has('slug')) {
+            this.slug = paramMap.get('slug').toString();
             if (this.slug) {
               this.baseService.getBySlug(
                 this.slug,
@@ -213,19 +251,17 @@ export class BaseComponent implements OnInit {
 
         //AVAILBLE ONLY WITH FILTER DATA BY PARAM OR SEARHING
         if (this.canSearchAndFilter) {
-          if (param.has(this.searhBy)) {
+          if (paramMap.has(this.searhBy)) {
             this.serverUrlWithParam =
               this.serverUrl +
               '/' +
               this.searhBy +
               '/' +
-              param.get(this.searhBy);
+              paramMap.get(this.searhBy);
           }
         }
+    });
 
-
-
-      });
     }
   }
 

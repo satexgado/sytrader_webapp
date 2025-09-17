@@ -2,7 +2,7 @@ import { SearchService } from 'src/app/services/base/search.service';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute, ParamMap } from '@angular/router';
+import { ActivatedRoute, ParamMap, Router } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import { ProductService } from 'src/app/services/stock/produt.service';
 import readXlsxFile from 'read-excel-file';
@@ -25,6 +25,47 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
   sortColumn: string;
   sortDirection: 'asc' | 'desc';
   hoveredColumn: string | null = null;
+
+  sortByColumn(column: string, direction: 'asc' | 'desc') {
+    // Get current query parameters
+    const currentQueryParams = { ...this.routeObserver.snapshot.queryParams };
+    
+    // Determine if we're toggling the same column
+    const isSameColumn = this.sortColumn === column;
+    
+    // Determine the new direction
+    let newDirection: 'asc' | 'desc';
+    
+    if (isSameColumn) {
+      // Toggle direction if clicking the same column
+      newDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      // Use the provided direction for new columns
+      newDirection = direction;
+    }
+    
+    // Update the order parameter
+    const orderValue = `${column}-${newDirection}`;
+    
+    // Update component state
+    this.sortColumn = column;
+    this.sortDirection = newDirection;
+    
+    // Navigate with updated query parameters
+    this.router.navigate([this.localUrl], { 
+      queryParams: { 
+        ...currentQueryParams, 
+        order: orderValue 
+      },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  private parseSortParam(sortParam: string): void {
+    const [column, direction] = sortParam.split('-');
+    this.sortColumn = column;
+    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
+  }
   
   dropdownSettings: any;
   /**
@@ -74,6 +115,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     public utilService: UtilService,
     private formBuilder: FormBuilder,
     private routeObserver: ActivatedRoute,
+    private router: Router,
     private cdRef: ChangeDetectorRef
   ) {
     super(service, 'stock/product', '', routeObserver);
@@ -81,7 +123,15 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
-
+    
+    this.activatedRoute.queryParamMap.subscribe((param: any) => {
+      if (param.has('order')) {
+        this.parseSortParam(param.get('order'));
+      } else {
+        this.sortColumn = null;
+        this.sortDirection = null;
+      }
+    });
 
     this.service.setPageTitle('Articles');
     this.params.packaging_name = 'Carton';
@@ -94,12 +144,31 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     this.searchService.activeComponent = 'product';
     this.searchService.searchSubject.subscribe((searchKeyword: string) => {
       if (this.searchService.activeComponent == 'product') {
-        // trigger when searchKeyword is deleted inside input, so we reset origin data
+        // Get current query parameters
+        const currentQueryParams = { ...this.routeObserver.snapshot.queryParams };
+        
         if (searchKeyword == 'RESET-ORGIN-DATA') {
-          this.service.goTo(this.localUrl);
+          // Remove search parameter and navigate
+          delete currentQueryParams['search'];
+          this.router.navigate([this.localUrl], { 
+            queryParams: currentQueryParams,
+            // queryParamsHandling: 'merge'
+          });
+          
         } else if (!/^ *$/.test(searchKeyword) && searchKeyword.length) {
-          // trigger when searchKeyword is correct and valid, so we can search data
-          this.service.goTo(this.localUrl + '/search/' + searchKeyword);
+          // Add/update search parameter and navigate
+          this.router.navigate([this.localUrl], { 
+            queryParams: { ...currentQueryParams, search: searchKeyword },
+            queryParamsHandling: 'merge'
+          });
+        } else {
+          // Empty search - remove search parameter if it exists
+          if (currentQueryParams['search']) {
+            delete currentQueryParams['search'];
+            this.router.navigate([this.localUrl], { 
+              queryParams: currentQueryParams
+            });
+          }
         }
       }
     });
@@ -120,12 +189,6 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
 
   }
 
-  private parseSortParam(sortParam: string): void {
-    const [column, direction] = sortParam.split('-');
-    this.sortColumn = column;
-    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
-  }
-
   sortProductByName() {
     let url: string = '';
     if(this.params?.sort_product_asc){
@@ -135,19 +198,6 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     else{
       url = '/stock/product/sort/name-asc';
       this.params.sort_product_asc = true;
-    }
-    this.service.goTo(url);
-  }
-
-  sortByColumn(column: string, direction: 'asc' | 'desc') {
-    let url: string = '';
-    if (this.sortColumn == column && this.sortDirection == direction) {
-      url = '/stock/product/sort/' + column + '-desc';
-      this.sortDirection = 'desc';
-    }
-    else {
-      url = '/stock/product/sort/' + column + '-asc';
-      this.sortDirection = 'asc';
     }
     this.service.goTo(url);
   }

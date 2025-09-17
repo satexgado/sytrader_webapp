@@ -14,9 +14,45 @@
                         <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
-                                    <th> DESIGNATION </th>
-                                    <th> PAYS </th>
-                                    <th> TELEPHONE </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'name'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('name', 'asc')"
+                                        title="Trier par designation">
+                                        DESIGNATION
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'name' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'name' && sortDirection === 'asc') || (hoveredColumn === 'name' && sortColumn !== 'name')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'country'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('country', 'asc')"
+                                        title="Trier par pays">
+                                        PAYS
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'country' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'country' && sortDirection === 'asc') || (hoveredColumn === 'country' && sortColumn !== 'country')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'phone'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('phone', 'asc')"
+                                        title="Trier par Teléphone">
+                                        TELEPHONE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'phone' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'phone' && sortDirection === 'asc') || (hoveredColumn === 'phone' && sortColumn !== 'phone')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                     <th> DETTE </th>
                                     <th> ACTIONS </th>
                                 </tr>

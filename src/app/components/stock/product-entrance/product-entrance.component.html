@@ -15,14 +15,110 @@
                             <thead>
                                 <tr class="border-top-primary upper-case">
                                     <th> <i class="fas fa-image"></i> </th>
-                                    <th> ARTICLE </th>
-                                    <th>DATE APPRO</th>
-                                    <th> REçuS </th>
-                                    <th> TOTAL PIECES </th>
-                                    <th>STOCK INITIALE</th>
-                                    <th>NOUVEAU STOCK</th>
-                                    <th> COLISAGE </th>
-                                    <th> FRAIS </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'product'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('product', 'asc')"
+                                        title="Trier par article">
+                                        ARTICLE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'product' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'product' && sortDirection === 'asc') || (hoveredColumn === 'product' && sortColumn !== 'product')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'entrance_date'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('entrance_date', 'asc')"
+                                        title="Trier par date">
+                                        DATE APPRO
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'entrance_date' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'entrance_date' && sortDirection === 'asc') || (hoveredColumn === 'entrance_date' && sortColumn !== 'entrance_date')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'package_quantity'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('package_quantity', 'asc')"
+                                        title="Trier par rEçuS">
+                                        REçuS
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'package_quantity' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'package_quantity' && sortDirection === 'asc') || (hoveredColumn === 'package_quantity' && sortColumn !== 'package_quantity')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'new_stock'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('new_stock', 'asc')"
+                                        title="Trier par total pieces">
+                                        TOTAL PIECES
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'new_stock' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'new_stock' && sortDirection === 'asc') || (hoveredColumn === 'new_stock' && sortColumn !== 'new_stock')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'stock_initial'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('stock_initial', 'asc')"
+                                        title="Trier par stock">
+                                        STOCK INITIALE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'stock_initial' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'stock_initial' && sortDirection === 'asc') || (hoveredColumn === 'stock_initial' && sortColumn !== 'stock_initial')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'stock_final'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('stock_final', 'asc')"
+                                        title="Trier par stock">
+                                        NOUVEAU STOCK
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'stock_final' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'stock_final' && sortDirection === 'asc') || (hoveredColumn === 'stock_final' && sortColumn !== 'stock_final')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'article_per_package'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('article_per_package', 'asc')"
+                                        title="Trier par colisage">
+                                        COLISAGE
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'article_per_package' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'article_per_package' && sortDirection === 'asc') || (hoveredColumn === 'article_per_package' && sortColumn !== 'article_per_package')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
+                                    <th class="handMe" 
+                                        (mouseenter)="hoveredColumn = 'additional_fees'" 
+                                        (mouseleave)="hoveredColumn = null" 
+                                        (click)="sortByColumn('additional_fees', 'asc')"
+                                        title="Trier par colisage">
+                                        FRAIS
+                                        <a class="ml-2">
+                                            <i *ngIf="sortColumn === 'additional_fees' && sortDirection === 'desc'"
+                                            class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                            <i *ngIf="(sortColumn === 'additional_fees' && sortDirection === 'asc') || (hoveredColumn === 'additional_fees' && sortColumn !== 'additional_fees')"
+                                            class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                        </a>
+                                    </th>
                                     <!-- <th> ACTIONS </th> -->
                                 </tr>
                             </thead>

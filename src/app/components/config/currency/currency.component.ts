@@ -1,7 +1,7 @@
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { SearchService } from 'src/app/services/base/search.service';
 import { FileConfig } from 'src/app/shared-module/file-manager/file.config';
 import { UtilService } from 'src/app/services/config/util.service';
@@ -16,6 +16,50 @@ import { positiveNumberValidator } from 'src/app/shared-module/validator/positiv
 export class CurrencyComponent extends BaseComponent implements OnInit {
   fileConfig: FileConfig;
   sections: any[] = [];
+sortColumn: string;
+  sortDirection: 'asc' | 'desc';
+  hoveredColumn: string | null = null;
+
+  sortByColumn(column: string, direction: 'asc' | 'desc') {
+    // Get current query parameters
+    const currentQueryParams = { ...this.routeObserver.snapshot.queryParams };
+    
+    // Determine if we're toggling the same column
+    const isSameColumn = this.sortColumn === column;
+    
+    // Determine the new direction
+    let newDirection: 'asc' | 'desc';
+    
+    if (isSameColumn) {
+      // Toggle direction if clicking the same column
+      newDirection = this.sortDirection === 'asc' ? 'desc' : 'asc';
+    } else {
+      // Use the provided direction for new columns
+      newDirection = direction;
+    }
+    
+    // Update the order parameter
+    const orderValue = `${column}-${newDirection}`;
+    
+    // Update component state
+    this.sortColumn = column;
+    this.sortDirection = newDirection;
+    
+    // Navigate with updated query parameters
+    this.router.navigate([this.localUrl], { 
+      queryParams: { 
+        ...currentQueryParams, 
+        order: orderValue 
+      },
+      queryParamsHandling: 'merge'
+    });
+  }
+
+  private parseSortParam(sortParam: string): void {
+    const [column, direction] = sortParam.split('-');
+    this.sortColumn = column;
+    this.sortDirection = direction === 'desc' ? 'desc' : 'asc'; // Default to 'asc' if invalid
+  }
 
   constructor(
     public service: CurrencyService,
@@ -23,6 +67,7 @@ export class CurrencyComponent extends BaseComponent implements OnInit {
     public searchService: SearchService,
     private formBuilder: FormBuilder,
     private routeObserver: ActivatedRoute,
+    private router: Router,
     private cdRef: ChangeDetectorRef
   ) {
     super(service, 'config/currency', '', routeObserver);
@@ -30,6 +75,14 @@ export class CurrencyComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
+   this.activatedRoute.queryParamMap.subscribe((param: any) => {
+      if (param.has('order')) {
+        this.parseSortParam(param.get('order'));
+      } else {
+        this.sortColumn = null;
+        this.sortDirection = null;
+      }
+    });
     this.service.setPageTitle('Devises');
     // DISABLE SEARCH
     this.searchService.show = false;

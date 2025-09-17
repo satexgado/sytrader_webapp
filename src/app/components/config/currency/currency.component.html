@@ -20,10 +20,58 @@
                                         <th>
                                             <i class="fas fa-money-bill-alt"></i>
                                         </th>
-                                        <th> DESIGNATION </th>
-                                        <th> CODE </th>
-                                        <th> SYMBOLE </th>
-                                        <th> TAUX DE CHANGE </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'name'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('name', 'asc')"
+                                            title="Trier par désignation">
+                                            DESIGNATION
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'name' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'name' && sortDirection === 'asc') || (hoveredColumn === 'name' && sortColumn !== 'name')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'code'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('code', 'asc')"
+                                            title="Trier par désignation">
+                                            CODE
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'code' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'code' && sortDirection === 'asc') || (hoveredColumn === 'code' && sortColumn !== 'code')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'symbol'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('symbol', 'asc')"
+                                            title="Trier par symbole">
+                                            SYMBOLE
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'symbol' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'symbol' && sortDirection === 'asc') || (hoveredColumn === 'symbol' && sortColumn !== 'symbol')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'exchange_rate'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('exchange_rate', 'asc')"
+                                            title="Trier par taux de change">
+                                            TAUX DE CHANGE
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'exchange_rate' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'exchange_rate' && sortDirection === 'asc') || (hoveredColumn === 'exchange_rate' && sortColumn !== 'exchange_rate')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
                                         <th> ACTIONS </th>
                                     </tr>
                                 </thead>

@@ -136,7 +136,7 @@
           <li *ngIf="searchService?.show" class="nav-item">
             <div class="input-group search-area d-flex">
               <input type="text" [(ngModel)]="keyword" (keyup)="searchService.keywordSubject.next(keyword)"
-                class="form-control" placeholder="Recherche...">
+                class="form-control" placeholder="Recherche..." aria-label="Search keyword">
               <div class="input-group-append">
                 <button class="input-group-text">
                   <i *ngIf="searchService.requesting" class="fas fa-spinner fa-spin"></i>

@@ -73,11 +73,71 @@
                             <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
                                 <thead>
                                     <tr class="border-top-primary">
-                                        <th> <i class="ti-user"></i> PAR </th>
-                                        <th> RAISON </th>
-                                        <th> MONTANT </th>
-                                        <th> DATE </th>
-                                        <th> DESCRIPTION </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'author'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('author', 'asc')"
+                                            title="Trier par désignation">
+                                            <i class="ti-user"></i> PAR 
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'author' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'author' && sortDirection === 'asc') || (hoveredColumn === 'author' && sortColumn !== 'author')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'category'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('category', 'asc')"
+                                            title="Trier par raison">
+                                            RAISON
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'category' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'category' && sortDirection === 'asc') || (hoveredColumn === 'category' && sortColumn !== 'category')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'amount'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('amount', 'asc')"
+                                            title="Trier par montant">
+                                            MONTANT
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'amount' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'amount' && sortDirection === 'asc') || (hoveredColumn === 'amount' && sortColumn !== 'amount')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'period'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('period', 'asc')"
+                                            title="Trier par date">
+                                            DATE
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'period' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'period' && sortDirection === 'asc') || (hoveredColumn === 'period' && sortColumn !== 'period')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'description'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('description', 'asc')"
+                                            title="Trier par description">
+                                            DESCRIPTION
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'description' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'description' && sortDirection === 'asc') || (hoveredColumn === 'description' && sortColumn !== 'description')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
                                         <th> ACTIONS </th>
                                     </tr>
                                 </thead>

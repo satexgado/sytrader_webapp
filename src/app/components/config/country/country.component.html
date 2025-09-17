@@ -18,9 +18,45 @@
                                 id="example-5">
                                 <thead>
                                     <tr class="border-top-primary">
-                                        <th> Désignation </th>
-                                        <th> Code </th>
-                                        <th> Indicatif </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'name'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('name', 'asc')"
+                                            title="Trier par désignation">
+                                            Désignation
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'name' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'name' && sortDirection === 'asc') || (hoveredColumn === 'name' && sortColumn !== 'name')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'code'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('code', 'asc')"
+                                            title="Trier par code">
+                                            Code
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'code' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'code' && sortDirection === 'asc') || (hoveredColumn === 'code' && sortColumn !== 'code')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
+                                        <th class="handMe" 
+                                            (mouseenter)="hoveredColumn = 'indicatif'" 
+                                            (mouseleave)="hoveredColumn = null" 
+                                            (click)="sortByColumn('indicatif', 'asc')"
+                                            title="Trier par indicatif">
+                                            Indicatif
+                                            <a class="ml-2">
+                                                <i *ngIf="sortColumn === 'indicatif' && sortDirection === 'desc'"
+                                                class="text-danger fas fa-sort-alpha-down-alt"></i>
+                                                <i *ngIf="(sortColumn === 'indicatif' && sortDirection === 'asc') || (hoveredColumn === 'indicatif' && sortColumn !== 'indicatif')"
+                                                class="text-primary fas fa-sort-alpha-up-alt"></i>
+                                            </a>
+                                        </th>
                                         <th> Actions </th>
                                     </tr>
                                 </thead>

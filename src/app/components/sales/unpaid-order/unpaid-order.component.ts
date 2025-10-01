@@ -147,6 +147,30 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     this.service.toggleModal('#modal__excel');
   }
 
+  compressCartUltra(cart: any[]): string {
+    // Convert to array of arrays instead of objects
+    const ultraCompressed = cart.map(item => [
+      item.id,           // 0 - id
+      item.packaging_id, // 1 - packaging_id  
+      item.quantity,     // 2 - quantity
+      item.total_selected_item, // 3 - total_selected_item
+      item.unit_price,   // 4 - unit_price
+      item.s_total       // 5 - sub_total
+    ]);
+    
+    return JSON.stringify(ultraCompressed);
+  }
+
+  compressServiceUltra(services: any[]): string {
+    // Convert to array of arrays instead of objects
+    const ultraServices = services ? services.map(service => [
+    service.name,      // 0 - name
+    service.price      // 1 - price
+    ]) : [];
+    
+    return JSON.stringify(ultraServices);
+  }
+
   async editStockFromExcelFile() {
       
       const input: any = document.getElementById('debtInput');
@@ -202,7 +226,7 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
                 final_amount: amount,
                 fixed_amount: amount,
                 is_debt: true,
-                services: [{name: row[1], price: amount}],
+                services: this.compressServiceUltra([{name: row[1], price: amount}]),
               };
               this.imported_debts.push(debt_item);
             }

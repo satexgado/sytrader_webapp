@@ -343,6 +343,30 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
     return '';
   }
 
+  compressCartUltra(cart: any[]): string {
+    // Convert to array of arrays instead of objects
+    const ultraCompressed = cart.map(item => [
+      item.id,           // 0 - id
+      item.packaging_id, // 1 - packaging_id  
+      item.quantity,     // 2 - quantity
+      item.total_selected_item, // 3 - total_selected_item
+      item.unit_price,   // 4 - unit_price
+      item.s_total       // 5 - sub_total
+    ]);
+    
+    return JSON.stringify(ultraCompressed);
+  }
+
+  compressServiceUltra(services: any[]): string {
+    // Convert to array of arrays instead of objects
+    const ultraServices = services ? services.map(service => [
+    service.name,      // 0 - name
+    service.price      // 1 - price
+    ]) : [];
+    
+    return JSON.stringify(ultraServices);
+  }
+
   edit() {
     this.sort();
     const formValue = {
@@ -350,9 +374,9 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       currency_id: this.customer.currency_id,
       fixed_amount: this.total,
       final_amount: this.final_amount,
-      cart: this.cart,
+      cart: this.compressCartUltra(this.cart),
       has_paid: this.has_paid,
-      services: this.serviceGroup.value.services,
+      services: this.compressServiceUltra(this.serviceGroup.value.services),
     };
 
     this.requesting = true;

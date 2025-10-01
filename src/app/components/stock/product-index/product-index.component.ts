@@ -468,7 +468,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
 
   storeImportedProductToApi() {
     this.service.create_notification('info', 'Importation de ' + this.params.total_imported_file + ' articles', true, 10000);
-    const formValue = { products: this.imported_products };
+    const formValue = { products: JSON.stringify(this.imported_products)};
     this.requesting = true;
 
     this.service.post(this.service.getServerUrl() + '/many', formValue).subscribe(
@@ -561,7 +561,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
 
   storeImportedPriceToApi() {
     this.service.create_notification('info', 'Modification de ' + this.params.total_imported_file + ' articles', true, 10000);
-    const formValue = { products: this.imported_products };
+    const formValue = { products: JSON.stringify(this.imported_products)};
     this.requesting = true;
 
     this.service.put(this.service.getServerUrl() + '/prices/many', formValue).subscribe(

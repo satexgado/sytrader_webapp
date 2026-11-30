@@ -1,7 +1,7 @@
 {
-  "name": "Sytrader",
-  "short_name": "Sytrader",
-  "theme_color": "#1976d2",
+  "name": "Boutik",
+  "short_name": "Boutik",
+  "theme_color": "#1d4ed8",
   "background_color": "#fafafa",
   "display": "standalone",
   "scope": "./",

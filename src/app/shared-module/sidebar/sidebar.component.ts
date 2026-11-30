@@ -87,19 +87,6 @@ export class SidebarComponent implements OnInit {
           ]
         },
         {
-          name: 'Fichiers Excel',
-          link: '/ci',
-          icon: 'far fa-file-excel',
-          hasDropdownMenu: true,
-          dropdownMenus: [
-            { name: 'Ajout articles', link: 'https://app.sytrader.net/assets/import_article.xlsx', use_html_link: true },
-            { name: 'Dette client', link: 'https://app.sytrader.net/assets/dette_client.xlsx', use_html_link: true },
-            { name: 'MAJ prix', link: 'https://app.sytrader.net/assets/maj_prix.xlsx', use_html_link: true },
-            { name: 'MAJ stock', link: 'https://app.sytrader.net/assets/maj_stock.xlsx', use_html_link: true },
-            { name: 'Sortie de stock', link: 'https://app.sytrader.net/assets/sortie_stock.xlsx', use_html_link: true }
-          ]
-        },
-        {
           name: 'Dashboard',
           link: '/dashboard',
           icon: 'ti-bar-chart',

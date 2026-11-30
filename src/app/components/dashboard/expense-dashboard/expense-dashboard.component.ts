@@ -200,7 +200,7 @@ export class ExpenseDashboardComponent extends BaseComponent implements OnInit {
       datasets: [{
         label: 'Montant',
         data: values,
-        backgroundColor: ['rgb(238, 50, 50)', 'rgb(102, 16, 242)'],
+        backgroundColor: ['rgb(238, 50, 50)', 'rgb(29, 78, 216)'],
         hoverOffset: 4
       }]
     };

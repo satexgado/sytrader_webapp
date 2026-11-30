@@ -1,11 +1,11 @@
 export const AppInfo = {
-  domaine: 'sytrader.net',
-  name: 'Sytrader',
-  description: 'sytrader is a... ',
-  slogan: '',
-  website: 'https://sytrader.net',
+  domaine: 'boutique.adamasidibe.com',
+  name: 'Boutik',
+  description: 'Boutik est une application de gestion de boutique : stock, ventes, clients, dépenses et tableau de bord.',
+  slogan: 'Votre boutique au quotidien',
+  website: 'https://boutique.adamasidibe.com',
   contact: {
-    email: 'contact@sytrader.net',
+    email: 'contact@adamasidibe.com',
     tel: '',
     fixe: '',
   },
@@ -15,8 +15,8 @@ export const AppInfo = {
     instagram: 'https://www.instagram.com/',
   },
   adresses: {
-    pays: 'Gambie',
-    ville: 'Banjul',
+    pays: 'Sénégal',
+    ville: 'Dakar',
     rue: '',
   }
 };

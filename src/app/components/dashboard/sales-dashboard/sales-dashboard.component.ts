@@ -105,8 +105,8 @@ export class SalesDashboardComponent extends BaseComponent implements OnInit {
       labels: labels,
       datasets: [{
         label: 'Ventes en '+this.get_currency_name_by_id(),
-        backgroundColor: 'rgba(64, 24, 157, 0.8)',
-        borderColor: 'rgb(64, 24, 157)',
+        backgroundColor: 'rgba(30, 58, 138, 0.8)',
+        borderColor: 'rgb(30, 58, 138)',
         data: values,
       }]
     };
@@ -163,8 +163,8 @@ export class SalesDashboardComponent extends BaseComponent implements OnInit {
       labels: labels,
       datasets: [{
         label: 'Ventes en '+this.get_currency_name_by_id(),
-        backgroundColor: 'rgba(64, 24, 157, 0.8)',
-        borderColor: 'rgb(64, 24, 157)',
+        backgroundColor: 'rgba(30, 58, 138, 0.8)',
+        borderColor: 'rgb(30, 58, 138)',
         data: values,
       }]
     };
@@ -224,8 +224,8 @@ export class SalesDashboardComponent extends BaseComponent implements OnInit {
       labels: labels,
       datasets: [{
         label: 'Ventes en '+this.get_currency_name_by_id(),
-        backgroundColor: 'rgba(64, 24, 157, 0.8)',
-        borderColor: 'rgb(64, 24, 157)',
+        backgroundColor: 'rgba(30, 58, 138, 0.8)',
+        borderColor: 'rgb(30, 58, 138)',
         data: values,
       }]
     };

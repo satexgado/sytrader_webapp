@@ -688,14 +688,14 @@ export class BaseService extends ConfigService {
 
   bg_for_pie_chart(): any[] {
     return [
-      'rgb(98, 84, 231)',
+      'rgb(29, 78, 216)',
       'rgb(179, 116, 0)',
       'rgb(26, 26, 26)',
       'rgb(0, 102, 0)',
       'rgb(232, 62, 140)',
       'rgb(9, 139, 246)',
       'rgb(238, 50, 50)',
-      'rgb(102, 16, 242)'
+      'rgb(29, 78, 216)'
     ];
   }
 

@@ -126,7 +126,7 @@
 }
 
 .bg-instagram {
-  background-image: linear-gradient(180deg, #8134af 25%, #dd2a7b 100%);
+  background-image: linear-gradient(180deg, #3456af 25%, #dd2a7b 100%);
 }
 
 .text-orange {
@@ -181,7 +181,7 @@
 }
 
 .text-violet {
-  color: #5747e4 !important;
+  color: #1d4ed8 !important;
 }
 
 .text-dark {
@@ -239,8 +239,8 @@ th {
 
 /* MODAL */
 .modal-header {
-  background-image: linear-gradient(180deg, #5747e4 0%, #2a1bb1 100%);
-  border-color: #5747e4;
+  background-image: linear-gradient(180deg, #1d4ed8 0%, #1b5db1 100%);
+  border-color: #1d4ed8;
 }
 
 .modal-title {
@@ -279,7 +279,7 @@ th {
 }
 
 [data-sibebarbg="color_3"][data-layout="horizontal"] .deznav .metismenu > li.mm-active {
-  border: 1px solid #5747e4;
+  border: 1px solid #1d4ed8;
 }
 
 .multiselect-dropdown .dropdown-btn {
@@ -302,8 +302,8 @@ th {
 }
 
 .multiselect-item-checkbox input[type="checkbox"] + div:before {
-  color: #6610f2 !important;
-  border: 2px solid #6610f2 !important;
+  color: #1060f2 !important;
+  border: 2px solid #1060f2 !important;
 }
 
 .modal-header .close {

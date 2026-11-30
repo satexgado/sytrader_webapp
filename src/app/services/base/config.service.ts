@@ -121,7 +121,12 @@ export class ConfigService {
 
   postFile(hote: string, formdata) {
     const url = this.baseUrl + hote;
-    return this.http.post(url, formdata);
+    // Jeton obligatoire ; pas de Content-Type : le navigateur fixe lui-même la limite « multipart ».
+    const headers = { Accept: 'application/json' };
+    if (this.token) {
+      headers['Authorization'] = 'Bearer ' + this.token;
+    }
+    return this.http.post(url, formdata, { headers: new HttpHeaders(headers) });
   }
 
   //create notification

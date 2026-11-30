@@ -6,12 +6,24 @@
 <div class="content-body">
 
     <div class="container">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<div *ngIf="profile?.user_type_id == 1 && !service.isLoading()"  class="bk-page-action">
+    <div class="dropdown">
+        <button title="Exporter" type="button" data-toggle="modal"
+        data-target="#confirmModal" class="btn btn-success ">
+            <i class="fas fa-lg fa-file-excel"></i> <span>Exporter en Excel</span>
+        </button>
+    </div>
+</div>
+</div>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                        <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
                                     <th class="handMe" (mouseenter)="hoveredColumn = 'name'" 
@@ -110,14 +122,7 @@
 </div>
 
 <!-- ACTION BUTTON -->
-<div *ngIf="profile?.user_type_id == 1 && !service.isLoading()"  class="button-fixed-bottom-right">
-    <div class="dropdown dropup">
-        <button title="Exporter" type="button" data-toggle="modal"
-        data-target="#confirmModal" class="btn btn-success btn-circle btn-lg">
-            <i class="fas fa-lg fa-file-excel"></i>
-        </button>
-    </div>
-</div>
+
 
 <div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
     aria-labelledby="confirmModal" aria-hidden="true">

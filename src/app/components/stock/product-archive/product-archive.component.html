@@ -7,12 +7,17 @@
 <div class="content-body">
 
     <div class="container-fluid">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<app-currency-switch></app-currency-switch>
+</div>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                        <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
                                     <!-- <th> <i class="fas fa-image"></i> </th> -->
@@ -119,27 +124,27 @@
                                         </ng-container>
                                     </td>
                                     <td>
-                                        {{item?.wholesale_selling_price | money }} GMD <br>
-                                        {{item?.wholesale_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.wholesale_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.wholesale_selling_price_in_xof | money }} XOF<br></span>
                                         {{item?.article_per_package }} pcs
                                     </td>
                                     <td>
-                                        {{item?.wholesale_half_selling_price | money }} GMD <br>
-                                        {{item?.wholesale_half_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.wholesale_half_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.wholesale_half_selling_price_in_xof | money }} XOF<br></span>
                                         {{(item?.article_per_package/2) }} pcs
                                     </td>
                                     <td>
-                                        {{item?.dozen_selling_price | money }} GMD <br>
-                                        {{item?.dozen_selling_price_in_xof | money }} XOF
+                                        <span class="bk-price-gmd">{{item?.dozen_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.dozen_selling_price_in_xof | money }} XOF</span>
                                     </td>
                                     <td>
-                                        {{item?.package_selling_price | money }} GMD <br>
-                                        {{item?.package_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.package_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.package_selling_price_in_xof | money }} XOF<br></span>
                                         {{item?.article_per_custom_package }} pcs
                                     </td>
                                     <td>
-                                        {{item?.retail_price | money }} GMD <br>
-                                        {{item?.retail_price_in_xof | money }} XOF
+                                        <span class="bk-price-gmd">{{item?.retail_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.retail_price_in_xof | money }} XOF</span>
                                     </td>
 
                                     <td>

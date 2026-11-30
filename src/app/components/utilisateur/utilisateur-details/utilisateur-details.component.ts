@@ -4,8 +4,6 @@ import { FormBuilder } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { UserService } from 'src/app/services/account/user.service';
 
-declare var $: any;
-
 @Component({
   selector: 'app-utilisateur-details',
   templateUrl: './utilisateur-details.component.html',
@@ -29,13 +27,6 @@ export class UtilisateurDetailsComponent  extends BaseComponent implements OnIni
 
   ngOnInit() {
     super.ngOnInit();
-  }
-
-  js() {
-    $("span.donut").peity("donut", {
-      width: "75",
-      height: "75"
-    });
   }
 
 }

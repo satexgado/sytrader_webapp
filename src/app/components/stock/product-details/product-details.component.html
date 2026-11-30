@@ -7,11 +7,12 @@
 <div class="content-body">
 
     <div class="container">
+<app-load-error [service]="service"></app-load-error>
 
         <div class="row" *ngIf="service?.single?.id">
             {{ service.setPageTitle(service?.single?.name) }}
             <!-- SERVICE INFOS -->
-            <div class="col-md-3">
+            <div class="col-12 bk-detail-side">
                 <div class="row">
                     <div class="col-xl-12 col-lg-6">
                         <div class="card  flex-lg-column flex-md-row ">
@@ -87,7 +88,7 @@
                 </div>
             </div>
             <!-- SERVICE DEPENDANCES -->
-            <div class="col-xl-9">
+            <div class="col-12 bk-detail-main">
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="card">
@@ -131,7 +132,7 @@
                                                             <div class="row">
                                                                 <div class="col-md-12">
                                                                     <div class="table-responsive">
-                                                                        <table
+                                                                        <table appCardTable cardTitle="-1"
                                                                             class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
                                                                             id="example-5">
                                                                             <thead>
@@ -197,7 +198,7 @@
                                                             <div class="row">
                                                                 <div class="col-md-12">
                                                                     <div class="table-responsive">
-                                                                        <table
+                                                                        <table appCardTable cardTitle="-1"
                                                                             class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
                                                                             id="example-5">
                                                                             <thead>
@@ -291,7 +292,7 @@
                                                             class="row">
                                                             <div class="col-12">
                                                                 <div class="table-responsive">
-                                                                    <table
+                                                                    <table appCardTable
                                                                         class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                         <thead>
                                                                             <tr class="border-top-primary">
@@ -378,7 +379,7 @@
                                                             class="row">
                                                             <div class="col-12">
                                                                 <div class="table-responsive">
-                                                                    <table
+                                                                    <table appCardTable
                                                                         class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                         <thead>
                                                                             <tr class="border-top-primary">
@@ -429,7 +430,7 @@
                                                             class="row">
                                                             <div class="col-12">
                                                                 <div class="table-responsive">
-                                                                    <table
+                                                                    <table appCardTable
                                                                         class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                         <thead>
                                                                             <tr class="border-top-primary">
@@ -485,7 +486,7 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="!service?.single?.id && !service.isLoading()"
+        <app-nodata *ngIf="!service?.single?.id && !service.isLoading() && !service.loadError"
             [message]="'L\'artcile demandé est introuvable'">
         </app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>

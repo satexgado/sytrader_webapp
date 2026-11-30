@@ -6,12 +6,13 @@
 <div class="content-body">
 
     <div class="container-fluid">
+<app-load-error [service]="service"></app-load-error>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table
+                        <table appCardTable
                             class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover"
                             id="example-5">
                             <thead>
@@ -55,7 +56,7 @@
                                             class="text-primary fas fa-sort-alpha-up-alt"></i>
                                         </a>
                                     </th>
-                                    <th> PAYE </th>
+                                    <th> STATUT </th>
 
                                     <th class="handMe" 
                                         (mouseenter)="hoveredColumn = 'article'" 
@@ -100,20 +101,18 @@
                             </thead>
                             <tbody>
                                 <tr *ngFor="let item of SOURCE.data.data; let i=index" class="handMe">
-                                    <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        CMD-{{item?.id}}
-                                    </td>
+                                    <td><a class="bk-link" [routerLink]="'/sales/order/details/'+item?.id">CMD-{{item?.id}}</a></td>
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
                                       {{item?.customer?.first_name}} {{item?.customer?.name}} 
                                     </td>
 
-                                    <td [routerLink]="'/sales/order/details/'+item?.id" class=" text-primary">
+                                    <td [routerLink]="'/sales/order/details/'+item?.id">
                                         {{item?.final_amount | money }}
                                         <span class="upper-case">{{ item?.currency?.symbol }} </span>
                                     </td>
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        <span *ngIf="item?.status_id ==19" class="text-success">Oui</span>
-                                        <span *ngIf="item?.status_id !=19" class="text-danger">Non</span>
+                                        <span class="bk-badge is-ok" *ngIf="item?.status_id ==19">Payée</span>
+                                        <span class="bk-badge is-bad" *ngIf="item?.status_id !=19">Non payée</span>
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
@@ -162,7 +161,7 @@
                     <div class="col-12">
                         <div class="table-responsive">
                             <ng-container *ngIf="currentItem">
-                                <table *ngIf="currentItem?.details?.length > 0"
+                                <table appCardTable *ngIf="currentItem?.details?.length > 0"
                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                     <thead>
                                         <tr class="border-top-primary">
@@ -182,7 +181,7 @@
                                         </tr>
                                     </tbody>
                                 </table>
-                                <table *ngIf="currentItem?.services?.length > 0"
+                                <table appCardTable *ngIf="currentItem?.services?.length > 0"
                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                     <thead>
                                         <tr class="border-top-primary">

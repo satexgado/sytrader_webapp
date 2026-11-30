@@ -6,12 +6,38 @@
 <div class="content-body">
 
     <div class="container-fluid">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<!-- L'administrateur a le menu ci-dessous (même formulaire, plus l'import) : un seul bouton visible. -->
+<div *ngIf="profile?.user_type_id != 1" class="bk-page-action">
+    <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary ">
+        <i class="fas fa-plus-circle"></i> <span>Ajouter une sortie</span>
+    </button>
+</div>
+<div *ngIf="profile?.user_type_id == 1" class="bk-page-action">
+    <div class="dropdown">
+        <button title="Créer ou ajouter" type="button" class="btn btn-primary " data-toggle="dropdown">
+
+            <i class="fas fa-plus-circle "></i> <span>Ajouter une sortie</span>
+        </button>
+        <div class="dropdown-menu">
+            <a (click)="initAddForm()" class="dropdown-item">
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
+            </a>
+            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
+                <i class="text-danger fas fa-file-excel mr-2"></i> Via import Excel
+            </a>
+        </div>
+    </div>
+</div>
+</div>
 
         <div *ngIf="!params?.hide_data" class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                        <table appCardTable cardTitle="2" class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
                                     <th class="handMe" 
@@ -144,11 +170,7 @@
 </div>
 
 <!-- ADD BUTTON -->
-<div class="button-fixed-bottom-right">
-    <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary btn-circle btn-lg">
-        <i class="fas fa-plus-circle"></i>
-    </button>
-</div>
+
 
 
 <!-- ADD MODAL -->
@@ -269,22 +291,7 @@
 </div>
 
 <!-- ACTION BUTTON -->
-<div *ngIf="profile?.user_type_id == 1" class="button-fixed-bottom-right">
-    <div class="dropdown dropup">
-        <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
 
-            <i class="fas fa-plus-circle "></i>
-        </button>
-        <div class="dropdown-menu">
-            <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
-            </a>
-            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
-                <i class="text-danger fas fa-file-excel mr-2"></i> Via import Excel
-            </a>
-        </div>
-    </div>
-</div>
 
 <!-- DELETE CONFIRMATION MODAL -->
 <div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
@@ -352,7 +359,7 @@
                     <div class="row">
                         <div *ngIf="failed_jobs?.length" class="col-md-12">
                             <div class="table-responsive">
-                                <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                                <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                                     <thead>
                                         <tr class="border-top-primary">
                                             <th> ARTICLE </th>

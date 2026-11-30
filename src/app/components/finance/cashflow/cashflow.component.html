@@ -17,7 +17,7 @@
                     <div class="card-body">
 
                         <div *ngIf="CASHFLOW &&  !cashflowService.isLoading()" class="table-responsive">
-                            <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
+                            <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table">
                                 <thead>
                                     <tr class="border-top-primary">
                                         <th> DEVISE </th>
@@ -94,7 +94,7 @@
                                 <div *ngIf="caisses.length>0 && !currencyService.isLoading()" class="row">
                                     <div class="col-12">
                                         <div class="table-responsive">
-                                            <table
+                                            <table appCardTable
                                                 class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
                                                 id="example-5">
                                                 <thead>
@@ -141,7 +141,7 @@
                                 <div *ngIf="caisses.length>0 && !service.isLoading()" class="row">
                                     <div class="col-12">
                                         <div class="table-responsive">
-                                            <table
+                                            <table appCardTable
                                                 class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
                                                 id="example-5">
                                                 <thead>

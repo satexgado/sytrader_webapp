@@ -6,12 +6,33 @@
 <div class="content-body">
 
     <div class="container-fluid">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<div class="bk-page-action">
+
+    <div class="dropdown">
+        <button title="Créer ou ajouter" type="button" class="btn btn-primary " data-toggle="dropdown">
+
+            <i class="fas fa-plus-circle "></i> <span>Ajouter une entrée</span>
+        </button>
+        <div class="dropdown-menu">
+            <a (click)="initAddForm()" class="dropdown-item">
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
+            </a>
+            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
+                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les quantités via import excel
+            </a>
+        </div>
+    </div>
+</div>
+</div>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                        <table appCardTable cardTitle="1" class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary upper-case">
                                     <th> <i class="fas fa-image"></i> </th>
@@ -182,23 +203,7 @@
 </div>
 
 <!-- ACTION BUTTON -->
-<div class="button-fixed-bottom-right">
 
-    <div class="dropdown dropup">
-        <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
-
-            <i class="fas fa-plus-circle "></i>
-        </button>
-        <div class="dropdown-menu">
-            <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
-            </a>
-            <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
-                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les quantités via import excel
-            </a>
-        </div>
-    </div>
-</div>
 
 
 <!-- ADD MODAL -->

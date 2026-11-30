@@ -167,7 +167,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = 'Création du compte de ' + item?.prenom;
+    this.modalTitle = 'Création du compte de ' + item?.first_name;
     //save current item
     this.currentItem = item;
     //save current item index in array data from our service
@@ -211,7 +211,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = "Modification de l'email de " + item?.prenom;
+    this.modalTitle = "Modification de l'email de " + item?.first_name;
     //save current item
     this.currentItem = item;
     //save current item index in array data from our service

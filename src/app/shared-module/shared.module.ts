@@ -34,6 +34,9 @@ import { GenerateBackgroundPipe } from '../pipes/generate-background.pipe';
 import { SearchResultHeaderComponent } from './search-result-header/search-result-header.component';
 import { NumberAbbrPipe } from '../pipes/number-abbr.pipe';
 import { MoneyPipe } from '../pipes/money.pipe';
+import { CardTableDirective } from './card-table/card-table.directive';
+import { LoadErrorComponent } from './load-error/load-error.component';
+import { CurrencySwitchComponent } from './currency-switch/currency-switch.component';
 import { internationalPhoneNumberPipe } from '../pipes/international-number.pipe';
 import { IsAuthorizedPipe } from '../pipes/is-authorized.pipe';
 import { SumPipe } from '../pipes/sum.pipe';
@@ -58,6 +61,9 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AngularEditorModule
   ],
   declarations: [
+    CardTableDirective,
+    LoadErrorComponent,
+    CurrencySwitchComponent,
     PaginationComponent,
     PaginationNoServiceComponent,
     AgePipe,
@@ -95,6 +101,9 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
   ],
 
   exports: [
+    CardTableDirective,
+    LoadErrorComponent,
+    CurrencySwitchComponent,
     PaginationComponent,
     PaginationNoServiceComponent,
     AffectateurComponent,

@@ -614,3 +614,108 @@ textarea.form-control { height: auto; }
   .sale-bar strong { color: var(--bk-ink); font-size: 20px; }
   .sale.is-cart-open .sale-bar { display: none; }
 }
+
+/* ============================================================
+   Listes et fiches
+   ============================================================ */
+
+.bk-link { font-weight: 600; white-space: nowrap; }
+/* Liens des tableaux : 40 px de zone tactile sans changer la mise en page. */
+.content-body table.bk-cards td > a.bk-link,
+.content-body table.bk-cards td > a:only-child { display: inline-block; margin: -12px 0; padding: 12px 0; }
+.badge.custom-info-badge { background-color: var(--bk-info) !important; color: #fff !important; }
+
+.bk-badge { display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 13px; font-weight: 600; white-space: nowrap; }
+.bk-badge.is-ok { background: #dcfae6; color: #05603a; }
+.bk-badge.is-bad { background: #fee4e2; color: #912018; }
+.bk-badge.is-warn { background: #fef0c7; color: #93370d; }
+.bk-badge.is-off { background: #eaecf0; color: #344054; }
+
+/* Barre d'actions en tête de liste (remplace le bouton flottant). */
+.bk-page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 12px; }
+.bk-page-actions .dropdown-menu { right: 0; left: auto; }
+.bk-page-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
+
+.bk-switch { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; color: var(--bk-mute); font-size: 13px; font-weight: 600; }
+.bk-switch span { margin-right: 4px; }
+.bk-switch button { min-width: 56px; min-height: 40px; border: 1px solid var(--bk-field); background: #fff; color: var(--bk-text); font-weight: 600; cursor: pointer; }
+.bk-switch button:first-of-type { border-radius: 10px 0 0 10px; }
+.bk-switch button:last-of-type { margin-left: -5px; border-radius: 0 10px 10px 0; }
+.bk-switch button.is-active { position: relative; background: var(--bk-blue); border-color: var(--bk-blue); color: #fff; }
+
+body[data-price-currency="XOF"] .bk-price-gmd,
+body[data-price-currency="GMD"] .bk-price-xof { display: none; }
+
+.bk-load-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid #fecdca; border-radius: var(--bk-radius); background: #fef3f2; color: var(--bk-bad); }
+.bk-load-error p { margin: 0; }
+
+/* Fiches : bandeau compact au-dessus du contenu, au lieu d'une grande carte à gauche. */
+.content-body .bk-detail-side .card { flex-direction: row !important; flex-wrap: wrap; align-items: stretch; overflow: hidden; }
+.content-body .bk-detail-side .overlay-box { display: flex; flex: 1 1 260px; flex-direction: column; justify-content: center; align-items: flex-start; padding: 16px 20px !important; background: var(--bk-side) !important; text-align: left !important; }
+.content-body .bk-detail-side .overlay-box::after { display: none; }
+.content-body .bk-detail-side .overlay-box { height: auto; }
+/* Dans le bandeau en colonne, un bouton placé dans une colonne Bootstrap ne doit pas prendre toute la hauteur. */
+.content-body .bk-detail-side .overlay-box > .col-12 { flex: 0 0 auto; padding-left: 0; padding-right: 0; }
+.content-body .bk-detail-side .overlay-box img[src$="profile.png"] { display: none; }
+.content-body .bk-detail-side .overlay-box .profile-photo { margin: 0 0 6px; }
+.content-body .bk-detail-side .overlay-box .profile-photo img { width: 64px; border-radius: 8px; }
+.content-body .bk-detail-side .overlay-box h3 { margin: 0 0 2px !important; color: #fff !important; font-size: 20px; }
+.content-body .bk-detail-side .overlay-box p { margin: 0; color: var(--bk-side-text) !important; }
+.content-body .bk-detail-side .card > .card-body,
+.content-body .bk-detail-side .card > ul,
+.content-body .bk-detail-side .card > div:not(.overlay-box) { flex: 1 1 220px; margin: 0; padding: 14px 18px !important; border: 0 !important; }
+.content-body .bk-detail-side .card .row { margin-top: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; background: transparent !important; }
+/* Une adresse e-mail longue passe à la ligne au lieu d'élargir la page. */
+.content-body .bk-detail-side .d-flex { flex-wrap: wrap; }
+.content-body .bk-detail-side .d-flex > span { min-width: 0; overflow-wrap: anywhere; }
+/* Beaucoup de pages : la pagination passe à la ligne sur petit écran. */
+.pagination { flex-wrap: wrap; row-gap: 6px; }
+/* Coordonnées côte à côte : elles passent à la ligne quand la place manque. */
+.content-body .d-flex.justify-content-around { flex-wrap: wrap; column-gap: 16px; }
+
+@media screen and (max-width: 767.98px) {
+  /* Chaque ligne devient une carte ; les intitulés viennent de l'attribut data-label. */
+  .content-body table.bk-cards, .modal table.bk-cards { display: block; width: 100%; min-width: 0; border: 0; }
+  .content-body table.bk-cards tbody, .modal table.bk-cards tbody { display: block; }
+
+  /* Les colonnes triables restent accessibles sous forme de boutons ; les autres intitulés sont dans les cartes. */
+  .content-body table.bk-cards thead, .modal table.bk-cards thead { display: block; }
+  .content-body table.bk-cards thead tr, .modal table.bk-cards thead tr { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; border: 0; }
+  .content-body table.bk-cards thead th, .modal table.bk-cards thead th { display: none; }
+  .content-body table.bk-cards thead th.handMe { display: inline-flex; align-items: center; min-height: 40px; padding: 6px 12px; border: 1px solid var(--bk-line) !important; border-radius: 999px; background: #fff; }
+
+  .content-body table.bk-cards tbody tr, .modal table.bk-cards tbody tr {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 12px;
+    margin-bottom: 10px;
+    padding: 12px;
+    border: 1px solid var(--bk-line);
+    border-radius: var(--bk-radius);
+    background: #fff;
+  }
+
+  .content-body table.bk-cards tbody tr.bg-light { background: #f9fafb !important; }
+
+  .content-body table.bk-cards tbody td, .modal table.bk-cards tbody td {
+    display: block;
+    min-width: 0;
+    width: auto !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: normal !important;
+    overflow-wrap: anywhere;
+    text-align: left !important;
+  }
+
+  .content-body table.bk-cards tbody td::before, .modal table.bk-cards tbody td::before { content: attr(data-label); display: block; color: var(--bk-mute); font-size: 12px; font-weight: 600; text-transform: none; }
+  .content-body table.bk-cards tbody td[data-label=""]::before, .modal table.bk-cards tbody td[data-label=""]::before { display: none; }
+  .content-body table.bk-cards tbody td.bk-title, .modal table.bk-cards tbody td.bk-title { grid-column: 1 / -1; order: -1; font-size: 16px; font-weight: 700; }
+  .content-body table.bk-cards tbody td.bk-title::before, .modal table.bk-cards tbody td.bk-title::before { display: none; }
+  /* Cases sans intitulé et sans contenu utile (vide, ou image par défaut) : pas de place perdue. */
+  .content-body table.bk-cards tbody td[data-label=""]:empty { display: none; }
+  .content-body table.bk-cards tbody td[data-label=""]:has(> img[src$="no_image.jpg"]) { display: none; }
+
+  .content-body .table-responsive:has(> table.bk-cards) { overflow: visible; }
+  .content-body .card-body .table-responsive { overflow-x: visible; }
+}

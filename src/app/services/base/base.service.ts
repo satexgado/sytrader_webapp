@@ -23,6 +23,9 @@ export class BaseService extends ConfigService {
   public updateAllDataCache: boolean = true; // avoid to fetch data manuy time from server
   protected serverUrl: string; // server link
   public sourceHasData: boolean = false; // say if source has data
+  /** Le dernier chargement de la page a échoué : l'écran propose de réessayer. */
+  public loadError = false;
+  private lastLoad: () => void;
   filter: any = {}; // store current filter param //
   filterIdValues = []; // store filters value to send to the server to process the filter
   singleOne = {};
@@ -142,6 +145,7 @@ export class BaseService extends ConfigService {
       $url = this.serverUrl;
     }
 
+    this.startLoad(() => this.init($url, true));
     if (!this.sourceHasData || anyway) {
       this.setLoading(true);
       this.get($url).subscribe(
@@ -161,9 +165,7 @@ export class BaseService extends ConfigService {
           }
           this.setLoading(false);
         },
-        (error) => {
-          this.create_notification('error', error);
-        }
+        (error) => this.failLoad()
       );
     }
   }
@@ -214,6 +216,9 @@ export class BaseService extends ConfigService {
   }
 
   getById(id: number, enableRequesting = false) {
+    this.startLoad(() => this.getById(id, true));
+    // Ne jamais laisser à l'écran la fiche précédente pendant le chargement d'une autre.
+    if (this.single?.id && this.single.id != id) this.single = {};
     if (enableRequesting) this.setLoading(true);
 
     this.get(this.serverUrl + '/' + id).subscribe((res: any) => {
@@ -221,11 +226,15 @@ export class BaseService extends ConfigService {
         this.single = res.data;
         this.emitSingle();
         if (enableRequesting) this.setLoading(false);
+      } else {
+        this.failLoad();
       }
-    });
+    }, () => this.failLoad());
   }
 
   getBySlug(slug: string, enableRequesting = false, getAllparameter = false) {
+    this.startLoad(() => this.getBySlug(slug, true, getAllparameter));
+    if (this.single?.slug && this.single.slug !== slug) this.single = {};
     if (enableRequesting) this.setLoading(true);
 
     this.get(this.serverUrl + '/details/' + slug).subscribe((res: any) => {
@@ -239,8 +248,26 @@ export class BaseService extends ConfigService {
         }
         this.emitSingle();
         if (enableRequesting) this.setLoading(false);
+        if (!getAllparameter && !res.data.length) this.failLoad();
+      } else {
+        this.failLoad();
       }
-    });
+    }, () => this.failLoad());
+  }
+
+  /** Relance le dernier chargement. */
+  retry() {
+    if (this.lastLoad) this.lastLoad();
+  }
+
+  private startLoad(again: () => void) {
+    this.loadError = false;
+    this.lastLoad = again;
+  }
+
+  private failLoad() {
+    this.loadError = true;
+    this.setLoading(false);
   }
 
   search_one(param): Observable<any> {

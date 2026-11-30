@@ -6,6 +6,15 @@
 <div class="content-body">
 
     <div class="container">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<div *ngIf="profile?.user_type_id == 1 || profile?.user_type_id == 2" class="bk-page-action">
+    <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary ">
+        <i class="fas fa-plus-circle"></i> <span>Ajouter un client</span>
+    </button>
+</div>
+</div>
 
         <div class="row">
             <div class="col-12">
@@ -26,7 +35,7 @@
         <div class="row" *ngIf="SOURCE?.data?.data.length && !service.isLoading()">
             <div class="col-md-12">
                 <div class="table-responsive">
-                    <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                    <table appCardTable cardTitle="2" class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                         <thead>
                             <tr class="border-top-primary">
                                 <th class="handMe" 
@@ -166,11 +175,7 @@
 </div>
 
 <!-- ADD BUTTON -->
-<div *ngIf="profile?.user_type_id == 1 || profile?.user_type_id == 2" class="button-fixed-bottom-right">
-    <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary btn-circle btn-lg">
-        <i class="fas fa-plus-circle"></i>
-    </button>
-</div>
+
 
 
 <!-- ADD MODAL -->

@@ -6,11 +6,12 @@
 <div class="content-body">
 
     <div class="container" [class.d-none]="showReleve">
+<app-load-error [service]="service"></app-load-error>
 
         <div class="row" *ngIf="service?.single?.id">
             {{ service.setPageTitle(service?.single?.first_name +' '+ service?.single?.name) }}
             <!-- SERVICE INFOS -->
-            <div class="col-xl-3 col-xxl-4 col-lg-12">
+            <div class="col-12 bk-detail-side">
                 <div class="row">
                     <div class="col-xl-12 col-lg-6">
                         <div class="card  flex-lg-column flex-md-row ">
@@ -68,7 +69,7 @@
                 </div>
             </div>
             <!-- SERVICE DEPENDANCES -->
-            <div class="col-xl-9 col-xxl-8 col-lg-12">
+            <div class="col-12 bk-detail-main">
                 <div class="row">
                     <div class="col-xl-12">
                         <div class="card">
@@ -117,7 +118,7 @@
                                                         class="row">
                                                         <div class="col-12">
                                                             <div class="table-responsive">
-                                                                <table
+                                                                <table appCardTable
                                                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                     <thead>
                                                                         <tr class="border-top-primary">
@@ -188,7 +189,7 @@
                                                         class="row">
                                                         <div class="col-12">
                                                             <div class="table-responsive">
-                                                                <table
+                                                                <table appCardTable
                                                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                     <thead>
                                                                         <tr class="border-top-primary">
@@ -250,7 +251,7 @@
                                                         class="row">
                                                         <div class="col-12">
                                                             <div class="table-responsive">
-                                                                <table
+                                                                <table appCardTable
                                                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                     <thead>
                                                                         <tr class="border-top-primary">
@@ -312,7 +313,7 @@
                                                         class="row">
                                                         <div class="col-12">
                                                             <div class="table-responsive">
-                                                                <table
+                                                                <table appCardTable
                                                                     class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                     <thead>
                                                                         <tr class="border-top-primary">
@@ -386,7 +387,7 @@
                                                             class="row">
                                                             <div class="col-12">
                                                                 <div class="table-responsive">
-                                                                    <table
+                                                                    <table appCardTable
                                                                         class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                                                         <thead>
                                                                             <tr class="border-top-primary">
@@ -452,7 +453,7 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="!service?.single?.id && !service.isLoading()"
+        <app-nodata *ngIf="!service?.single?.id && !service.isLoading() && !service.loadError"
             [message]="'Le client demandé est introuvable'">
         </app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
@@ -487,7 +488,7 @@
                 <ng-container *ngIf="(releveSubject | async) as releves">
                     <ng-container *ngIf="releves.length>0 && !releveService.isLoading()">
                         <div class="table-responsive rounded-3 shadow">
-                            <table class="table table-bordered table-striped table-hover mb-0">
+                            <table appCardTable class="table table-bordered table-striped table-hover mb-0">
                                 <thead >
                                     <tr>
                                         <th class="table-primary">REF</th>
@@ -692,7 +693,7 @@
                 <div class="row">
                     <div class="col-12">
                         <div class="table-responsive">
-                            <table *ngIf="currentItem"
+                            <table appCardTable *ngIf="currentItem"
                                 class="table display mb-4 dataTablesCard table-responsive-xxl card-table table-striped table-hover">
                                 <thead>
                                     <tr class="border-top-primary">

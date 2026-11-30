@@ -6,6 +6,16 @@
 <div class="content-body">
 
     <div class="container">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<div class="bk-page-action">
+        <button title="Créer ou ajouter" (click)="initAddForm()" type="button"
+            class="btn btn-primary ">
+            <i class="fas fa-plus-circle"></i> <span>Ajouter un type de dépense</span>
+        </button>
+    </div>
+</div>
 
 
         <div class="row">
@@ -14,7 +24,7 @@
                 <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                     <div class="col-12">
                         <div class="table-responsive">
-                            <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
+                            <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table"
                                 id="example-5">
                                 <thead>
                                     <tr class="border-top-primary">
@@ -86,12 +96,7 @@
 
 
     <!-- ADD BUTTON -->
-    <div class="button-fixed-bottom-right">
-        <button title="Créer ou ajouter" (click)="initAddForm()" type="button"
-            class="btn btn-primary btn-circle btn-lg">
-            <i class="fas fa-plus-circle"></i>
-        </button>
-    </div>
+    
 
 
     <!-- ADD MODAL -->

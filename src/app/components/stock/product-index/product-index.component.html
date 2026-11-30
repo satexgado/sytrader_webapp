@@ -7,12 +7,36 @@
 <div class="content-body">
 
     <div class="container-fluid">
+<app-load-error [service]="service"></app-load-error>
+
+<div class="bk-page-actions">
+<app-currency-switch></app-currency-switch>
+<div *ngIf="profile?.user_type_id == 1" class="bk-page-action">
+    <div class="dropdown">
+        <button title="Créer ou ajouter" type="button" class="btn btn-primary " data-toggle="dropdown">
+
+            <i class="fas fa-plus-circle "></i> <span>Ajouter des articles</span>
+        </button>
+        <div class="dropdown-menu">
+            <a (click)="initAddForm()" class="dropdown-item">
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
+            </a>
+            <a data-toggle="modal" (click)="initCreateProductViaExcelImportForm()" class="dropdown-item">
+                <i class="text-danger fas fa-file-excel mr-2"></i> Créer via import Excel
+            </a>
+            <a data-toggle="modal" (click)="initEditPriceViaExcelImportForm()" class="dropdown-item">
+                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Modifier les prix via import excel
+            </a>
+        </div>
+    </div>
+</div>
+</div>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
                 <div class="col-12">
                     <div class="table-responsive">
-                        <table class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
+                        <table appCardTable class="table display mb-4 dataTablesCard table-responsive-xxl card-table" id="example-5">
                             <thead>
                                 <tr class="border-top-primary">
                                     <!-- <th> <i class="fas fa-image"></i> </th> -->
@@ -119,27 +143,27 @@
                                         </ng-container>
                                     </td>
                                     <td>
-                                        {{item?.wholesale_selling_price | money }} GMD <br>
-                                        {{item?.wholesale_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.wholesale_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.wholesale_selling_price_in_xof | money }} XOF<br></span>
                                         {{item?.article_per_package }} pcs
                                     </td>
                                     <td>
-                                        {{item?.wholesale_half_selling_price | money }} GMD <br>
-                                        {{item?.wholesale_half_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.wholesale_half_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.wholesale_half_selling_price_in_xof | money }} XOF<br></span>
                                         {{(item?.article_per_package/2) }} pcs
                                     </td>
                                     <td>
-                                        {{item?.dozen_selling_price | money }} GMD <br>
-                                        {{item?.dozen_selling_price_in_xof | money }} XOF
+                                        <span class="bk-price-gmd">{{item?.dozen_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.dozen_selling_price_in_xof | money }} XOF</span>
                                     </td>
                                     <td>
-                                        {{item?.package_selling_price | money }} GMD <br>
-                                        {{item?.package_selling_price_in_xof | money }} XOF <br>
+                                        <span class="bk-price-gmd">{{item?.package_selling_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.package_selling_price_in_xof | money }} XOF<br></span>
                                         {{item?.article_per_custom_package }} pcs
                                     </td>
                                     <td>
-                                        {{item?.retail_price | money }} GMD <br>
-                                        {{item?.retail_price_in_xof | money }} XOF
+                                        <span class="bk-price-gmd">{{item?.retail_price | money }} GMD<br></span>
+                                        <span class="bk-price-xof">{{item?.retail_price_in_xof | money }} XOF</span>
                                     </td>
 
                                     <td>
@@ -208,25 +232,7 @@
 </div>
 
 <!-- ACTION BUTTON -->
-<div *ngIf="profile?.user_type_id == 1" class="button-fixed-bottom-right">
-    <div class="dropdown dropup">
-        <button title="Créer ou ajouter" type="button" class="btn btn-primary btn-circle btn-lg" data-toggle="dropdown">
 
-            <i class="fas fa-plus-circle "></i>
-        </button>
-        <div class="dropdown-menu">
-            <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
-            </a>
-            <a data-toggle="modal" (click)="initCreateProductViaExcelImportForm()" class="dropdown-item">
-                <i class="text-danger fas fa-file-excel mr-2"></i> Créer via import Excel
-            </a>
-            <a data-toggle="modal" (click)="initEditPriceViaExcelImportForm()" class="dropdown-item">
-                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Modifier les prix via import excel
-            </a>
-        </div>
-    </div>
-</div>
 
 
 

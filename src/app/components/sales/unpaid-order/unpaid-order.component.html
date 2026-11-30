@@ -241,7 +241,7 @@
             </button>
             <div class="dropdown-menu">
                 <a (click)="initAddForm()" class="dropdown-item">
-                    <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
+                    <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
                 </a>
                 <a data-toggle="modal" *ngIf="this.utilService.CUSTOMERS && this.utilService.CUSTOMERS.length && this.utilService.CURRENCIES && this.utilService.CURRENCIES.length" (click)="initStockViaExcelImportForm()" class="dropdown-item">
                     <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les dettes via import excel

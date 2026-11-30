@@ -80,7 +80,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
     )
     .subscribe((page:{event: any, product_index: number}) => this.onSelectQuantity(page.event, page.product_index));
 
-    this.service.setPageTitle('Facturation');
+    this.service.setPageTitle('Nouvelle vente');
     // UNIVERSAL SEARCH
     this.searchService.show = true;
 
@@ -213,7 +213,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
       // in case of insufiscient stock
       if (!this.utilService.isStockAvailble(total_selected_item, this.service.cart[product_index])) {
         let available_package: number = this.service.cart[product_index].stock / this.service.cart[product_index].article_per_package;
-        this.service.create_notification('error', 'Stock insuffisant, verifiez la disponibilité dans la colone stock', true, 7000);
+        this.service.create_notification('error', 'Stock insuffisant, vérifiez la disponibilité dans la colonne stock', true, 7000);
         this.service.cart[product_index].stock_error = true;
         this.service.cart[product_index].quantity = selected_quantity;
         this.sumSingleCartItem(product_index);

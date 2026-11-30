@@ -7,7 +7,7 @@
 	var dezSettingsOptions = {
 		typography: "poppins",
 		version: "light",
-		layout: "horizontal",
+		layout: "vertical",
 		headerBg: "color_1",
 		navheaderBg: "color_3",
 		sidebarBg: "color_3",

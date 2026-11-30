@@ -108,6 +108,11 @@ export class AccountService extends BaseService {
             }
           },
           (error: any) => {
+            // Seul un refus d'authentification (401) ferme la session : une limite de requêtes ou une coupure
+            // réseau ne doit pas déconnecter l'utilisateur.
+            if (error?.status !== 401) {
+              return;
+            }
             localStorage.removeItem('account');
             localStorage.removeItem('token');
             this.auth.next(false);

@@ -45,7 +45,7 @@ export class SalesDashboardComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
-    this.service.setPageTitle('Finance Dashboard');
+    this.service.setPageTitle('Tableau de bord des ventes');
 
     this.months = this.service.monthInHumanLang();
     this.years = this.service.yearFromNowOn(2021);

@@ -44,11 +44,11 @@ export class UtilService extends BaseService {
             singleSelection: false,
             idField: 'id',
             textField: 'name',
-            selectAllText: 'Selectionner tout',
-            unSelectAllText: 'Deselectionner tout',
+            selectAllText: 'Sélectionner tout',
+            unSelectAllText: 'Désélectionner tout',
             // itemsShowLimit: 3,
             allowSearchFilter: true,
-            searchPlaceholderText: 'Recherher',
+            searchPlaceholderText: 'Rechercher',
             noDataAvailablePlaceholderText: 'Aucune donnée disponible',
 
         };

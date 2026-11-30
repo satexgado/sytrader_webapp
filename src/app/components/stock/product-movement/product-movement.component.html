@@ -181,7 +181,7 @@
                             </div>
 
                             <div *ngIf="params.show_shop" class="form-group col-md-6">
-                                <label> Magazin </label>
+                                <label> Magasin </label>
                                 <select formControlName="company_id" class="form-control">
                                     <option *ngFor="let item of utilService.SHOPS" [value]="item.id">
                                         {{item?.name}}
@@ -229,7 +229,7 @@
                             </div>
 
                             <div *ngIf="params?.show_shop" class="form-group col-md-6">
-                                <label> Magazin </label>
+                                <label> Magasin </label>
                                 <select formControlName="company_id" class="form-control">
                                     <option *ngFor="let item of utilService.SHOPS" [value]="item.id">
                                         {{item?.name}}
@@ -277,7 +277,7 @@
         </button>
         <div class="dropdown-menu">
             <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
             </a>
             <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
                 <i class="text-danger fas fa-file-excel mr-2"></i> Via import Excel

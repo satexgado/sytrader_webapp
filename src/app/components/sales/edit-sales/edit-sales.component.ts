@@ -81,7 +81,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       this.loadItemToEdit();
     });
 
-    this.service.setPageTitle('Facturation');
+    this.service.setPageTitle('Modifier la vente');
     // UNIVERSAL SEARCH
     this.searchService.show = false;
 
@@ -244,7 +244,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
       // in case of insufiscient stock
       if (!this.utilService.isStockAvailble(total_selected_item, this.cart[product_index])) {
         let available_package: number = this.cart[product_index].stock / this.cart[product_index].article_per_package;
-        this.service.create_notification('error', 'Stock insuffisant, verifiez la disponibilité dans la colone stock', true, 7000);
+        this.service.create_notification('error', 'Stock insuffisant, vérifiez la disponibilité dans la colonne stock', true, 7000);
         this.cart[product_index].stock_error = true;
         this.cart[product_index].quantity = selected_quantity;
         this.sumSingleCartItem(product_index);

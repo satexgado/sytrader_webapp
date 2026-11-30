@@ -267,7 +267,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
       period: [item.period, Validators.required],
       description: [item.description]
     });
-    //si la modfication concerne un decaissement dépuis une caisse créée
+    //si la modfication concerne un decaissement depuis une caisse créée
     if (item?.fund_id) {
       this.forms.edit.addControl('currency_id', new FormControl((item.fund_id * (-1)), Validators.required));
       this.onSelectFundOrigin((item.fund_id * (-1)));

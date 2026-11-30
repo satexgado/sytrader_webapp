@@ -1,132 +1,142 @@
-import { Component, OnInit, AfterViewInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AccountService } from 'src/app/services/account/account.service';
-import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
-import * as system from '../../helpers/app.info';
 
-declare var $: any;
-declare var PerfectScrollbar: any;
-declare var jQuery: any;
+interface MenuLink {
+  name: string;
+  link: string;
+}
+
+interface MenuItem {
+  name?: string;
+  icon?: string;
+  link?: string;
+  children?: MenuLink[];
+  /** Titre de section affiché au-dessus des entrées suivantes. */
+  section?: string;
+}
 
 @Component({
   selector: 'app-sidebar',
   templateUrl: './sidebar.component.html',
   styleUrls: ['./sidebar.component.css'],
 })
-export class SidebarComponent implements OnInit {
+export class SidebarComponent implements OnInit, OnDestroy {
   PROFILE: any = null;
-  APP_INFO: any = system.AppInfo;
-  MENU: any[] = [];
-  keyword: any;
+  MENU: MenuItem[] = [];
+  /** Nom du groupe ouvert ; null tant que l'utilisateur n'a rien choisi (le groupe de la page courante s'ouvre seul). */
+  opened: string | null = null;
+  private profileSubscription: Subscription;
 
-  constructor(public accountService: AccountService) { }
+  constructor(public accountService: AccountService, private router: Router) { }
 
   ngOnInit(): void {
-    this.js();
-    this.accountService.profile.subscribe((data: any) => {
+    this.profileSubscription = this.accountService.profile.subscribe((data: any) => {
       this.PROFILE = data;
-      // new PerfectScrollbar('.deznav-scroll');
       this.menu();
     });
+  }
+
+  ngOnDestroy(): void {
+    if (this.profileSubscription) {
+      this.profileSubscription.unsubscribe();
+    }
   }
 
   menu() {
     if (this.PROFILE?.user_type_id == 1) {
       this.MENU = [
+        { name: 'Accueil', link: '/', icon: 'ti-home' },
+        { name: 'Nouvelle vente', link: '/sales/create', icon: 'fas fa-cash-register' },
         {
-          name: 'Stock',
-          link: '/stock',
-          icon: 'fas fa-warehouse',
-          hasDropdownMenu: true,
-          dropdownMenus: [
-            { name: 'Fournisseurs', link: '/stock/supplier' },
-            { name: 'Articles', link: '/stock/product' },
-            { name: 'Entrées', link: '/stock/entrance' },
-            { name: 'Sorties', link: '/stock/movement' },
-            { name: 'Inventaires', link: '/stock/inventory' },
-            { name: 'Masquer', link: '/stock/masquer' }
-          ]
-        },
-        { name: 'Facturation', link: '/sales/create', icon: 'fas fa-cash-register' },
-        {
-          name: 'Ventes',
-          link: '/sales',
-          icon: 'fas fa-hand-holding-usd',
-          hasDropdownMenu: true,
-          dropdownMenus: [
-            { name: 'Clients', link: '/sales/customer' },
-            { name: 'Commandes', link: '/sales/order' },
-            { name: 'Dettes', link: '/sales/debt' },
+          name: 'Commandes', icon: 'fas fa-shopping-cart', children: [
+            { name: 'Nouvelles', link: '/sales/order' },
+            { name: 'En attente', link: '/sales/pending' },
             { name: 'Annulées', link: '/sales/canceled' },
-            { name: 'En Attente', link: '/sales/pending' },
             { name: 'Journal', link: '/sales/history' },
           ]
         },
         {
-          name: 'Finances',
-          link: '/finance',
-          icon: 'fas fa-donate',
-          hasDropdownMenu: true,
-          dropdownMenus: [
-            { name: 'Decaissements', link: '/finance/expense' },
+          name: 'Clients et dettes', icon: 'fa fa-users', children: [
+            { name: 'Clients', link: '/sales/customer' },
+            { name: 'Dettes', link: '/sales/debt' },
+          ]
+        },
+        { section: 'Stock' },
+        {
+          name: 'Articles', icon: 'fa fa-store', children: [
+            { name: 'Liste des articles', link: '/stock/product' },
+            { name: 'Inventaires', link: '/stock/inventory' },
+            { name: 'Articles masqués', link: '/stock/masquer' },
+          ]
+        },
+        {
+          name: 'Entrées et sorties', icon: 'fas fa-warehouse', children: [
+            { name: 'Entrées', link: '/stock/entrance' },
+            { name: 'Sorties', link: '/stock/movement' },
+          ]
+        },
+        { name: 'Fournisseurs', link: '/stock/supplier', icon: 'fas fa-truck' },
+        { section: 'Gestion' },
+        {
+          name: 'Finances', icon: 'fas fa-donate', children: [
+            { name: 'Décaissements', link: '/finance/expense' },
             { name: 'Trésorerie', link: '/finance/cashflow' },
+          ]
+        },
+        {
+          name: 'Tableaux de bord', icon: 'ti-bar-chart', children: [
+            { name: 'Ventes', link: '/dashboard/sales' },
+            { name: 'Finances', link: '/dashboard/finance' },
+            { name: 'Dépenses', link: '/dashboard/expense' },
+            { name: 'Stock', link: '/dashboard/stock' },
           ]
         },
         { name: 'Utilisateurs', link: '/utilisateur', icon: 'ti-user' },
         {
-          name: 'Réglages',
-          link: '/ci',
-          icon: 'ti-settings',
-          hasDropdownMenu: true,
-          dropdownMenus: [
+          name: 'Réglages', icon: 'ti-settings', children: [
             { name: 'Devises', link: '/config/currency' },
             { name: 'Catégories', link: '/config/category' },
             { name: 'Pays', link: '/config/country' },
             { name: 'Villes', link: '/config/city' },
-            { name: 'Magazins', link: '/config/shop' },
-            { name: 'Dépenses', link: '/config/expense-type' }
-          ]
-        },
-        {
-          name: 'Dashboard',
-          link: '/dashboard',
-          icon: 'ti-bar-chart',
-          hasDropdownMenu: true,
-          dropdownMenus: [
-            { name: 'Ventes', link: '/dashboard/sales' },
-            { name: 'Finance', link: '/dashboard/finance' },
-            { name: 'Dépenses', link: '/dashboard/expense' },
-            { name: 'Stock', link: '/dashboard/stock' }
+            { name: 'Magasins', link: '/config/shop' },
+            { name: 'Dépenses', link: '/config/expense-type' },
           ]
         },
       ];
-    }
-    else if (this.PROFILE?.user_type_id == 2  || this.PROFILE?.user_type_id == 3) {
+    } else if (this.PROFILE?.user_type_id == 2 || this.PROFILE?.user_type_id == 3) {
       this.MENU = [
-        { name: 'Articles', link: '/stock/product', icon: 'fa fa-store' },
+        { name: 'Nouvelle vente', link: '/sales/create', icon: 'fas fa-cash-register' },
+        { name: 'Commandes', link: '/sales/order', icon: 'fas fa-shopping-cart' },
         { name: 'Clients', link: '/sales/customer', icon: 'fa fa-users' },
-        { name: 'Facturation', link: '/sales/create', icon: 'fas fa-cash-register' },
-        { name: 'Bons de commande', link: '/sales/order', icon: 'fas fa-shopping-cart' },
-        { name: 'Mon Compte', link: '/account/profile', icon: 'ti-user' },
+        { name: 'Articles', link: '/stock/product', icon: 'fa fa-store' },
+        { name: 'Mon compte', link: '/account/profile', icon: 'ti-user' },
       ];
     }
   }
 
-  private js() {
-    //manage left sidebar scrollbar
-    jQuery('.deznav-scroll').each(function () {
-      var e = jQuery(this).attr('id');
-      new PerfectScrollbar('#' + e, {
-        wheelSpeed: 2,
-        wheelPropagation: !0,
-        minScrollbarLength: 80,
-      });
-    });
+  /** La page courante est-elle dans ce groupe (sous-pages et recherches comprises) ? */
+  isCurrent(item: MenuItem): boolean {
+    const path = this.router.url.split('?')[0];
 
-    // manage submenu
-    jQuery('#menu').length > 0 && $('#menu').metisMenu(),
-      jQuery('.metismenu > .mm-active ').each(function () {
-        !(jQuery(this).children('ul').length > 0) &&
-          jQuery(this).addClass('active-no-child');
-      });
+    return (item.children || []).some((child) => path === child.link || path.startsWith(child.link + '/'));
+  }
+
+  isOpen(item: MenuItem): boolean {
+    return this.opened === null ? this.isCurrent(item) : this.opened === item.name;
+  }
+
+  toggle(item: MenuItem): void {
+    this.opened = this.isOpen(item) ? '' : item.name;
+  }
+
+  /** Sur téléphone, le menu se referme après un choix. */
+  close(): void {
+    const wrapper = document.getElementById('main-wrapper');
+    if (wrapper) {
+      wrapper.classList.remove('menu-toggle');
+    }
+    document.querySelectorAll('.hamburger').forEach((element) => element.classList.remove('is-active'));
   }
 }

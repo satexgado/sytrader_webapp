@@ -423,7 +423,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
   initCreateProductViaExcelImportForm() {
     this.destroyImportForm();
     this.params.createProductViaExcelFileImport = true;
-    this.modalTitle = 'Import des articles dépuis un fichier excel';
+    this.modalTitle = 'Import des articles depuis un fichier excel';
     this.service.toggleModal('#modal__excel');
   }
 
@@ -546,7 +546,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
   // EDIT PRICES VIA EXCEL FILE
   initEditPriceViaExcelImportForm() {
     this.destroyImportForm();
-    this.modalTitle = 'Modification des prix dépuis un fichier excel';
+    this.modalTitle = 'Modification des prix depuis un fichier excel';
     this.params.editPricetViaExcelFileImport = true;
     this.service.toggleModal('#modal__excel');
   }

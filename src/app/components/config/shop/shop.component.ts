@@ -82,7 +82,7 @@ export class ShopComponent extends BaseComponent implements OnInit {
       }
     });
 
-    this.service.setPageTitle('Magazins');
+    this.service.setPageTitle('Magasins');
 
     // UNIVERSAL SEARCH
     this.searchService.activeComponent = 'shop';
@@ -123,7 +123,7 @@ export class ShopComponent extends BaseComponent implements OnInit {
   initAddForm() {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
-    this.modalTitle = 'Nouveau Magazin';
+    this.modalTitle = 'Nouveau magasin';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
       country_id: [null, Validators.required],

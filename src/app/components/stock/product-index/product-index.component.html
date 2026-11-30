@@ -18,7 +18,7 @@
                                     <!-- <th> <i class="fas fa-image"></i> </th> -->
                                     <th class="handMe" (mouseenter)="hoveredColumn = 'name'" 
                                     (mouseleave)="hoveredColumn = null" (click)="sortByColumn('name', 'asc')"
-                                        title="Trier pa ordre alphabetique">
+                                        title="Trier par ordre alphabétique">
                                         DESIGNATION
                                         <a class="ml-2">
                                             <i *ngIf="sortColumn=='name'&& sortDirection=='desc'"
@@ -216,13 +216,13 @@
         </button>
         <div class="dropdown-menu">
             <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer dépuis le formulaire
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
             </a>
             <a data-toggle="modal" (click)="initCreateProductViaExcelImportForm()" class="dropdown-item">
                 <i class="text-danger fas fa-file-excel mr-2"></i> Créer via import Excel
             </a>
             <a data-toggle="modal" (click)="initEditPriceViaExcelImportForm()" class="dropdown-item">
-                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Modifer les prix via import excel
+                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Modifier les prix via import excel
             </a>
         </div>
     </div>

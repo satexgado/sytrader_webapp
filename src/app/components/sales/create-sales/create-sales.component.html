@@ -1,4 +1,4 @@
-<app-header [title]="'Facturation'"></app-header>
+<app-header [title]="'Nouvelle vente'"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -22,7 +22,7 @@
                         <div class="row">
                             <div class="form-group col-md-4">
                                 <ng-multiselect-dropdown id="service.customer" [(ngModel)]="selectedItems" (onSelect)="onSelectCustomer($event)"
-                                    [placeholder]="'Selectionner un client'" [settings]="service.dropdownSettings"
+                                    [placeholder]="'Sélectionner un client'" [settings]="service.dropdownSettings"
                                     [data]="utilService.CUSTOMERS">
                                 </ng-multiselect-dropdown>
                             </div>
@@ -69,7 +69,7 @@
                                                     <td>
 
                                                         <ng-container *ngIf="item?.children_count">
-                                                            Magazin:
+                                                            Magasin :
                                                             <b
                                                                 [ngClass]="{'text-success': item?.stock>0, 'text-danger': item?.stock<=0}">
                                                                 {{item?.stock | money}} pcs
@@ -84,7 +84,7 @@
                                                                     money }} cts</b>
                                                             </span> <br>
                                                             <span>
-                                                                Magazin:
+                                                                Magasin :
                                                                 <b
                                                                     [ngClass]="{'text-success': item?.magazin_stock>0, 'text-danger': item?.magazin_stock<=0}">
                                                                     {{item?.magazin_stock | money}} pcs

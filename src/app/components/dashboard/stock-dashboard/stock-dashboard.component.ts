@@ -35,7 +35,7 @@ export class StockDashboardComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
-    this.service.setPageTitle('Stock Dashboard');
+    this.service.setPageTitle('Tableau de bord du stock');
     this.searchService.show = false;
 
     this.get_stock_repartition();

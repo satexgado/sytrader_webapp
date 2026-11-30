@@ -1,48 +1,33 @@
-<div class="deznav">
-  <div class="deznav-scroll" id="sidebar-right-scrolbar">
-    <ul class="metismenu" id="menu">
+<div class="bk-backdrop" (click)="close()" aria-hidden="true"></div>
 
-      <li *ngIf="PROFILE?.user_type_id == 1">
-        <a routerLink="/" routerLinkActive="mm-active">
-          <i class="ti-home"></i>
-          <span class="nav-text">Accueil</span>
+<nav class="deznav bk-side" aria-label="Menu principal">
+  <div class="bk-side-scroll">
+    <ul class="bk-nav">
+      <li *ngFor="let item of MENU; let i = index">
+
+        <p *ngIf="item.section" class="bk-nav-section">{{ item.section }}</p>
+
+        <a *ngIf="item.link" class="bk-nav-item" [routerLink]="item.link" routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: item.link === '/' }" (click)="close()">
+          <i [class]="item.icon" aria-hidden="true"></i>
+          <span>{{ item.name }}</span>
         </a>
-      </li>
 
-
-      <li *ngFor="let item of MENU; let i=index" class="ai-icon" routerLinkActive="mm-active">
-
-        <ng-container *ngIf="item?.hasDropdownMenu;else noDropdownMenu">
-          <a class="has-arrow ai-icon" data-toggle="collapse" [href]="'#collapseMenu-'+i">
-            <i [class]="item?.icon"></i>
-            <span class="nav-text"> {{item?.name}} </span>
-          </a>
-          <ul class="collapse" [id]="'collapseMenu-'+i">
-            <li *ngFor="let subItem of item.dropdownMenus">
-              
-              <ng-container *ngIf="subItem?.use_html_link">
-                <a [href]="subItem?.link" target="_blank">
-                  <span class="nav-text"> {{subItem?.name}} </span>
-                </a>
-              </ng-container>
-
-              <ng-container *ngIf="!subItem?.use_html_link">
-                <a [routerLink]="subItem?.link" routerLinkActive="mm-active">
-                  <span class="nav-text"> {{subItem?.name}} </span>
-                </a>
-              </ng-container>
+        <ng-container *ngIf="item.children">
+          <button type="button" class="bk-nav-item" [class.is-current]="isCurrent(item)"
+            [attr.aria-expanded]="isOpen(item)" [attr.aria-controls]="'bk-group-' + i" (click)="toggle(item)">
+            <i [class]="item.icon" aria-hidden="true"></i>
+            <span>{{ item.name }}</span>
+            <i class="fas fa-chevron-down bk-nav-arrow" aria-hidden="true"></i>
+          </button>
+          <ul class="bk-nav-sub" [id]="'bk-group-' + i" [hidden]="!isOpen(item)">
+            <li *ngFor="let child of item.children">
+              <a [routerLink]="child.link" routerLinkActive="is-active" (click)="close()">{{ child.name }}</a>
             </li>
           </ul>
         </ng-container>
 
-        <ng-template #noDropdownMenu>
-          <a [routerLink]="item?.link">
-            <i [class]="item?.icon"></i>
-            <span class="nav-text"> {{item?.name}} </span>
-          </a>
-        </ng-template>
       </li>
-
     </ul>
   </div>
-</div>
+</nav>

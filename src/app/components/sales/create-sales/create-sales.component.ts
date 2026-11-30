@@ -1,4 +1,5 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { CustomerPickerComponent } from './customer-picker/customer-picker.component';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { FormBuilder, FormGroup, Validators, Form, FormArray } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
@@ -23,7 +24,10 @@ export type OrderDetail = {
 })
 export class CreateSalesComponent extends BaseComponent implements OnInit, OnDestroy {
   
-  selectedItems: any = [];
+  /** Sur téléphone : panier affiché en plein écran. */
+  cartOpen = false;
+  @ViewChild(CustomerPickerComponent) customerPicker: CustomerPickerComponent;
+  private historyCache: { customer: any, latest: OrderDetail[] };
   changePage: Subject<{event: any, product_index: number}> = new Subject<{event: any, product_index: number}>();
   
   serviceGroup = this.formBuilder.group({
@@ -110,9 +114,57 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
     this.service.dropdownSettings.clearSearchFilter = true;
     this.service.dropdownSettings.allowRemoteDataSearch = true;
 
-    if(this.service.customer){
-      this.selectedItems = [this.service.customer];
+  }
+
+  // ---------- Aides d'affichage de l'écran ----------
+
+  /** Choix d'une tuile : sans client, la ligne n'aurait pas de prix, on demande donc le client d'abord. */
+  onTile(product: any) {
+    if (!this.service.customer) {
+      // Après ce clic : sinon il atteint le document et referme aussitôt la liste.
+      setTimeout(() => this.customerPicker.open());
+      return;
     }
+    this.onSelectProduct(product);
+  }
+
+  /** Prix que prendra la ligne à l'ajout : conditionnement « Carton », prix déjà payé par le client s'il existe. */
+  previewPrice = (product: any): number | null => {
+    const customer = this.service.customer;
+    if (!customer || !this.service.packagings_and_prices) {
+      return null;
+    }
+    if (!this.historyCache || this.historyCache.customer !== customer) {
+      this.historyCache = { customer, latest: this.getLatestPerProductAndPackaging(customer.product_paid_history || []) };
+    }
+    const priceName = this.getPriceNameByPackagingAndCurrency('Carton', customer.currency_id);
+    const carton = this.utilService.PACKAGING_AND_PRICES.find((item: any) => item.meta == 'Carton');
+    const paid = carton && this.historyCache.latest.find((item) => item.product_id === product.id && item.packaging_id == carton.id);
+    const price = paid ? paid.unit_price : product[priceName];
+
+    return price === undefined || price === null ? null : price;
+  }
+
+  changeQuantity(index: number, step: number) {
+    const current = parseInt(this.service.cart[index].quantity, 10) || 1;
+    this.onSelectQuantity(Math.max(1, current + step), index);
+  }
+
+  /** Ce qui empêche encore d'enregistrer, ou null si la commande est prête. */
+  get missing(): string | null {
+    if (!this.service.customer) {
+      return 'Choisissez un client.';
+    }
+    if (!this.service.cart.length) {
+      return 'Ajoutez au moins un article.';
+    }
+    if (!(this.service.total > 0)) {
+      return 'Choisissez le conditionnement ou le prix des articles.';
+    }
+    if (this.service.stock_errors) {
+      return 'Stock insuffisant pour les lignes en rouge.';
+    }
+    return null;
   }
 
 
@@ -160,6 +212,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
   }
 
   clear() {
+    this.cartOpen = false;
     this.service.clear();
     this.ngOnInit();
   }

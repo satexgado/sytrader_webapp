@@ -26,10 +26,9 @@ td > select.form-control {
     padding-top: 2px;
 }
 .customer-and-product-block{
-    position:fixed;
-    z-index: 1;
+    position:static;
 }
 
 .product-cart-block{
-    margin-top: 8%;
+    margin-top: 0;
 }

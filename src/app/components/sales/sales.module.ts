@@ -2,6 +2,8 @@ import { NgModule } from '@angular/core';
 import { Routes, RouterModule } from '@angular/router';
 import { SharedModule } from 'src/app/shared-module/shared.module';
 import { CreateSalesComponent } from './create-sales/create-sales.component';
+import { SaleProductsComponent } from './create-sales/sale-products/sale-products.component';
+import { CustomerPickerComponent } from './create-sales/customer-picker/customer-picker.component';
 import { CustomerComponent } from './customer/customer.component';
 import { OrdersComponent } from './orders/orders.component';
 import { CustomerDetailsComponent } from './customer-details/customer-details.component';
@@ -60,7 +62,7 @@ const appRoute: Routes = [
 ];
 
 @NgModule({
-  declarations: [CreateSalesComponent, PendingOrderComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent,  AutofocusDirective, NoScrollInputDirective],
+  declarations: [CreateSalesComponent, SaleProductsComponent, CustomerPickerComponent, PendingOrderComponent, CustomerComponent, OrdersComponent, CustomerDetailsComponent, OrderDetailsComponent, EditSalesComponent, UnpaidOrderComponent, CanceledOrderComponent, OrderHistoryComponent, OrderPrintComponent,  AutofocusDirective, NoScrollInputDirective],
   imports: [
     SharedModule,
     RouterModule.forChild(appRoute),

@@ -1,0 +1,42 @@
+<input #search type="search" class="form-control sale-search" autocomplete="off" aria-label="Rechercher un article"
+  [placeholder]="utilService.PRODUCTS?.length ? 'Rechercher un article' : 'Veuillez patienter, récupération des articles en cours...'"
+  [disabled]="!utilService.PRODUCTS?.length" [value]="keyword" (input)="onKeywordChange($event.target.value)"
+  (keydown)="onKey($event)">
+
+<p *ngIf="!customer && utilService.PRODUCTS?.length" class="sale-note">Choisissez un client pour voir les prix et ajouter des articles.</p>
+
+<app-loading *ngIf="!utilService.PRODUCTS?.length"></app-loading>
+
+<p *ngIf="utilService.PRODUCTS?.length && !matches.length" class="sale-note" role="status">
+  Aucun article ne correspond à « {{ keyword }} ».
+</p>
+
+<ul class="sale-tiles">
+  <li *ngFor="let item of visible; let i = index">
+    <button type="button" class="sale-tile" [id]="'sale-tile-' + i" [class.is-active]="keyword && i === active"
+      (click)="choose(item)">
+      <span class="sale-tile-name">{{ item.name }}</span>
+
+      <span *ngIf="customer && priceOf(item) !== null" class="sale-tile-price">
+        {{ priceOf(item) | money }} {{ customer?.currency?.symbol }} <small>/ carton</small>
+      </span>
+
+      <span class="sale-tile-stock">
+        <ng-container *ngIf="item.children_count">
+          <span [class.is-out]="item.stock <= 0">{{ item.stock | money }} pcs</span>
+        </ng-container>
+        <ng-container *ngIf="!item.children_count">
+          <span [class.is-out]="item.stock <= 0">{{ (item.stock | packageQuantity: item.article_per_package) | money }} cts</span>
+          ·
+          <span [class.is-out]="item.magazin_stock <= 0">{{ item.magazin_stock | money }} pcs</span>
+        </ng-container>
+      </span>
+
+      <span *ngIf="inCart(item)" class="sale-tile-count">Dans le panier : {{ inCart(item) }}</span>
+    </button>
+  </li>
+</ul>
+
+<p *ngIf="matches.length > limit" class="sale-note">
+  {{ limit }} articles affichés sur {{ matches.length }} : précisez la recherche.
+</p>

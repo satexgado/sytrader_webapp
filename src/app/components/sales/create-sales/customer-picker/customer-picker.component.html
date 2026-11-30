@@ -1,0 +1,27 @@
+<button type="button" class="customer-button" [class.is-empty]="!selected" [attr.aria-expanded]="opened"
+  (click)="opened ? close() : open()">
+  <span class="customer-button-text">
+    <small>Client</small>
+    <strong>{{ selected ? selected.name : 'Sélectionner un client' }}</strong>
+  </span>
+  <span class="customer-button-action">{{ selected ? 'Changer' : 'Choisir' }}</span>
+</button>
+
+<div *ngIf="opened" class="customer-panel">
+  <input #search type="search" class="form-control" autocomplete="off" placeholder="Rechercher un client"
+    aria-label="Rechercher un client" [value]="keyword" (input)="onKeywordChange($event.target.value)" (keydown)="onKey($event)">
+
+  <p *ngIf="!matches.length" class="sale-note" role="status">
+    {{ utilService.CUSTOMERS?.length ? 'Aucun client trouvé.' : 'Veuillez patienter...' }}
+  </p>
+
+  <ul class="customer-options">
+    <li *ngFor="let item of matches; let i = index">
+      <button type="button" class="customer-option" [id]="'customer-option-' + i" [class.is-active]="i === active"
+        (click)="pick(item)">
+        <strong>{{ item.name }}</strong>
+        <small>{{ item.phone }}</small>
+      </button>
+    </li>
+  </ul>
+</div>

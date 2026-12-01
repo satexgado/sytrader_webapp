@@ -8,7 +8,8 @@
     <div class="container">
 <app-load-error [service]="service"></app-load-error>
 
-<div class="bk-page-actions">
+<app-demo-notice></app-demo-notice>
+<div class="bk-page-actions bk-demo-locked">
 <div class="bk-page-action">
     <button title="Créer ou ajouter" (click)="initAddForm()" type="button" class="btn btn-primary ">
         <i class="fas fa-plus-circle"></i> <span>Ajouter un magasin</span>
@@ -39,7 +40,7 @@
                                     <!-- <th> IMPAYES </th>
                                     <th> TRESORERIE EN GMD </th>
                                     <th> TRESORERIE EN XOF </th> -->
-                                    <th> ACTIONS </th>
+                                    <th class="bk-demo-locked"> ACTIONS </th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -48,7 +49,7 @@
                                     <!-- <td>--</td>
                                     <td>--</td>
                                     <td>--</td> -->
-                                    <td>
+                                    <td class="bk-demo-locked">
                                         <div class="dropdown dropup">
                                             <button type="button" class="btn btn-light btn-lg" data-toggle="dropdown">
                                                 <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">

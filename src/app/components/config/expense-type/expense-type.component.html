@@ -8,7 +8,8 @@
     <div class="container">
 <app-load-error [service]="service"></app-load-error>
 
-<div class="bk-page-actions">
+<app-demo-notice></app-demo-notice>
+<div class="bk-page-actions bk-demo-locked">
 <div class="bk-page-action">
         <button title="Créer ou ajouter" (click)="initAddForm()" type="button"
             class="btn btn-primary ">
@@ -41,13 +42,13 @@
                                                 class="text-primary fas fa-sort-alpha-up-alt"></i>
                                             </a>
                                         </th>
-                                        <th> Actions </th>
+                                        <th class="bk-demo-locked"> Actions </th>
                                     </tr>
                                 </thead>
                                 <tbody>
                                     <tr *ngFor="let item of SOURCE.data.data; let i=index">
                                         <td>{{item?.name}} </td>
-                                        <td>
+                                        <td class="bk-demo-locked">
                                             <div class="dropdown dropup">
                                                 <button type="button" class="btn btn-light btn-lg"
                                                     data-toggle="dropdown">

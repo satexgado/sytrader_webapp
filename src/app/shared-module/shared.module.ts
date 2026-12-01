@@ -37,6 +37,7 @@ import { CardTableDirective } from './card-table/card-table.directive';
 import { FormFieldsDirective } from './form-fields/form-fields.directive';
 import { CurrencyFiguresComponent } from './currency-figures/currency-figures.component';
 import { BarListComponent } from './bar-list/bar-list.component';
+import { DemoNoticeComponent } from './demo-notice/demo-notice.component';
 import { LoadErrorComponent } from './load-error/load-error.component';
 import { CurrencySwitchComponent } from './currency-switch/currency-switch.component';
 import { internationalPhoneNumberPipe } from '../pipes/international-number.pipe';
@@ -67,6 +68,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     FormFieldsDirective,
     CurrencyFiguresComponent,
     BarListComponent,
+    DemoNoticeComponent,
     LoadErrorComponent,
     CurrencySwitchComponent,
     PaginationComponent,
@@ -109,6 +111,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     FormFieldsDirective,
     CurrencyFiguresComponent,
     BarListComponent,
+    DemoNoticeComponent,
     LoadErrorComponent,
     CurrencySwitchComponent,
     PaginationComponent,

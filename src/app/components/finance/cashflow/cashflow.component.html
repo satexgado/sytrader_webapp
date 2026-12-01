@@ -6,6 +6,7 @@
 <div class="content-body">
 
     <div class="container">
+<app-demo-notice></app-demo-notice>
 
         <div class="row">
             <!-- DEBUT TRESORERIE -->
@@ -131,7 +132,7 @@
                 <div class="card">
                     <div class="card-header bg-light">
                         <h5 class="card-title"> Mes caisses</h5>
-                        <button (click)="initAddForm()" class="btn btn-outline-primary btn-sm">
+                        <button (click)="initAddForm()" class="btn btn-outline-primary btn-sm bk-demo-locked">
                             <i class="mr-2 fas fa-plus-circle"></i> Créer une caisse
                         </button>
                     </div>
@@ -148,7 +149,7 @@
                                                     <tr class="border-top-primary">
                                                         <th> CAISSE </th>
                                                         <th> SOLDE </th>
-                                                        <th> ACTIONS </th>
+                                                        <th class="bk-demo-locked"> ACTIONS </th>
                                                     </tr>
                                                 </thead>
                                                 <tbody>
@@ -157,7 +158,7 @@
                                                         <td class="text-primary">
                                                             {{item?.balance | money}} {{ item?.currency?.symbol }}
                                                         </td>
-                                                        <td>
+                                                        <td class="bk-demo-locked">
                                                             <div class="dropdown dropup">
                                                                 <button type="button" class="btn btn-light btn-sm"
                                                                     data-toggle="dropdown">

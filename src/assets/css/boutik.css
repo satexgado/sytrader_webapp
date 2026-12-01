@@ -252,9 +252,9 @@ app-root:not(:has(.bk-side)) > .container { margin-left: 0; }
 
   body #main-wrapper .header { padding-left: 56px; }
   body #main-wrapper .header .header-content { padding: 0 12px 0 4px; }
-  body #main-wrapper .header h1.dashboard_bar { display: block; max-width: 44vw; overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
+  body #main-wrapper .header h1.dashboard_bar { display: block; max-width: 36vw; overflow: hidden; font-size: 17px; text-overflow: ellipsis; white-space: nowrap; }
   body #main-wrapper .header .header-info { display: none; }
-  body #main-wrapper .header .search-area { width: 30vw; max-width: 240px; min-width: 0; }
+  body #main-wrapper .header .search-area { width: 27vw; max-width: 240px; min-width: 0; }
 
   body #main-wrapper .deznav.bk-side {
     top: 0;
@@ -633,7 +633,12 @@ textarea.form-control { height: auto; }
 
 /* Barre d'actions en tête de liste (remplace le bouton flottant). */
 .bk-page-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 12px; margin-bottom: 12px; }
-.bk-page-actions .dropdown-menu { right: 0; left: auto; }
+/* Menus « Ajouter » : alignés sur le bord droit du bouton, aussi larges que leur texte, sans sortir de l'écran. */
+.bk-page-actions .dropdown-menu { top: 100% !important; right: 0 !important; left: auto !important; width: max-content; max-width: calc(100vw - 32px); transform: none !important; }
+.bk-page-actions .dropdown-item { display: flex; align-items: center; min-height: 44px; white-space: normal; }
+.dropdown-menu .dropdown-item { color: var(--bk-ink); }
+/* Menu du compte : il reste dans l'écran même sur un petit téléphone. */
+body #main-wrapper .header .header-profile .dropdown-menu { top: 100% !important; right: 0 !important; left: auto !important; transform: none !important; }
 .bk-page-actions .btn { display: inline-flex; align-items: center; gap: 8px; }
 
 .bk-switch { display: inline-flex; align-items: center; gap: 4px; margin-right: auto; color: var(--bk-mute); font-size: 13px; font-weight: 600; }
@@ -836,3 +841,26 @@ label.bk-required::after { content: " *"; color: var(--bk-bad); }
   .content-body .bk-filters label .form-control { flex: 1; }
   .bk-filters .btn { flex: 1 1 100%; }
 }
+
+/* ============================================================
+   Démonstration : choix du compte et pages en lecture seule
+   ============================================================ */
+
+/* La page est marquée body[data-demo] quand le serveur dit que c'est une démonstration. */
+.bk-demo-note { display: none; }
+body[data-demo] .bk-demo-note { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; padding: 12px 16px; border: 1px solid var(--bk-line); border-radius: var(--bk-radius); background: #fff; color: var(--bk-text); font-weight: 600; }
+body[data-demo] .bk-demo-locked { display: none !important; }
+body[data-demo] .bk-demo-noclick { pointer-events: none; cursor: default; }
+
+.bk-demo-accounts { display: flex; flex-direction: column; gap: 12px; }
+.bk-demo-account { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: var(--bk-ink); text-align: left; cursor: pointer; }
+.bk-demo-account:hover:not(:disabled), .bk-demo-account:focus-visible { border-color: var(--bk-ink); }
+.bk-demo-account:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.bk-demo-account:disabled { opacity: .7; cursor: default; }
+.bk-demo-account > i { color: var(--bk-blue); font-size: 18px; }
+.bk-demo-who { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 4px; min-width: 0; }
+.bk-demo-name { font-size: 17px; font-weight: 700; }
+.bk-demo-role { padding: 1px 10px; border-radius: 999px; background: #e8effd; color: var(--bk-blue); font-size: 13px; font-weight: 600; }
+.bk-demo-description { flex: 1 1 100%; color: var(--bk-text); font-size: 14px; }
+.bk-demo-switch { min-height: 44px; margin-top: 14px; padding: 6px 8px; border: 0; background: transparent; color: #fff; text-decoration: underline; cursor: pointer; }
+.bk-demo-switch:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

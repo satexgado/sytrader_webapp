@@ -49,6 +49,15 @@ export class AccountService extends BaseService {
     return this.post('login', formValue);
   }
 
+  /** Démonstration seulement : comptes proposés, puis connexion à l'un d'eux sans mot de passe. */
+  demo_accounts(): Observable<any> {
+    return this.get('demo/accounts');
+  }
+
+  demo_login(account: string): Observable<any> {
+    return this.post('demo/login', { account });
+  }
+
   login_using_facebook(formValue: any): Observable<any> {
     return this.post('login/facebook', formValue);
   }

@@ -6,6 +6,7 @@
 <div class="content-body">
 
   <div class="container">
+<app-demo-notice></app-demo-notice>
 
     <div class="row">
       <div class="col-xl-4">
@@ -13,7 +14,7 @@
           <div class="col-xl-12 col-lg-6">
             <div class="card  flex-lg-column flex-md-row ">
               <div class="card-body card-body  text-center border-bottom profile-bx">
-                <div (click)="editImage()" class="profile-image mb-4 handMe">
+                <div (click)="editImage()" class="profile-image mb-4 handMe bk-demo-noclick">
                   <ng-container *ngIf="profile.user_type_id == 2">
                     <img *ngIf="!profile?.advertiser?.image" src="assets/images/profile.png" class="rounded-circle"
                       alt="profile's image">
@@ -68,16 +69,16 @@
                   <li class="nav-item">
                     <a href="#about" data-toggle="tab" class="nav-link active show">A propos</a>
                   </li>
-                  <li class="nav-item">
+                  <li class="nav-item bk-demo-locked">
                     <a href="#profile-settings" data-toggle="tab" class="nav-link">Modifier</a>
                   </li>
-                  <li class="nav-item">
+                  <li class="nav-item bk-demo-locked">
                     <a href="#email" data-toggle="tab" class="nav-link">E-mail</a>
                   </li>
-                  <li class="nav-item">
+                  <li class="nav-item bk-demo-locked">
                     <a href="#password" data-toggle="tab" class="nav-link">Mot de passe</a>
                   </li>
-                  <li (click)="editImage()" class="nav-item">
+                  <li (click)="editImage()" class="nav-item bk-demo-locked">
                     <a class="nav-link">
                       Photo
                     </a>
@@ -85,7 +86,7 @@
                 </ul>
                 <div class="tab-content">
                   <div id="about" class="tab-pane fade active show">
-                    <div class="profile-about-me mb-4">
+                    <div class="profile-about-me mb-4 bk-demo-locked">
                       <div class="pt-4 border-bottom-1 pb-3">
                         <h4 class="text-primary">Bienvenue</h4>
                         <p class="mb-2">

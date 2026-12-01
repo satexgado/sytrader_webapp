@@ -11,6 +11,31 @@
                     <a routerLink="/"><img src="assets/images/logo/logo.png" alt="logo"></a>
                   </div>
 
+                  <app-loading *ngIf="view == 'loading'"></app-loading>
+
+                  <!-- Démonstration : choisir un compte -->
+                  <ng-container *ngIf="view == 'demo'">
+                    <h4 class="text-center mb-2 text-white">Démonstration</h4>
+                    <p class="text-center text-white mb-4">Choisissez un compte pour entrer.</p>
+                    <div class="bk-demo-accounts">
+                      <button type="button" class="bk-demo-account" *ngFor="let account of accounts"
+                        [disabled]="entering" (click)="enter(account)">
+                        <span class="bk-demo-who">
+                          <span class="bk-demo-name">{{ account.name }}</span>
+                          <span class="bk-demo-role">{{ account.label }}</span>
+                          <span class="bk-demo-description">{{ account.description }}</span>
+                        </span>
+                        <i class="fas" [ngClass]="entering === account.key ? 'fa-spinner fa-spin' : 'fa-arrow-right'"
+                          aria-hidden="true"></i>
+                      </button>
+                    </div>
+                    <div class="text-center">
+                      <button type="button" class="bk-demo-switch" [disabled]="entering" (click)="view = 'form'">
+                        Se connecter avec un e-mail et un mot de passe
+                      </button>
+                    </div>
+                  </ng-container>
+
                   <!-- present start registration forms -->
                   <ng-container *ngIf="view == 'form'">
                     <h4 class="text-center mb-4 text-white">Connexion</h4>
@@ -33,7 +58,8 @@
                             Se souvenir de moi
                           </label>
                         </div>
-                        <div class="form-group">
+                        <!-- Toujours refusé en démonstration. -->
+                        <div class="form-group" *ngIf="!accounts.length">
                           <a class="text-white-leger" routerLink="/account/reset-password">Mot de passe oublié ?</a>
                         </div>
                       </div>
@@ -44,6 +70,9 @@
                         </button>
                       </div>
                     </form>
+                    <div class="text-center" *ngIf="accounts.length">
+                      <button type="button" class="bk-demo-switch" (click)="view = 'demo'">Revenir au choix du compte</button>
+                    </div>
                   </ng-container>
 
                 </div>

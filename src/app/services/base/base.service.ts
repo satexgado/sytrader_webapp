@@ -550,7 +550,7 @@ export class BaseService extends ConfigService {
       { id: 9, name: 'Septembre' },
       { id: 10, name: 'Octobre' },
       { id: 11, name: 'Novembre' },
-      { id: 12, name: 'Decembre' },
+      { id: 12, name: 'Décembre' },
     ];
     // if (currentMonth) {
     //   while (i < currentMonth) {

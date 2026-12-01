@@ -17,6 +17,12 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
   CASHFLOW: any;
   COUNT_NEW_ORDERS: number = 0;
+  /** Chargements en échec : l'écran le dit et propose de réessayer. */
+  failed: { cashflow?: boolean, new_orders?: boolean } = {};
+  loader = {
+    loadError: false,
+    retry: () => this.load(),
+  };
   constructor(
     public service: HomeService,
     protected formBuilder: FormBuilder,
@@ -33,7 +39,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
-    this.service.setPageTitle('Bienvenue');
+    this.service.setPageTitle('Accueil');
     this.searchService.show = false;
 
     this.accountService.profile.subscribe((profile: any) => {
@@ -42,12 +48,20 @@ export class HomeComponent extends BaseComponent implements OnInit {
       }
     });
 
+    this.load();
+  }
+
+  load() {
+    this.loader.loadError = false;
+    this.failed = {};
+
     this.requestings.cashflow = true;
     this.service.get('cashflow').subscribe(
       (res: any) => {
         this.CASHFLOW = res.data;
         this.requestings.cashflow = false;
-      }
+      },
+      () => this.fail('cashflow')
     );
 
     this.requestings.new_orders = true;
@@ -55,9 +69,15 @@ export class HomeComponent extends BaseComponent implements OnInit {
       (res: any) => {
         this.COUNT_NEW_ORDERS = res.data;
         this.requestings.new_orders = false;
-      }
+      },
+      () => this.fail('new_orders')
     );
+  }
 
+  private fail(request: 'cashflow' | 'new_orders') {
+    this.requestings[request] = false;
+    this.failed[request] = true;
+    this.loader.loadError = true;
   }
 
 }

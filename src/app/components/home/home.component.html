@@ -1,4 +1,4 @@
-<app-header [title]="'Bienvenue'"></app-header>
+<app-header [title]="'Accueil'"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -6,97 +6,45 @@
 <div class="content-body">
 
   <div class="container-fluid">
-<app-load-error [service]="service"></app-load-error>
+    <app-load-error [service]="loader"></app-load-error>
+
+    <div class="bk-page-actions" *ngIf="auth.access('order-create')">
+      <a routerLink="/sales/create" class="btn btn-primary bk-cta">
+        <i class="fas fa-cash-register" aria-hidden="true"></i> <span>Nouvelle vente</span>
+      </a>
+    </div>
 
     <div class="row">
 
-      <div class="col-md-4">
-        <div class="card text-center">
-          <div class="card-header justify-content-center">
-            <h5 class="card-title"> Trésorerie </h5>
-          </div>
-          <div class="card-body">
-
-            <div *ngIf="!requestings.cashflow" class="row">
-              <div class="col-6 border-right">
-                <div class="pt-3 pb-3 ps-0 pe-0 text-center">
-                  <h4 class="m-1">
-                    <span class="counter text-success">
-                      {{ CASHFLOW?.in_gmd?.cashflow | money }}
-                    </span> 
-                  </h4>
-                  <p class="m-0">GMD</p>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="pt-3 pb-3 ps-0 pe-0 text-center">
-                  <h4 class="m-1">
-                    <span class="counter text-success">
-                      {{ CASHFLOW?.in_xof?.cashflow | money }}
-                    </span>
-                  </h4>
-                  <p class="m-0">XOF</p>
-                </div>
-              </div>
-            </div>
-
-            <app-loading *ngIf="requestings.cashflow"></app-loading>
-          </div>
-        </div>
-      </div>
-
-      <div class="col-md-4">
-        <div class="card text-center">
-          <div class="card-header justify-content-center">
-            <h5 class="card-title"> Nouvelles commandes </h5>
-          </div>
-          <div class="card-body text-center">
-
-            <p *ngIf="!requestings.new_orders" class="card-text text-warning" style="font-size:3em;">
-              {{ COUNT_NEW_ORDERS | money }}
-            </p>
-
-            <app-loading *ngIf="requestings.new_orders"></app-loading>
-
+      <div class="col-lg-4">
+        <section class="card bk-stat">
+          <h2>Nouvelles commandes</h2>
+          <app-loading *ngIf="requestings.new_orders"></app-loading>
+          <ng-container *ngIf="!requestings.new_orders && !failed.new_orders">
+            <p class="bk-stat-count">{{ COUNT_NEW_ORDERS || 0 }}</p>
             <a *ngIf="COUNT_NEW_ORDERS" routerLink="/sales/order" class="btn btn-outline-primary">
               Traiter les commandes
             </a>
-          </div>
-        </div>
+          </ng-container>
+        </section>
       </div>
 
-      <div class="col-md-4">
-        <div class="card text-center">
-          <div class="card-header justify-content-center">
-            <h5 class="card-title"> Dettes des clients </h5>
-          </div>
-          <div class="card-body">
-            <div *ngIf="!requestings.cashflow" class="row">
-              <div class="col-6 border-right">
-                <div class="pt-3 pb-3 ps-0 pe-0 text-center">
-                  <h4 class="m-1">
-                    <span class="counter text-danger">
-                      {{ CASHFLOW?.in_gmd?.remaining_debt | money }}
-                    </span> 
-                  </h4>
-                  <p class="m-0">GMD</p>
-                </div>
-              </div>
-              <div class="col-6">
-                <div class="pt-3 pb-3 ps-0 pe-0 text-center">
-                  <h4 class="m-1">
-                    <span class="counter text-danger">
-                      {{ CASHFLOW?.in_xof?.remaining_debt | money }}
-                    </span>
-                  </h4>
-                  <p class="m-0">XOF</p>
-                </div>
-              </div>
-            </div>
+      <div class="col-lg-4">
+        <section class="card bk-stat">
+          <h2>Trésorerie</h2>
+          <app-loading *ngIf="requestings.cashflow"></app-loading>
+          <app-currency-figures *ngIf="!requestings.cashflow && CASHFLOW" tone="is-good"
+            [xof]="CASHFLOW?.in_xof?.cashflow" [gmd]="CASHFLOW?.in_gmd?.cashflow"></app-currency-figures>
+        </section>
+      </div>
 
-            <app-loading *ngIf="requestings.cashflow"></app-loading>
-          </div>
-        </div>
+      <div class="col-lg-4">
+        <section class="card bk-stat">
+          <h2>Dettes des clients</h2>
+          <app-loading *ngIf="requestings.cashflow"></app-loading>
+          <app-currency-figures *ngIf="!requestings.cashflow && CASHFLOW" tone="is-bad"
+            [xof]="CASHFLOW?.in_xof?.remaining_debt" [gmd]="CASHFLOW?.in_gmd?.remaining_debt"></app-currency-figures>
+        </section>
       </div>
 
     </div>

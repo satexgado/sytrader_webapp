@@ -1,4 +1,4 @@
-<app-header [title]="'Tableau de bord financier'"></app-header>
+<app-header [title]="'Finances'"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -7,47 +7,35 @@
 
     <div class="container-fluid">
 
+        <app-load-error [service]="loader"></app-load-error>
+
         <div class="row">
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title"> Répartition des impayés par devise </h4>
-                        <button routerLink="/sales/debt" class="btn btn-outline-primary btn-sm">
-                            Explorer en détail
-                        </button>
+            <div class="col-lg-6">
+                <section class="card">
+                    <div class="card-header bk-chart-head">
+                        <h2 class="card-title">Impayés des clients</h2>
+                        <a routerLink="/sales/debt" class="btn btn-outline-primary btn-sm">Explorer en détail</a>
                     </div>
                     <div class="card-body">
-                        
-                        <div class="row">
-                            <div class="offset-md-2 col-md-8">
-                                <canvas id="debt_repartition_chart"></canvas>
-                            </div>
-                            <div class="col-12">
-                                <app-loading *ngIf="requestings.debt_repartition_chart"></app-loading>
-                            </div>
-                        </div>
+                        <app-loading *ngIf="requestings.finance"></app-loading>
+                        <app-currency-figures *ngIf="!requestings.finance && FINANCE" tone="is-bad"
+                            [xof]="FINANCE?.in_xof?.remaining_debt" [gmd]="FINANCE?.in_gmd?.remaining_debt"></app-currency-figures>
                     </div>
-                </div>
+                </section>
             </div>
 
-            <div class="col-md-6">
-                <div class="card">
-                    <div class="card-header">
-                        <h4 class="card-title"> Trésorerie par devise </h4>
+            <div class="col-lg-6">
+                <section class="card">
+                    <div class="card-header bk-chart-head">
+                        <h2 class="card-title">Trésorerie</h2>
                     </div>
                     <div class="card-body">
-                        <div class="row">
-                            <div class="offset-md-2 col-md-8">
-                                <canvas id="cashflow_repartition_chart"></canvas>
-                            </div>
-                            <div class="col-12">
-                                <app-loading *ngIf="requestings.debt_repartition_chart"></app-loading>
-                            </div>
-                        </div>
+                        <app-loading *ngIf="requestings.finance"></app-loading>
+                        <app-currency-figures *ngIf="!requestings.finance && FINANCE" tone="is-good"
+                            [xof]="FINANCE?.in_xof?.cashflow" [gmd]="FINANCE?.in_gmd?.cashflow"></app-currency-figures>
                     </div>
-                </div>
+                </section>
             </div>
-
         </div>
 
     </div>

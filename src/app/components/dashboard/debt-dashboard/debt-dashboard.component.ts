@@ -1,13 +1,8 @@
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { BaseComponent } from 'src/app/shared-module/base.component';
-import { FormBuilder } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { HomeService } from 'src/app/services/base/home.service';
 import { SearchService } from 'src/app/services/base/search.service';
-import { packageQuantityOnTotalProductPipe } from 'src/app/pipes/package-quantity-on-total-product.pipe';
-
-declare var $: any;
-declare var Chart: any;
 
 @Component({
   selector: 'app-debt-dashboard',
@@ -17,14 +12,14 @@ declare var Chart: any;
 export class DebtDashboardComponent extends BaseComponent implements OnInit {
 
   FINANCE: any;
-  debt_repartition_chart: any;
-  cashflow_repartition_chart: any;
+  loader = {
+    loadError: false,
+    retry: () => this.get_finance(),
+  };
 
   constructor(
     public service: HomeService,
-    protected formBuilder: FormBuilder,
     public routeObserver: ActivatedRoute,
-    public colisagePipe: packageQuantityOnTotalProductPipe,
     private searchService: SearchService
   ) {
     super(service, '', '', routeObserver);
@@ -36,84 +31,26 @@ export class DebtDashboardComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
-    this.service.setPageTitle('Cashflow Dasboard');
+    this.service.setPageTitle('Tableau de bord financier');
     this.searchService.show = false;
 
-    this.get_debt_repartition();
-
+    this.get_finance();
   }
 
 
-  get_debt_repartition() {
-    //DESTROY CHART FIRSTLY
-    if (this.debt_repartition_chart) this.debt_repartition_chart.destroy();
-    this.requestings.debt_repartition_chart = true;
+  get_finance() {
+    this.loader.loadError = false;
+    this.requestings.finance = true;
     this.service.get('cashflow').subscribe(
       (res: any) => {
         this.FINANCE = res?.data;
-        this.create_debt_repartition_chart();
-        this.create_cashflow_repartition_chart();
-        this.requestings.debt_repartition_chart = false;
+        this.requestings.finance = false;
+      },
+      () => {
+        this.requestings.finance = false;
+        this.loader.loadError = true;
       }
     );
   }
 
-  private create_debt_repartition_chart() {
-    const labels: any[] = ['Dette en GMD', 'Dette en FCFA'];
-    const values: any[] = [this.FINANCE.in_gmd.remaining_debt, this.FINANCE.in_xof.remaining_debt];
-
-    const data: any = {
-      labels: labels,
-      datasets: [{
-        label: 'Montant',
-        data: values,
-        backgroundColor: ['rgb(232, 62, 140)', 'rgb(9, 139, 246)',],
-        hoverOffset: 4
-      }]
-    };
-
-    const config: any = {
-      type: 'pie',
-      data: data,
-      options: {
-        responsive: true
-      },
-    };
-
-    this.debt_repartition_chart = new Chart(
-      document.getElementById('debt_repartition_chart'),
-      config
-    );
-  }
-
-  private create_cashflow_repartition_chart() {
-    const labels: any[] = ['Trésorerie en GMD', 'Trésorerie en FCFA'];
-    const values: any[] = [this.FINANCE.in_gmd.cashflow, this.FINANCE.in_xof.cashflow];
-
-    const data: any = {
-      labels: labels,
-      datasets: [{
-        label: 'Montant',
-        data: values,
-        backgroundColor: ['rgb(238, 50, 50)', 'rgb(29, 78, 216)'],
-        hoverOffset: 4
-      }]
-    };
-
-    const config: any = {
-      type: 'pie',
-      data: data,
-      options: {
-        responsive: true
-      },
-    };
-
-    this.cashflow_repartition_chart = new Chart(
-      document.getElementById('cashflow_repartition_chart'),
-      config
-    );
-
-  }
-
 }
-

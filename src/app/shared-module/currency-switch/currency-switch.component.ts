@@ -25,7 +25,7 @@ export class CurrencySwitchComponent implements DoCheck {
     if (this.chosen) {
       return this.chosen;
     }
-    const shop = this.utilService.DEFAULT_CURRENCY?.symbol;
+    const shop = this.utilService.DEFAULT_CURRENCY?.currency?.symbol;
 
     return this.codes.indexOf(shop) > -1 ? shop : 'XOF';
   }

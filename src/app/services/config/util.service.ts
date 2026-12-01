@@ -2,7 +2,7 @@ import { Injectable, OnInit } from "@angular/core";
 import { BaseService } from "../base/base.service";
 import { IDropdownSettings } from 'ng-multiselect-dropdown';
 import { FileConfig } from "src/app/shared-module/file-manager/file.config";
-import { Subject } from "rxjs";
+import { ReplaySubject, Subject } from "rxjs";
 
 declare var $: any;
 declare var selectize: any;
@@ -35,6 +35,8 @@ export class UtilService extends BaseService {
     half_package_stock_question: any[] = [];
 
     //SUBJECTS
+    /** Identifiant de la devise de la boutique, dès qu'il est connu (null si le chargement échoue). */
+    defaultCurrency = new ReplaySubject<number>(1);
     afterGettingProductFromApiSubject = new Subject<any>();
 
     constructor() {
@@ -143,7 +145,10 @@ export class UtilService extends BaseService {
 
 
     getDefaultCurrency() {
-        this.get('currency/default').subscribe((res: any) => (this.DEFAULT_CURRENCY = res?.data));
+        this.get('currency/default').subscribe((res: any) => {
+            this.DEFAULT_CURRENCY = res?.data;
+            this.defaultCurrency.next(res?.data?.currency?.id || null);
+        }, () => this.defaultCurrency.next(null));
     }
 
     getSettings() {

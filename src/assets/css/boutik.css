@@ -783,3 +783,56 @@ label.bk-required::after { content: " *"; color: var(--bk-bad); }
 .bk-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 32px 12px; color: var(--bk-mute); font-weight: 600; }
 .bk-loading i { color: var(--bk-blue); font-size: 22px; }
 .bk-empty-image { max-width: min(220px, 70%); height: auto; }
+
+/* ============================================================
+   Accueil et tableaux de bord
+   ============================================================ */
+
+.content-body .bk-page-actions a.btn.bk-cta { min-height: 48px; padding: 0 22px; font-size: 16px; }
+
+.bk-stat { align-items: center; justify-content: flex-start; min-height: 220px; padding: 22px 20px; text-align: center; }
+.bk-stat h2 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
+.bk-stat-count { margin: 0 0 12px; color: var(--bk-ink); font-size: 48px; font-weight: 700; line-height: 1.1; }
+
+/* Un montant par devise ; celle de la boutique en premier et en grand. */
+.bk-figures { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; text-align: center; }
+.bk-figures > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 6px; }
+.bk-figures dt { color: var(--bk-mute); font-size: 13px; font-weight: 600; }
+.bk-figures dd { margin: 0; color: var(--bk-text); font-size: 18px; font-weight: 600; }
+.bk-figures > .is-main { order: -1; }
+.bk-figures > .is-main dt { font-size: 15px; }
+.bk-figures > .is-main dd { color: var(--bk-ink); font-size: 36px; font-weight: 700; line-height: 1.15; overflow-wrap: anywhere; }
+.bk-figures.is-good > .is-main dd { color: var(--bk-ok); }
+.bk-figures.is-bad > .is-main dd { color: var(--bk-bad); }
+
+.bk-chart-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.bk-chart-head .card-title { margin: 0; font-size: 17px; }
+.bk-chart-note { margin: 2px 0 0; color: var(--bk-mute); font-size: 13px; }
+
+.bk-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.bk-filters .form-control.form-control-sm { width: auto; min-height: 40px; height: 40px; }
+.content-body .bk-filters label { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 600; }
+.bk-filters .btn { min-height: 40px; }
+
+.bk-chart { position: relative; height: 300px; }
+.bk-chart-empty, .bk-bars-empty { margin: 0; padding: 36px 12px; color: var(--bk-mute); text-align: center; }
+
+.bk-bars { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.bk-bars li { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; row-gap: 4px; align-items: baseline; }
+.bk-bars-label { min-width: 0; overflow-wrap: anywhere; color: var(--bk-ink); }
+.bk-bars-value { color: var(--bk-text); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bk-bars-track { grid-column: 1 / -1; display: block; height: 10px; }
+.bk-bars-track > span { display: block; height: 100%; min-width: 2px; border-radius: 0 4px 4px 0; background: var(--bk-blue); }
+
+.card-body > .bk-switch { margin-bottom: 16px; }
+
+@media (max-width: 575.98px) {
+  .bk-chart { height: 240px; }
+  .content-body .bk-page-actions a.btn.bk-cta { width: 100%; justify-content: center; }
+  .bk-page-actions > .bk-cta { flex: 1; }
+  .bk-filters { width: 100%; }
+  .bk-filters .form-control.form-control-sm { flex: 1 1 auto; }
+  .content-body .bk-filters label { flex: 1 1 100%; }
+  .content-body .bk-filters label .form-control { flex: 1; }
+  .bk-filters .btn { flex: 1 1 100%; }
+}

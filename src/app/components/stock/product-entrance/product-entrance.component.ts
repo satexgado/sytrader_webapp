@@ -261,7 +261,7 @@ sortColumn: string;
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = "Modification ";
+    this.modalTitle = "Modification d'une entrée";
     //save current item
     this.currentItem = item;
     //save current item index in array data from our service

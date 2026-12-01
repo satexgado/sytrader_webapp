@@ -14,7 +14,6 @@ import { AngularEditorModule } from '@kolkov/angular-editor';
 //CREATED
 import { AffectateurComponent } from './affectateur/affectateur.component';
 import { AgePipe } from '../pipes/age.pipe';
-import { FooterComponent } from './footer/footer.component';
 import { HeaderComponent } from './header/header.component';
 import { NodataComponent } from './nodata/nodata.component';
 import { LoadingComponent } from './loading/loading.component';
@@ -35,6 +34,7 @@ import { SearchResultHeaderComponent } from './search-result-header/search-resul
 import { NumberAbbrPipe } from '../pipes/number-abbr.pipe';
 import { MoneyPipe } from '../pipes/money.pipe';
 import { CardTableDirective } from './card-table/card-table.directive';
+import { FormFieldsDirective } from './form-fields/form-fields.directive';
 import { LoadErrorComponent } from './load-error/load-error.component';
 import { CurrencySwitchComponent } from './currency-switch/currency-switch.component';
 import { internationalPhoneNumberPipe } from '../pipes/international-number.pipe';
@@ -62,6 +62,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
   ],
   declarations: [
     CardTableDirective,
+    FormFieldsDirective,
     LoadErrorComponent,
     CurrencySwitchComponent,
     PaginationComponent,
@@ -75,7 +76,6 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     MinValueDirective,
     AffectateurComponent,
     FileManagerComponent,
-    FooterComponent,
     HeaderComponent,
     NodataComponent,
     LoadingComponent,
@@ -102,6 +102,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
 
   exports: [
     CardTableDirective,
+    FormFieldsDirective,
     LoadErrorComponent,
     CurrencySwitchComponent,
     PaginationComponent,
@@ -109,7 +110,6 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AffectateurComponent,
     FileManagerComponent,
     AngularEditorModule,
-    FooterComponent,
     HeaderComponent,
     CommonModule,
     HttpClientModule,

@@ -163,7 +163,7 @@ export class ShopComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = "Modification d'un magazin ";
+    this.modalTitle = "Modification d'un magasin";
     //save current item
     this.currentItem = item;
     //save current item index in array data from our service

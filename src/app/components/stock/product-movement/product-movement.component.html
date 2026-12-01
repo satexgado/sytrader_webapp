@@ -98,7 +98,7 @@
                                         (mouseleave)="hoveredColumn = null" 
                                         (click)="sortByColumn('company', 'asc')"
                                         title="Trier par reference">
-                                        MAGAZIN
+                                        MAGASIN
                                         <a class="ml-2">
                                             <i *ngIf="sortColumn === 'company' && sortDirection === 'desc'"
                                             class="text-danger fas fa-sort-alpha-down-alt"></i>
@@ -188,6 +188,7 @@
 
                         <div class="form-row">
                             <div class="form-group col-md-12">
+                                <label> Article </label>
                                 <app-product-search-input (product)="onSelectProduct($event)"
                                     [useLikeInput]="true"></app-product-search-input>
                             </div>
@@ -330,7 +331,7 @@
                             <div class="form-row">
 
                                 <div *ngIf="params?.stocktViaExcelFileImport" class="form-group col-md-12">
-                                    <label> Insérer le fichier Excel contenant les articles </label>
+                                    <label for="stockInput"> Insérer le fichier Excel contenant les articles </label>
                                     <input class="form-control" type="file" (change)="setStockFromExcelFile()"
                                         id="stockInput">
                                 </div>

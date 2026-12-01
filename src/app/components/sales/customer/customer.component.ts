@@ -163,7 +163,7 @@ export class CustomerComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = "Modification d'un utilisateur ";
+    this.modalTitle = "Modification d'un client";
     //save current item
     this.currentItem = item;
     //save current item index in array data from our service

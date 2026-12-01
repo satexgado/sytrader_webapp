@@ -224,7 +224,7 @@ sortColumn: string;
     this.cdRef.detectChanges();
 
     //set Modal Title Form
-    this.modalTitle = "Modification ";
+    this.modalTitle = "Modification d'une sortie";
     this.params.quantiy_name = 'Nb de cartons/paq';
     //save current item
     this.currentItem = item;

@@ -127,7 +127,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = "Edition d'un type de dépense";
+    this.modalTitle = "Modification d'un type de dépense";
     //init our edit form
     this.forms.edit = this.formBuilder.group({
       name: [this.currentItem.name, Validators.required]

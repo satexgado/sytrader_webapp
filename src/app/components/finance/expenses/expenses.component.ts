@@ -139,7 +139,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
   initAddForm() {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
-    this.modalTitle = 'Nouveau decaissement';
+    this.modalTitle = 'Nouveau décaissement';
     this.forms.add = this.formBuilder.group({
       expense_category_id: [null, Validators.required],
       amount: [null, Validators.min(1)],
@@ -259,7 +259,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = 'Modification de la catégorie';
+    this.modalTitle = 'Modification du décaissement';
     //init our edit form
     this.forms.edit = this.formBuilder.group({
       expense_category_id: [item.expense_category_id, Validators.required],

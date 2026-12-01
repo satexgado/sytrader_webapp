@@ -121,7 +121,7 @@ export class SupplierComponent extends BaseComponent implements OnInit {
   initAddForm() {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
-    this.modalTitle = 'Nouveau Fournisseur';
+    this.modalTitle = 'Nouveau fournisseur';
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
       country_id: [null, Validators.required],

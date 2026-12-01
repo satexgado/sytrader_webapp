@@ -335,12 +335,12 @@
                             <div class="col-md-4">
                                 <div class="card">
                                     <div class="card-header border-0 pb-0">
-                                        <h5 class="card-title"> Packaging </h5>
+                                        <h5 class="card-title"> Conditionnement </h5>
                                     </div>
                                     <div class="card-body">
                                         <div class="form-row">
                                             <div class="form-group col-md-4">
-                                                <label> Conditionne. </label>
+                                                <label> Type de colis </label>
                                                 <select formControlName="packaging_type_id"
                                                     (change)="whenSelectPackagingType($event)" class="form-control">
                                                     <option *ngFor="let item of utilService.PACKAGING_TYPES"
@@ -358,7 +358,7 @@
                                                     type="number" min="1" class="form-control">
                                             </div>
                                             <div class="form-group col-md-4">
-                                                <label> Seuil d'alerte. </label>
+                                                <label> Seuil d'alerte </label>
                                                 <input formControlName="stock_treshold" type="number" min="1"
                                                     class="form-control">
                                             </div>
@@ -367,7 +367,7 @@
                                                 <label> Référence </label>
                                                 <input formControlName="reference" type="text" class="form-control">
                                             </div>
-                                            <div class="form-group col-md-6">
+                                            <div class="form-group col-md-12">
                                                 <label> Stock 1/2 Carton </label>
                                                 <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
                                                     <option *ngFor="let item of utilService.half_package_stock_question"
@@ -476,7 +476,7 @@
                                             <div class="form-group col-md-6">
                                                 <label *ngIf="!currentItem?.old_cost_price"> Prix de revient </label>
                                                 <label *ngIf="currentItem?.old_cost_price">
-                                                    P.R Moyen
+                                                    Prix de revient moyen
                                                 </label>
                                                 <input formControlName="cost_price"
                                                     (keyup)="whenSettingCostPrice($event)"
@@ -485,7 +485,7 @@
                                             </div>
 
                                             <div *ngIf="currentItem?.old_cost_price" class="form-group col-md-6">
-                                                <label class="text-warning"> Ancien P.R </label>
+                                                <label class="text-warning"> Ancien prix de revient </label>
                                                 <input type="text" class="form-control bg-light text-warning"
                                                     value="{{currentItem?.old_cost_price | money}} {{currentItem?.buying_currency.symbol}}"
                                                     disabled>
@@ -498,12 +498,12 @@
                             <div class="col-md-4">
                                 <div class="card">
                                     <div class="card-header border-0 pb-0">
-                                        <h5 class="card-title">Packaging</h5>
+                                        <h5 class="card-title">Conditionnement</h5>
                                     </div>
                                     <div class="card-body">
                                         <div class="form-row">
                                             <div class="form-group col-md-4">
-                                                <label> Conditionne. </label>
+                                                <label> Type de colis </label>
                                                 <select formControlName="packaging_type_id"
                                                     (change)="whenSelectPackagingType($event)" class="form-control">
                                                     <option *ngFor="let item of utilService.PACKAGING_TYPES"
@@ -532,7 +532,7 @@
                                                 <input formControlName="reference" type="text" class="form-control">
                                             </div>
 
-                                            <div class="form-group col-md-6">
+                                            <div class="form-group col-md-12">
                                                 <label> Stock 1/2 Carton </label>
                                                 <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
                                                     <option *ngFor="let item of utilService.half_package_stock_question"
@@ -612,13 +612,13 @@
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux rent (%) </label>
+                                                <label> Rentabilité (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux marge (%) </label>
+                                                <label> Taux de marge (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>
@@ -652,13 +652,13 @@
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux rent (%) </label>
+                                                <label> Rentabilité (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_half_selling_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux marge (%) </label>
+                                                <label> Taux de marge (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_half_selling_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>
@@ -670,7 +670,7 @@
                                             <div class="form-group col-md-3">
                                                 <div class="row">
                                                     <div class="col-md-3">
-                                                        <label> Qte </label>
+                                                        <label> Qté </label>
                                                         <input formControlName="article_per_custom_package"
                                                             (keyup)="nombreArticleParPaquet($event)"
                                                             (change)="nombreArticleParPaquet($event)" type="number"
@@ -678,7 +678,7 @@
                                                     </div>
                                                     <div class="col-md-9">
                                                         <label>
-                                                            P.Vente par paquet en
+                                                            Prix du paquet en
                                                             <span
                                                                 class="text-warning upper-case">{{params?.selling_currency_name}}</span>
                                                         </label>
@@ -704,13 +704,13 @@
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux rent (%) </label>
+                                                <label> Rentabilité (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.package_selling_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux marge (%) </label>
+                                                <label> Taux de marge (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.package_selling_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>
@@ -744,13 +744,13 @@
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux rent (%) </label>
+                                                <label> Rentabilité (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.dozen_selling_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux marge (%) </label>
+                                                <label> Taux de marge (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.dozen_selling_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>
@@ -784,13 +784,13 @@
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux rent (%) </label>
+                                                <label> Rentabilité (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.retail_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
-                                                <label> Taux marge (%) </label>
+                                                <label> Taux de marge (%) </label>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.retail_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>
@@ -835,13 +835,13 @@
                         <form>
                             <div class="form-row">
                                 <div *ngIf="params?.createProductViaExcelFileImport" class="form-group col-md-12">
-                                    <label> Insérer le fichier Excel contenant les produits </label>
+                                    <label for="myInput"> Insérer le fichier Excel contenant les produits </label>
                                     <input class="form-control" type="file" (change)="createProductViaExcelImport()"
                                         id="myInput">
                                 </div>
 
                                 <div *ngIf="params?.editPricetViaExcelFileImport" class="form-group col-md-12">
-                                    <label> Insérer le fichier Excel contenant les prix </label>
+                                    <label for="priceInput"> Insérer le fichier Excel contenant les prix </label>
                                     <input class="form-control" type="file" (change)="editPricesFromExcelFile()"
                                         id="priceInput">
                                 </div>

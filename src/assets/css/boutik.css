@@ -719,3 +719,67 @@ body[data-price-currency="GMD"] .bk-price-xof { display: none; }
   .content-body .table-responsive:has(> table.bk-cards) { overflow: visible; }
   .content-body .card-body .table-responsive { overflow-x: visible; }
 }
+
+/* ============================================================
+   Fenêtres et formulaires
+   ============================================================ */
+
+/* Titre sombre sur fond clair (le dégradé bleu du thème le rendait illisible). */
+.modal .modal-header { align-items: center; padding: 14px 20px; border-bottom: 1px solid var(--bk-line); border-radius: 14px 14px 0 0; background: #fff; }
+.modal .modal-title { font-size: 18px; font-weight: 700; }
+.modal .modal-header .close { position: static; display: flex; align-items: center; justify-content: center; min-width: 40px; min-height: 40px; margin: -6px -8px -6px auto; padding: 0; color: var(--bk-ink) !important; font-size: 26px; }
+.modal .modal-body { padding: 18px 20px; }
+
+@media (min-width: 576px) {
+  .modal .modal-dialog.modal-xl { max-width: min(1280px, calc(100% - 32px)); margin: 24px auto; }
+  /* Fiche article : dans les trois colonnes, deux champs par ligne plutôt que trois. */
+  .modal .modal-xl .col-md-4 > .card .form-row > .form-group.col-md-4 { flex: 0 0 50%; max-width: 50%; }
+}
+
+@media (max-width: 575.98px) {
+  .modal .modal-dialog { max-width: calc(100% - 16px); margin: 8px; }
+  .modal .modal-header { padding: 12px 14px; }
+  .modal .modal-body { padding: 14px; }
+  .modal .modal-body .card .card-body, .modal .modal-body .card .card-header { padding-left: 14px; padding-right: 14px; }
+}
+
+.modal .modal-body.bg-light .card { margin-bottom: 14px; }
+
+@media (max-width: 991.98px) {
+  .modal .modal-xl form > .row > .col-md-4 { flex: 0 0 100%; max-width: 100%; }
+}
+
+/* Champs obligatoires, d'après les règles de validation de chaque formulaire. */
+label.bk-required::after { content: " *"; color: var(--bk-bad); }
+.modal form.bk-has-required::before,
+.profile-tab form.bk-has-required::before { content: "* Champ obligatoire"; display: block; margin-bottom: 12px; color: var(--bk-mute); font-size: 13px; }
+.modal .form-control.ng-invalid.ng-touched,
+.profile-tab .form-control.ng-invalid.ng-touched { border-color: var(--bk-bad); }
+
+/* Les fiches à gros champs soulignés prennent le même style que les autres formulaires. */
+.profile-card .form-group { margin-bottom: 16px; }
+.profile-card .form-group .form-control,
+.profile-card .form-group .form-control:hover,
+.profile-card .form-group .form-control:focus { height: 42px; padding: 8px 12px; border: 1px solid var(--bk-field); color: var(--bk-ink); font-size: 15px; }
+.profile-card .form-group .form-control:focus { border-color: var(--bk-blue); }
+.profile-card .form-group textarea.form-control { height: auto !important; border-color: var(--bk-field); border-radius: 10px; background: #fff; font-size: 15px !important; }
+.profile-card .form-group .form-control::placeholder { color: #667085; }
+.profile-card .form-group .input-group { margin-bottom: 0 !important; }
+.profile-card .form-group .input-icon .form-control { padding-left: 42px; border-radius: 10px; }
+.profile-card .form-group .input-group-prepend { pointer-events: none; }
+.profile-card .form-group .input-group-prepend .input-group-text { border: 0; }
+.profile-card .form-group .input-group-prepend .input-group-text i { font-size: 16px; }
+
+/* Boutons d'envoi : toujours visibles en bas d'une fenêtre longue. */
+.modal .bk-form-actions { position: sticky; bottom: 0; z-index: 3; margin-bottom: 0; padding-top: 10px; padding-bottom: 10px; background: #fff; }
+.modal .bg-light .bk-form-actions { background: #f8f9fa; }
+.modal .bk-form-actions .btn { min-width: 160px; margin-bottom: 0 !important; border-radius: 10px; }
+
+@media (max-width: 575.98px) {
+  .modal .bk-form-actions .btn { width: 100%; }
+}
+
+/* Chargement et liste vide. */
+.bk-loading { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 32px 12px; color: var(--bk-mute); font-weight: 600; }
+.bk-loading i { color: var(--bk-blue); font-size: 22px; }
+.bk-empty-image { max-width: min(220px, 70%); height: auto; }

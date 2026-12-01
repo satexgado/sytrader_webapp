@@ -249,7 +249,7 @@
                             </div>
 
                             <div class="form-group col-md-6">
-                                <label> Quantité (En cts) </label>
+                                <label> Quantité (en cartons) </label>
                                 <input (change)="whenSettingPackageQuantity($event)"
                                     (keyup)="whenSettingPackageQuantity($event)" formControlName="package_quantity"
                                     type="number" min="1" class="form-control">
@@ -263,7 +263,7 @@
                             </div>
 
                             <div class="form-group col-md-6">
-                                <label> Date d'approv. </label>
+                                <label> Date d'approvisionnement </label>
                                 <input formControlName="entrance_date" type="date" class="form-control">
                             </div>
 
@@ -308,14 +308,14 @@
                                 }} pièces au total
                             </div>
                             <div class="form-group col-md-6">
-                                <label> Quantité (En cartons) </label>
+                                <label> Quantité (en cartons) </label>
                                 <input (change)="whenSettingPackageQuantity($event)"
                                     (keyup)="whenSettingPackageQuantity($event)" formControlName="package_quantity"
                                     type="number" min="1" class="form-control">
                             </div>
 
                             <div class="form-group col-md-6">
-                                <label> Date d'approv. </label>
+                                <label> Date d'approvisionnement </label>
                                 <input formControlName="entrance_date" type="date" class="form-control">
                             </div>
 
@@ -382,7 +382,7 @@
                             <div class="form-row">
 
                                 <div *ngIf="params?.editStockViaExcelFileImport" class="form-group col-md-12">
-                                    <label> Insérer le fichier Excel contenant les quantités </label>
+                                    <label for="stockInput"> Insérer le fichier Excel contenant les quantités </label>
                                     <input class="form-control" type="file" (change)="editStockFromExcelFile()"
                                         id="stockInput">
                                 </div>

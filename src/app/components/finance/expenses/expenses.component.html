@@ -229,7 +229,7 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Raison* </label>
+                                        <label> Raison </label>
                                         <select formControlName="expense_category_id"
                                             (change)="onSelectExpenseCategory($event)" class="form-control">
                                             <option></option>
@@ -239,14 +239,14 @@
                                     </div>
 
                                     <div class="form-group col-md-6">
-                                        <label> Date* </label>
+                                        <label> Date </label>
                                         <input formControlName="period" type="date" class="form-control">
                                     </div>
                                 </div>
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Provenance* </label>
+                                        <label> Provenance </label>
                                         <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
                                             class="form-control">
                                             <optgroup label="CAISSES PRINCIPALES">
@@ -268,15 +268,15 @@
                                     </div>
 
                                     <div class="form-group col-md-6">
-                                        <label> Montant* </label>
-                                        <input formControlName="amount" (keyup)="onSettingAmount($event)"
+                                        <label> Montant </label>
+                                        <input data-required-hint formControlName="amount" (keyup)="onSettingAmount($event)"
                                             (change)="onSettingAmount($event)" type="number" min="1"
                                             class="form-control">
                                     </div>
 
                                     <ng-container *ngIf="expense_category_id == 5">
                                         <div class="form-group col-md-6">
-                                            <label> Caisse de destination * </label>
+                                            <label> Caisse de destination </label>
                                             <select formControlName="fund_id" (change)="onSelectFundDestination($event)"
                                                 class="form-control">
                                                 <option></option>
@@ -289,7 +289,7 @@
                                             </select>
                                         </div>
                                         <div class="form-group col-md-6">
-                                            <label> MONTANT A RECEVOIR </label>
+                                            <label> Montant à recevoir </label>
                                             <input type="text" class="form-control bg-light"
                                                 [value]="(converted_amount | money)+ ' '+(destination_fund?.currency?.symbol || '')"
                                                 disabled>
@@ -333,7 +333,7 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Raison* </label>
+                                        <label> Raison </label>
                                         <select formControlName="expense_category_id"
                                             (change)="onSelectExpenseCategory($event)" class="form-control">
                                             <option></option>
@@ -346,7 +346,7 @@
                                     </div>
 
                                     <div class="form-group col-md-6">
-                                        <label> Date* </label>
+                                        <label> Date </label>
                                         <input formControlName="period" type="date" class="form-control">
                                     </div>
                                 </div>
@@ -354,7 +354,7 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Provenance* </label>
+                                        <label> Provenance </label>
                                         <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
                                             class="form-control">
                                             <optgroup label="CAISSES PRINCIPALES">
@@ -376,8 +376,8 @@
                                     </div>
 
                                     <div class="form-group col-md-6">
-                                        <label> Montant* </label>
-                                        <input formControlName="amount" (keyup)="onSettingAmount($event)"
+                                        <label> Montant </label>
+                                        <input data-required-hint formControlName="amount" (keyup)="onSettingAmount($event)"
                                             (change)="onSettingAmount($event)" type="number" min="1"
                                             class="form-control">
                                     </div>

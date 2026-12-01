@@ -130,9 +130,9 @@
             <div class="col-lg-6">
                 <div class="card">
                     <div class="card-header bg-light">
-                        <h5 class="card-title"> Mes caisses creeer</h5>
+                        <h5 class="card-title"> Mes caisses</h5>
                         <button (click)="initAddForm()" class="btn btn-outline-primary btn-sm">
-                            <i class="mr-2 fas fa-plus-circle"></i> créer
+                            <i class="mr-2 fas fa-plus-circle"></i> Créer une caisse
                         </button>
                     </div>
                     <div class="card-body">
@@ -233,14 +233,14 @@
                                 <div class="form-row">
                                     <div class="form-group col-md-12">
                                         <label> Désignation </label>
-                                        <input formControlName="name" type="text" placeholder="EX: Habillement"
+                                        <input formControlName="name" type="text" placeholder="Ex : Caisse principale"
                                             class="form-control">
                                     </div>
                                 </div>
 
                                 <div class="form-row">
                                     <div class="form-group col-md-12">
-                                        <label> Devise* </label>
+                                        <label> Devise </label>
                                         <select formControlName="currency_id" class="form-control">
                                             <option></option>
                                             <ng-container *ngFor="let item of utilService.CURRENCIES">
@@ -272,14 +272,14 @@
                                 <div class="form-row">
                                     <div class="form-group col-md-12">
                                         <label> Désignation </label>
-                                        <input formControlName="name" type="text" placeholder="EX: Habillement"
+                                        <input formControlName="name" type="text" placeholder="Ex : Caisse principale"
                                             class="form-control">
                                     </div>
                                 </div>
 
                                 <div class="form-row">
                                     <div class="form-group col-md-12">
-                                        <label> Devise* </label>
+                                        <label> Devise </label>
                                         <select formControlName="currency_id" class="form-control">
                                             <option></option>
                                             <ng-container *ngFor="let item of utilService.CURRENCIES">

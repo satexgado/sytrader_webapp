@@ -97,9 +97,10 @@
                                         <td>{{item?.code}} </td>
                                         <td>{{item?.symbol}} </td>
                                         <td>
-                                            {{ item?.value +' '+ item?.symbol}}
-                                            <span class="text-success mx-2"> --> </span>
-                                            {{item?.exchange_rate | money }} {{utilService?.DEFAULT_CURRENCY?.currency.symbol}}
+                                            {{ item?.value | money }} {{ item?.symbol }}
+                                            <span class="text-success mx-2">=</span>
+                                            <!-- Tous les taux sont exprimés en dalasis. -->
+                                            {{ item?.exchange_rate | money }} GMD
                                         </td>
 
                                         <td class="bk-demo-locked">

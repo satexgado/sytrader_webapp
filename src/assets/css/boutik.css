@@ -1231,3 +1231,7 @@ body[data-demo] .bk-auth-foot { display: block; }
   .bk-plan-three, .bk-plan-groups { grid-template-columns: minmax(0, 1fr); }
   .bk-plan-push li { flex-wrap: wrap; }
 }
+.bk-sum-actions { margin-top: 10px; text-align: right; }
+.bk-sum-actions .btn { min-width: 160px; }
+@media (max-width: 991px) { .bk-sum-actions { text-align: left; } .bk-sum-actions .btn { width: 100%; } .bk-sum-actions .dropdown-menu { width: 100%; } }
+.bk-sum-actions .dropdown-item { display: flex; align-items: center; min-height: 44px; }

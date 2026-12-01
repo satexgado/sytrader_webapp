@@ -33,6 +33,79 @@
                         <span>Total</span>
                         <strong>{{ service?.single?.final_amount | money }} {{ service?.single?.currency?.symbol }}</strong>
                     </div>
+                    <!-- Les actions restent à portée de main, quel que soit le nombre d'articles. -->
+                    <div summaryAside class="bk-sum-actions">
+                            <div class="dropdown">
+                                <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
+                                    data-toggle="dropdown">
+                                    <i *ngIf="!requesting" class="ti-settings mr-2"></i>
+                                    <i *ngIf="requesting" class="mr-2 fas fa-spinner fa-spin"></i>
+                                    Actions
+                                </button>
+                                <div class="dropdown-menu dropdown-menu-right">
+                                    <!-- COMMANDE EN ATTENTE -->
+                                    <ng-container *ngIf="service?.single?.status_id == 18">
+                                        <a [routerLink]="'/sales/edit/'+service?.single?.id" class="dropdown-item">
+                                            <i class="text-danger ti-pencil mr-2"></i> Modifier la commande
+                                        </a>
+                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
+                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                                data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
+                                                <i class="text-warning ti-back-right mr-2"></i> Annuler la
+                                                commande
+                                            </a>
+
+                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                                data-toggle="modal" data-target="#acceptOrderModal" class="dropdown-item">
+                                                <i class="text-success fas fa-check-circle mr-2"></i> Valider la commande
+                                            </a>
+                                        </ng-container>
+
+                                    </ng-container>
+                                    <!-- COMMANDE VALIDEE -->
+                                    <ng-container *ngIf="service?.single?.status_id == 23">
+                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
+                                            <a (click)="initAddForm()" class="dropdown-item">
+                                                <i class="text-info fas fa-money-bill-alt mr-2"></i> Initier un paiement
+                                            </a>
+
+                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                                data-toggle="modal" data-target="#deliveredModal" class="dropdown-item">
+                                                <i class="text-info fas fa-check-circle mr-2"></i> Marquer comme livrée
+                                            </a>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <!-- DETTE EN ATTENTE -->
+                                    <ng-container *ngIf="(!service?.single?.payments?.length) && (service?.single?.details?.length == 0) && (service?.single?.status_id == 19 || service?.single?.status_id == 21)">
+                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1]">
+                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                                data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
+                                                <i class="text-warning ti-back-right mr-2"></i> Annuler la
+                                                dette
+                                            </a>
+                                        </ng-container>
+                                    </ng-container>
+
+                                    <ng-container
+                                        *ngIf="service?.single?.status_id != 20 && profile?.user_type_id | isAuthorized:[1,2] ">
+                                        <a (click)="printTicketBill('bill')" class="dropdown-item">
+                                            <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
+                                        </a>
+                                        <a (click)="printA4Bill('bill')" class="dropdown-item">
+                                            <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture au format A4
+                                        </a>
+                                        <li><hr class="dropdown-divider"></li>
+                                        <a (click)="printTicketBill('bill', false)" class="dropdown-item">
+                                            <i class="text-primary fas fa-print mr-2"></i> ticket de caisse (Sans prix)
+                                        </a>
+                                        <a (click)="printA4Bill('bill', false)" class="dropdown-item">
+                                            <i class="text-primary fas fa-print mr-2"></i> facture au format A4 (Sans prix)
+                                        </a>
+                                    </ng-container>
+                                </div>
+                            </div>
+                    </div>
                 </app-summary-card>
             </div>
             <!-- SERVICE DEPENDANCES -->
@@ -232,79 +305,6 @@
                         </div>
                     </div>
 
-                    <!-- ACTIONS -->
-                    <div class="col-md-12 text-center my-2">
-                        <div class="dropdown dropup">
-                            <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
-                                data-toggle="dropdown">
-                                <i *ngIf="!requesting" class="ti-settings mr-2"></i>
-                                <i *ngIf="requesting" class="mr-2 fas fa-spinner fa-spin"></i>
-                                Actions
-                            </button>
-                            <div class="dropdown-menu">
-                                <!-- COMMANDE EN ATTENTE -->
-                                <ng-container *ngIf="service?.single?.status_id == 18">
-                                    <a [routerLink]="'/sales/edit/'+service?.single?.id" class="dropdown-item">
-                                        <i class="text-danger ti-pencil mr-2"></i> Modifier la commande
-                                    </a>
-                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
-                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                            data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
-                                            <i class="text-warning ti-back-right mr-2"></i> Annuler la
-                                            commande
-                                        </a>
-
-                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                            data-toggle="modal" data-target="#acceptOrderModal" class="dropdown-item">
-                                            <i class="text-success fas fa-check-circle mr-2"></i> Valider la commande
-                                        </a>
-                                    </ng-container>
-
-                                </ng-container>
-                                <!-- COMMANDE VALIDEE -->
-                                <ng-container *ngIf="service?.single?.status_id == 23">
-                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
-                                        <a (click)="initAddForm()" class="dropdown-item">
-                                            <i class="text-info fas fa-money-bill-alt mr-2"></i> Initier un paiement
-                                        </a>
-
-                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                            data-toggle="modal" data-target="#deliveredModal" class="dropdown-item">
-                                            <i class="text-info fas fa-check-circle mr-2"></i> Marquer comme livrée
-                                        </a>
-                                    </ng-container>
-                                </ng-container>
-
-                                <!-- DETTE EN ATTENTE -->
-                                <ng-container *ngIf="(!service?.single?.payments?.length) && (service?.single?.details?.length == 0) && (service?.single?.status_id == 19 || service?.single?.status_id == 21)">
-                                    <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1]">
-                                        <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                            data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
-                                            <i class="text-warning ti-back-right mr-2"></i> Annuler la
-                                            dette
-                                        </a>
-                                    </ng-container>
-                                </ng-container>
-
-                                <ng-container
-                                    *ngIf="service?.single?.status_id != 20 && profile?.user_type_id | isAuthorized:[1,2] ">
-                                    <a (click)="printTicketBill('bill')" class="dropdown-item">
-                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
-                                    </a>
-                                    <a (click)="printA4Bill('bill')" class="dropdown-item">
-                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture au format A4
-                                    </a>
-                                    <li><hr class="dropdown-divider"></li>
-                                    <a (click)="printTicketBill('bill', false)" class="dropdown-item">
-                                        <i class="text-primary fas fa-print mr-2"></i> ticket de caisse (Sans prix)
-                                    </a>
-                                    <a (click)="printA4Bill('bill', false)" class="dropdown-item">
-                                        <i class="text-primary fas fa-print mr-2"></i> facture au format A4 (Sans prix)
-                                    </a>
-                                </ng-container>
-                            </div>
-                        </div>
-                    </div>
                 </div>
             </div>
         </div>

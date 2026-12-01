@@ -4,6 +4,12 @@ import { buildTable, ChartTable, download, fileName, formatNumber, toCsv, unitNa
 
 declare var Chart: any;
 
+/** Une case de chiffres, avec une ligne par série quand le graphique en compare plusieurs. */
+interface Tile {
+  title: string;
+  values: { label: string, color: string, text: string }[];
+}
+
 /** Résultat d'un rapport : totaux, légende, graphique et exports. Ne fait aucun appel au serveur. */
 @Component({
   selector: 'app-chart-card',
@@ -22,12 +28,11 @@ export class ChartCardComponent implements OnChanges, AfterViewInit, OnDestroy {
   @ViewChild('canvas') canvas: ElementRef<HTMLCanvasElement>;
 
   readonly kinds = CHART_KINDS;
-  readonly format = formatNumber;
   /** Choix d'affichage fait sur la page ; sans choix, chaque série garde son propre type. */
   chosenType: ChartKind | null = null;
   table: ChartTable = { labels: [], columns: [] };
-  tiles = { total: 0, max: 0, average: 0, categories: 0 };
-  totals: number[] = [];
+  tiles: Tile[] = [];
+  categories = 0;
   /** Hauteur du graphique en barres couchées ; null : hauteur habituelle. */
   height: number | null = null;
 
@@ -58,17 +63,28 @@ export class ChartCardComponent implements OnChanges, AfterViewInit, OnDestroy {
     this.chosenType = null;
     this.table = buildTable(this.result, this.sorted);
 
-    const values: number[] = [];
-    this.table.columns.forEach((column) => column.forEach((value) => value !== null && values.push(value)));
-    this.totals = this.table.columns.map((column) => column.reduce((sum, value) => sum + (value || 0), 0));
-    const total = this.totals.reduce((sum, value) => sum + value, 0);
-    const categories = this.table.labels.length;
-    this.tiles = {
-      total,
-      max: values.reduce((max, value) => Math.max(max, value), 0),
-      average: categories ? total / categories : 0,
-      categories,
-    };
+    // Chaque série ne compte que ses propres valeurs : la moyenne porte sur les périodes qu'elle couvre.
+    const figures = this.result.series.map((series, index) => {
+      const values = this.table.columns[index].filter((value) => value !== null);
+      const total = values.reduce((sum, value) => sum + value, 0);
+
+      return {
+        total,
+        max: values.reduce((max, value) => Math.max(max, value), 0),
+        average: values.length ? total / values.length : 0,
+      };
+    });
+    const tile = (title: string, key: 'total' | 'max' | 'average', digits: number): Tile => ({
+      title,
+      values: this.result.series.map((series, index) =>
+        ({ label: series.label, color: series.color, text: formatNumber(figures[index][key], digits) })),
+    });
+    this.tiles = [
+      tile(this.limited ? 'Total affiché' : 'Total', 'total', 2),
+      tile('Valeur max', 'max', 2),
+      tile('Moyenne / catégorie', 'average', this.result.unit === 'money' ? 0 : 1),
+    ];
+    this.categories = this.table.labels.length;
 
     this.schedule();
   }

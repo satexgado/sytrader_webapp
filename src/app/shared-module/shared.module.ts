@@ -36,7 +36,6 @@ import { MoneyPipe } from '../pipes/money.pipe';
 import { CardTableDirective } from './card-table/card-table.directive';
 import { FormFieldsDirective } from './form-fields/form-fields.directive';
 import { CurrencyFiguresComponent } from './currency-figures/currency-figures.component';
-import { BarListComponent } from './bar-list/bar-list.component';
 import { DemoNoticeComponent } from './demo-notice/demo-notice.component';
 import { AuthLayoutComponent } from './auth-layout/auth-layout.component';
 import { LoadErrorComponent } from './load-error/load-error.component';
@@ -68,7 +67,6 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     CardTableDirective,
     FormFieldsDirective,
     CurrencyFiguresComponent,
-    BarListComponent,
     DemoNoticeComponent,
     AuthLayoutComponent,
     LoadErrorComponent,
@@ -112,7 +110,6 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     CardTableDirective,
     FormFieldsDirective,
     CurrencyFiguresComponent,
-    BarListComponent,
     DemoNoticeComponent,
     AuthLayoutComponent,
     LoadErrorComponent,

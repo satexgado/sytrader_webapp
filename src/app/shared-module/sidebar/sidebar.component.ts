@@ -85,15 +85,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
             { name: 'Trésorerie', link: '/finance/cashflow' },
           ]
         },
-        {
-          name: 'Tableaux de bord', icon: 'ti-bar-chart', children: [
-            { name: 'Ventes', link: '/dashboard/sales' },
-            { name: 'Finances', link: '/dashboard/finance' },
-            { name: 'Dépenses', link: '/dashboard/expense' },
-            { name: 'Stock', link: '/dashboard/stock' },
-          ]
-        },
-        { name: 'Statistiques (test)', link: '/statistiques', icon: 'fas fa-chart-pie' },
+        { name: 'Tableaux de bord', link: '/dashboard', icon: 'ti-bar-chart' },
         { name: 'Utilisateurs', link: '/utilisateur', icon: 'ti-user' },
         {
           name: 'Réglages', icon: 'ti-settings', children: [

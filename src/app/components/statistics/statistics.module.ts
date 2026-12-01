@@ -9,6 +9,8 @@ import { StatisticsPageComponent } from './statistics-page/statistics-page.compo
 
 const routes: Routes = [
   { path: '', component: StatisticsPageComponent },
+  // Les adresses des anciens tableaux de bord (ventes, finances, dépenses, stock) mènent à la page.
+  { path: '**', redirectTo: '' },
 ];
 
 @NgModule({

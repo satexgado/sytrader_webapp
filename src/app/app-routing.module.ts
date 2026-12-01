@@ -56,17 +56,9 @@ const routes: Routes = [
   {
     path: 'dashboard',
     loadChildren: () =>
-      import('./components/dashboard/dashboard.module').then((m) => m.DashboardModule),
-    canActivate: [authGuard],
-    data: { component: 'dashboard' },
-  },
-
-  {
-    path: 'statistiques',
-    loadChildren: () =>
       import('./components/statistics/statistics.module').then((m) => m.StatisticsModule),
     canActivate: [authGuard],
-    data: { component: 'statistics' },
+    data: { component: 'dashboard' },
   },
 
   {

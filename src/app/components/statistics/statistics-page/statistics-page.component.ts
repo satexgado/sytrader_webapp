@@ -12,7 +12,7 @@ declare var $: any;
 const SAVE_WINDOW = '#modal__report_save';
 const DELETE_WINDOW = '#modal__report_delete';
 
-/** Statistiques et Analyse : choisir ou composer un rapport, lire son graphique, le garder. */
+/** Tableaux de bord (statistiques et analyse) : choisir ou composer un rapport, lire son graphique, le garder. */
 @Component({
   selector: 'app-statistics-page',
   templateUrl: './statistics-page.component.html',
@@ -59,7 +59,7 @@ export class StatisticsPageComponent implements OnInit, OnDestroy {
   ) { }
 
   ngOnInit(): void {
-    this.service.setPageTitle('Statistiques et Analyse');
+    this.service.setPageTitle('Tableaux de bord');
     this.searchService.show = false;
     // Repère pour la feuille d'impression.
     document.body.setAttribute('data-page', 'statistics');

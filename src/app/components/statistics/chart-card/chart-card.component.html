@@ -23,29 +23,25 @@
       </div>
     </div>
 
-    <dl class="bk-stat-tiles">
-      <div>
-        <dt>{{ limited ? 'Total affiché' : 'Total' }}</dt>
-        <dd>{{ format(tiles.total) }}<small>{{ unit }}</small></dd>
-      </div>
-      <div>
-        <dt>Valeur max</dt>
-        <dd>{{ format(tiles.max) }}<small>{{ unit }}</small></dd>
-      </div>
-      <div>
-        <dt>Moyenne / catégorie</dt>
-        <dd>{{ format(tiles.average, result.unit === 'money' ? 0 : 1) }}<small>{{ unit }}</small></dd>
+    <dl class="bk-stat-tiles" [class.is-compared]="result.series.length > 1">
+      <div *ngFor="let tile of tiles">
+        <dt>{{ tile.title }}</dt>
+        <dd *ngFor="let value of tile.values">
+          <span *ngIf="result.series.length > 1" class="bk-stat-series">
+            <span class="bk-legend-dot" [style.background]="value.color" aria-hidden="true"></span>{{ value.label }}
+          </span>
+          <span class="bk-stat-value">{{ value.text }}<small>{{ unit }}</small></span>
+        </dd>
       </div>
       <div>
         <dt>Catégories</dt>
-        <dd>{{ tiles.categories }}</dd>
+        <dd><span class="bk-stat-value">{{ categories }}</span></dd>
       </div>
     </dl>
 
     <ul *ngIf="result.series.length > 1" class="bk-legend">
-      <li *ngFor="let series of result.series; let i = index">
-        <span class="bk-legend-dot" [style.background]="series.color" aria-hidden="true"></span>
-        {{ series.label }} : <strong>{{ format(totals[i]) }}{{ unit }}</strong>
+      <li *ngFor="let series of result.series">
+        <span class="bk-legend-dot" [style.background]="series.color" aria-hidden="true"></span>{{ series.label }}
       </li>
     </ul>
 

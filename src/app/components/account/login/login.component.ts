@@ -30,7 +30,6 @@ export class LoginComponent implements OnInit {
 
   ngOnInit() {
     this.service.setPageTitle('Connexion');
-    this.service.setBackgroundImage();
 
     this.form = this.formBuilder.group({
       email: [null, [Validators.required, Validators.email]],

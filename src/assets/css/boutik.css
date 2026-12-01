@@ -853,14 +853,71 @@ body[data-demo] .bk-demo-locked { display: none !important; }
 body[data-demo] .bk-demo-noclick { pointer-events: none; cursor: default; }
 
 .bk-demo-accounts { display: flex; flex-direction: column; gap: 12px; }
-.bk-demo-account { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; border: 2px solid transparent; border-radius: 12px; background: #fff; color: var(--bk-ink); text-align: left; cursor: pointer; }
-.bk-demo-account:hover:not(:disabled), .bk-demo-account:focus-visible { border-color: var(--bk-ink); }
-.bk-demo-account:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.bk-demo-account { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; padding: 16px 18px; border: 1px solid var(--bk-field); border-radius: 12px; background: #fff; color: var(--bk-ink); text-align: left; cursor: pointer; }
+.bk-demo-account:hover:not(:disabled) { border-color: var(--bk-blue); box-shadow: 0 6px 18px rgba(16, 24, 40, .12); }
+.bk-demo-account:focus-visible { outline: 3px solid var(--bk-blue); outline-offset: 2px; }
 .bk-demo-account:disabled { opacity: .7; cursor: default; }
 .bk-demo-account > i { color: var(--bk-blue); font-size: 18px; }
 .bk-demo-who { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 10px; row-gap: 4px; min-width: 0; }
 .bk-demo-name { font-size: 17px; font-weight: 700; }
 .bk-demo-role { padding: 1px 10px; border-radius: 999px; background: #e8effd; color: var(--bk-blue); font-size: 13px; font-weight: 600; }
 .bk-demo-description { flex: 1 1 100%; color: var(--bk-text); font-size: 14px; }
-.bk-demo-switch { min-height: 44px; margin-top: 14px; padding: 6px 8px; border: 0; background: transparent; color: #fff; text-decoration: underline; cursor: pointer; }
-.bk-demo-switch:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* ============================================================
+   Pages de connexion : application floutée à gauche, panneau à droite
+   ============================================================ */
+
+body.bk-auth-page .bk-app-footer { display: none; }
+
+.bk-auth { display: flex; min-height: 100vh; background: #fff; }
+
+.bk-auth-side { position: relative; display: flex; flex: 1 1 0; align-items: center; min-width: 0; padding: 48px 6vw; overflow: hidden; background: var(--bk-side) url(../images/auth-app.jpg) left top / cover no-repeat; }
+/* Voile sombre : le texte reste lisible sur les parties claires de l'image. */
+.bk-auth-side::before { content: ""; position: absolute; top: 0; right: 0; bottom: 0; left: 0; background: linear-gradient(100deg, rgba(11, 18, 36, .76) 0%, rgba(11, 18, 36, .66) 55%, rgba(15, 27, 58, .40) 100%); }
+.bk-auth-intro { position: relative; max-width: 520px; color: #fff; }
+.bk-auth-logo { display: inline-block; margin-bottom: 28px; }
+.bk-auth-logo img { display: block; width: 210px; height: auto; }
+.bk-auth-logo:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+body .bk-auth-intro .bk-auth-headline { margin: 0 0 28px; color: #fff; font-size: 40px; font-weight: 700; line-height: 1.15; }
+.bk-auth-points { display: flex; flex-direction: column; gap: 16px; margin: 0; padding: 0; list-style: none; }
+.bk-auth-points li { display: flex; align-items: center; gap: 14px; }
+.bk-auth-points i { display: flex; flex: none; align-items: center; justify-content: center; width: 42px; height: 42px; border-radius: 12px; background: rgba(255, 255, 255, .14); font-size: 17px; }
+body .bk-auth-points span, body .bk-auth-points strong { color: #fff; }
+.bk-auth-points strong { display: block; font-size: 16px; }
+
+.bk-auth-panel { display: flex; flex: 0 0 min(520px, 42vw); flex-direction: column; align-items: center; padding: 40px 32px 20px; background: #fff; }
+.bk-auth-content { width: 100%; max-width: 400px; margin: auto 0; }
+.bk-auth-content h1 { margin: 0 0 6px; font-size: 28px; font-weight: 700; }
+.bk-auth-lead { margin: 0 0 24px; color: var(--bk-text); }
+.bk-auth-content label { color: var(--bk-ink); font-size: 14px; font-weight: 600; }
+.bk-auth-content .form-control { height: 48px; min-height: 48px; }
+.bk-auth-options { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 18px; }
+.bk-auth-options .custom-control-label { font-weight: 400; }
+.bk-auth-options a { display: inline-flex; align-items: center; min-height: 40px; color: var(--bk-blue); font-weight: 600; }
+.bk-auth-content .btn.bk-auth-submit { min-height: 50px; font-size: 16px; }
+.bk-auth-link { display: inline-flex; align-items: center; min-height: 44px; margin-top: 14px; padding: 6px 8px; border: 0; background: transparent; color: var(--bk-blue); font-weight: 600; text-decoration: underline; cursor: pointer; }
+.bk-auth-link:focus-visible { outline: 3px solid var(--bk-blue); outline-offset: 2px; }
+.bk-auth-more { display: flex; flex-wrap: wrap; justify-content: center; column-gap: 20px; }
+
+.bk-auth-foot { display: none; margin: 24px 0 0; color: var(--bk-mute); font-size: 13px; }
+body[data-demo] .bk-auth-foot { display: block; }
+
+@media (max-width: 1100px) {
+  body .bk-auth-intro .bk-auth-headline { font-size: 32px; }
+  /* Écran étroit : le texte occupe toute la largeur, le voile est donc uniforme. */
+  .bk-auth-side::before { background: rgba(11, 18, 36, .68); }
+}
+
+/* Téléphone et petite tablette : la présentation devient un bandeau. */
+@media (max-width: 767.98px) {
+  .bk-auth { flex-direction: column; }
+  .bk-auth-side { flex: none; justify-content: center; padding: 24px 20px; background-image: url(../images/auth-app-phone.jpg); text-align: center; }
+  .bk-auth-logo { margin-bottom: 10px; }
+  .bk-auth-logo img { width: 150px; margin: 0 auto; }
+  body .bk-auth-intro .bk-auth-headline { margin: 0; font-size: 22px; }
+  .bk-auth-points { display: none; }
+  .bk-auth-panel { flex: 1 0 auto; padding: 24px 20px 16px; }
+  .bk-auth-content { margin: 0 0 auto; }
+  .bk-auth-content h1 { font-size: 23px; }
+  .bk-auth-lead { margin-bottom: 18px; }
+}

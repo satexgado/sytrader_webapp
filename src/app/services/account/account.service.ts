@@ -284,7 +284,4 @@ export class AccountService extends BaseService {
     );
   }
 
-  setBackgroundImage() {
-    $('body').addClass('bodyBkgImg');
-  }
 }

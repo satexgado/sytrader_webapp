@@ -1,87 +1,61 @@
-<section style="height: 700px;">
-  <div class="authincation h-100">
-    <div class="container h-100">
-      <div class="row justify-content-center h-100 align-items-center">
-        <div class="col-md-6">
-          <div class="authincation-content">
-            <div class="row no-gutters">
-              <div class="col-xl-12">
-                <div class="auth-form">
-                  <div class="text-center mb-3">
-                    <a routerLink="/"><img src="assets/images/logo/logo.png" alt="logo"></a>
-                  </div>
+<app-auth-layout>
 
-                  <app-loading *ngIf="view == 'loading'"></app-loading>
+  <app-loading *ngIf="view == 'loading'"></app-loading>
 
-                  <!-- Démonstration : choisir un compte -->
-                  <ng-container *ngIf="view == 'demo'">
-                    <h4 class="text-center mb-2 text-white">Démonstration</h4>
-                    <p class="text-center text-white mb-4">Choisissez un compte pour entrer.</p>
-                    <div class="bk-demo-accounts">
-                      <button type="button" class="bk-demo-account" *ngFor="let account of accounts"
-                        [disabled]="entering" (click)="enter(account)">
-                        <span class="bk-demo-who">
-                          <span class="bk-demo-name">{{ account.name }}</span>
-                          <span class="bk-demo-role">{{ account.label }}</span>
-                          <span class="bk-demo-description">{{ account.description }}</span>
-                        </span>
-                        <i class="fas" [ngClass]="entering === account.key ? 'fa-spinner fa-spin' : 'fa-arrow-right'"
-                          aria-hidden="true"></i>
-                      </button>
-                    </div>
-                    <div class="text-center">
-                      <button type="button" class="bk-demo-switch" [disabled]="entering" (click)="view = 'form'">
-                        Se connecter avec un e-mail et un mot de passe
-                      </button>
-                    </div>
-                  </ng-container>
-
-                  <!-- present start registration forms -->
-                  <ng-container *ngIf="view == 'form'">
-                    <h4 class="text-center mb-4 text-white">Connexion</h4>
-                    <form [formGroup]="form" (ngSubmit)="login()">
-                      <div class="form-group">
-                        <label class="text-white"><strong>Email</strong></label>
-                        <input formControlName="email" type="email" class="form-control"
-                          placeholder="votre adresse email">
-                      </div>
-                      <div class="form-group">
-                        <label class="text-white"><strong>Mot de passe</strong></label>
-                        <input formControlName="password" type="password" class="form-control"
-                          placeholder="Votre mot de passe">
-                      </div>
-                      <div class="form-row d-flex justify-content-between mt-4 mb-2">
-                        <div class="custom-control custom-checkbox ml-1 text-white">
-                          <input formControlName="remember_me" type="checkbox" class="custom-control-input"
-                            id="basic_checkbox_1">
-                          <label class="custom-control-label" for="basic_checkbox_1">
-                            Se souvenir de moi
-                          </label>
-                        </div>
-                        <!-- Toujours refusé en démonstration. -->
-                        <div class="form-group" *ngIf="!accounts.length">
-                          <a class="text-white-leger" routerLink="/account/reset-password">Mot de passe oublié ?</a>
-                        </div>
-                      </div>
-                      <div class="text-center">
-                        <button type="submit" [disabled]="form.invalid || requesting || requesting_facebook"
-                          class="btn bg-white text-primary btn-block">
-                          Connexion <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                        </button>
-                      </div>
-                    </form>
-                    <div class="text-center" *ngIf="accounts.length">
-                      <button type="button" class="bk-demo-switch" (click)="view = 'demo'">Revenir au choix du compte</button>
-                    </div>
-                  </ng-container>
-
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
+  <!-- Démonstration : choisir un compte -->
+  <ng-container *ngIf="view == 'demo'">
+    <h1>Démonstration</h1>
+    <p class="bk-auth-lead">Choisissez un compte pour entrer.</p>
+    <div class="bk-demo-accounts">
+      <button type="button" class="bk-demo-account" *ngFor="let account of accounts" [disabled]="entering"
+        (click)="enter(account)">
+        <span class="bk-demo-who">
+          <span class="bk-demo-name">{{ account.name }}</span>
+          <span class="bk-demo-role">{{ account.label }}</span>
+          <span class="bk-demo-description">{{ account.description }}</span>
+        </span>
+        <i class="fas" [ngClass]="entering === account.key ? 'fa-spinner fa-spin' : 'fa-arrow-right'"
+          aria-hidden="true"></i>
+      </button>
     </div>
-  </div>
+    <div class="text-center">
+      <button type="button" class="bk-auth-link" [disabled]="entering" (click)="view = 'form'">
+        Se connecter avec un e-mail et un mot de passe
+      </button>
+    </div>
+  </ng-container>
 
-</section>
+  <!-- present start registration forms -->
+  <ng-container *ngIf="view == 'form'">
+    <h1>Connexion</h1>
+    <p class="bk-auth-lead">Entrez votre e-mail et votre mot de passe.</p>
+    <form [formGroup]="form" (ngSubmit)="login()">
+      <div class="form-group">
+        <label>E-mail</label>
+        <input formControlName="email" type="email" class="form-control" placeholder="votre adresse e-mail"
+          autocomplete="username">
+      </div>
+      <div class="form-group">
+        <label>Mot de passe</label>
+        <input formControlName="password" type="password" class="form-control" placeholder="Votre mot de passe"
+          autocomplete="current-password">
+      </div>
+      <div class="bk-auth-options">
+        <div class="custom-control custom-checkbox">
+          <input formControlName="remember_me" type="checkbox" class="custom-control-input" id="basic_checkbox_1">
+          <label class="custom-control-label" for="basic_checkbox_1">Se souvenir de moi</label>
+        </div>
+        <!-- Toujours refusé en démonstration. -->
+        <a *ngIf="!accounts.length" routerLink="/account/reset-password">Mot de passe oublié ?</a>
+      </div>
+      <button type="submit" [disabled]="form.invalid || requesting || requesting_facebook"
+        class="btn btn-primary btn-block bk-auth-submit">
+        Connexion <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+      </button>
+    </form>
+    <div class="text-center" *ngIf="accounts.length">
+      <button type="button" class="bk-auth-link" (click)="view = 'demo'">Revenir au choix du compte</button>
+    </div>
+  </ng-container>
+
+</app-auth-layout>

@@ -25,8 +25,7 @@ export class PasswordComponent implements OnInit {
   ) {}
 
   ngOnInit() {
-    this.service.setPageTitle('Rénitialisation du mot de passe');
-    this.service.setBackgroundImage();
+    this.service.setPageTitle('Réinitialisation du mot de passe');
     this.form = this.formBuilder.group({
       email: [null, [Validators.required, Validators.email]],
     });

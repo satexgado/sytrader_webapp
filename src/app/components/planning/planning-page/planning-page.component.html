@@ -1,0 +1,85 @@
+<app-header [title]="'Planification'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body bk-plan">
+
+    <div class="container-fluid">
+
+        <app-load-error [service]="pageLoad"></app-load-error>
+        <app-loading *ngIf="loading"></app-loading>
+
+        <ng-container *ngIf="!loading && !pageLoad.loadError">
+
+            <div class="bk-plan-bar">
+                <div class="bk-plan-month">
+                    <button type="button" class="btn btn-outline-secondary" (click)="shift(-1)" aria-label="Mois précédent">
+                        <i class="fas fa-chevron-left" aria-hidden="true"></i>
+                    </button>
+                    <h2 aria-live="polite">{{ plan ? plan.month_label : month }}</h2>
+                    <button type="button" class="btn btn-outline-secondary" (click)="shift(1)" aria-label="Mois suivant">
+                        <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <span *ngIf="plan?.closed" class="bk-badge is-off">Mois clôturé</span>
+                <span *ngIf="dirty" class="bk-badge is-warn">Modifications non enregistrées</span>
+                <app-currency-switch label="Montants en" [value]="currency" (valueChange)="changeCurrency($event)"></app-currency-switch>
+                <button type="button" *ngIf="ready && !plan.needs_classification" class="btn btn-primary bk-demo-locked"
+                    [disabled]="saving || plan.closed || (plan.saved && !dirty)" (click)="save()">
+                    <i class="fas fa-save" aria-hidden="true"></i> Enregistrer le plan
+                </button>
+            </div>
+
+            <!-- Avant tout calcul : chaque catégorie de dépenses doit avoir une nature. -->
+            <app-expense-natures *ngIf="plan?.needs_classification" (done)="classified()"></app-expense-natures>
+
+            <ng-container *ngIf="ready && !plan.needs_classification">
+
+                <app-demo-notice></app-demo-notice>
+
+                <p *ngIf="!plan.saved" class="bk-plan-note" role="note">
+                    <i class="fas fa-info-circle" aria-hidden="true"></i>
+                    Plan proposé d'après l'historique : il n'est pas encore enregistré pour ce mois.
+                </p>
+
+                <div *ngIf="simulationFailed" class="bk-load-error" role="alert">
+                    <p><strong>Calcul impossible.</strong> Vérifiez les valeurs saisies : les chiffres affichés ne suivent plus vos modifications.</p>
+                </div>
+
+                <div class="bk-plan-tabs" role="tablist" aria-label="Planification">
+                    <button type="button" *ngFor="let item of tabs" role="tab" [class.is-active]="tab === item.key"
+                        [attr.aria-selected]="tab === item.key" (click)="choose(item.key)">{{ item.label }}</button>
+                </div>
+
+                <p *ngIf="plan.previous_review" class="bk-plan-note" role="note">
+                    <i class="fas fa-flag" aria-hidden="true"></i>
+                    <span><strong>À corriger, décidé en {{ plan.previous_review.label }} :</strong> {{ plan.previous_review.corrections }}</span>
+                </p>
+
+                <app-plan-tab *ngIf="tab === 'plan'" [draft]="draft" [figures]="figures" [proposals]="plan.proposals"
+                    [currency]="currency" [readonly]="plan.closed" [names]="productNames" (changed)="changed()"></app-plan-tab>
+
+                <app-scenarios-tab *ngIf="tab === 'scenarios'" [draft]="draft" [figures]="figures" [currency]="currency"
+                    [readonly]="plan.closed" (changed)="changed()"></app-scenarios-tab>
+
+                <app-cashflow-tab *ngIf="tab === 'cash'" [draft]="draft" [month]="month" [currencyId]="currencyId"
+                    [currency]="currency" [cashHint]="plan.cash_hint" [version]="version" [saved]="plan.saved"
+                    [readonly]="plan.closed" [payload]="payloadFn" (changed)="changed()"></app-cashflow-tab>
+
+                <app-stock-tab *ngIf="tab === 'stock'" [draft]="draft" [month]="month" [currencyId]="currencyId" [currency]="currency"
+                    [version]="version" [readonly]="plan.closed" [payload]="payloadFn" (changed)="changed()"></app-stock-tab>
+
+                <app-products-tab *ngIf="tab === 'products'" [draft]="draft" [currencyId]="currencyId" [currency]="currency"
+                    [readonly]="plan.closed" (changed)="changed()" (targeted)="targeted($event)"></app-products-tab>
+
+                <app-review-tab *ngIf="tab === 'review'" [month]="month" [currencyId]="currencyId" [currency]="currency"
+                    [loaded]="loaded" [dirty]="dirty" (reload)="reload()" (next)="shift(1)"></app-review-tab>
+
+            </ng-container>
+
+        </ng-container>
+
+    </div>
+
+</div>

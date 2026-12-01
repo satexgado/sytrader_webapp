@@ -1,0 +1,284 @@
+<div *ngIf="!proposals.available" class="bk-plan-note is-warn" role="note">
+    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+    Pas encore un mois complet de ventes dans cette devise : rien n'est proposé, saisissez vos hypothèses.
+</div>
+
+<div class="bk-plan-grid">
+
+    <div class="bk-plan-col">
+
+        <!-- Objectif -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Objectif de chiffre d'affaires</h3>
+                <div class="bk-plan-field">
+                    <label for="plan-objective">Objectif du mois ({{ currency }})</label>
+                    <input id="plan-objective" type="number" min="0" class="form-control" [(ngModel)]="draft.objective"
+                        (ngModelChange)="changed.emit()" [disabled]="readonly" placeholder="Ex : 2 000 000">
+                </div>
+
+                <ng-container *ngIf="figures.projection.target as target; else noObjective">
+                    <p *ngIf="target.reached" class="bk-plan-advice is-ok">
+                        <i class="fas fa-check-circle" aria-hidden="true"></i>
+                        Ce plan atteint l'objectif : {{ figures.projection.revenue | money:0 }} {{ currency }} prévus.
+                    </p>
+                    <div *ngIf="!target.reached" class="bk-plan-advice">
+                        <p><strong>Il manque {{ target.gap | money:0 }} {{ currency }}</strong> pour atteindre l'objectif.</p>
+                        <ul>
+                            <li *ngIf="target.needed_sales !== null">
+                                <strong>{{ target.needed_sales | money:0 }} ventes</strong> au panier de {{ draft.hypotheses.basket | money:0 }}
+                                <span *ngIf="target.needed_sales_per_day !== null"> ({{ target.needed_sales_per_day }} par jour sur
+                                    {{ draft.hypotheses.opening_days }} jours ouverts)</span>,
+                                soit {{ target.extra_sales | money:0 }} de plus que prévu ;
+                            </li>
+                            <li *ngIf="target.needed_basket !== null">
+                                ou <strong>un panier de {{ target.needed_basket | money:0 }}</strong> avec les
+                                {{ draft.hypotheses.sales_count | money:0 }} ventes prévues.
+                            </li>
+                        </ul>
+                    </div>
+                </ng-container>
+                <ng-template #noObjective>
+                    <p class="bk-plan-hint">Fixez un objectif pour voir ce qu'il demande : ventes à faire, par jour, panier à viser.</p>
+                </ng-template>
+            </div>
+        </section>
+
+        <!-- Hypothèses -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <div class="bk-plan-card-head">
+                    <h3>Mes hypothèses</h3>
+                    <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="proposals.available && !readonly" (click)="takeAll()">
+                        Remettre les chiffres proposés
+                    </button>
+                </div>
+                <p class="bk-plan-hint">{{ proposals.sources }}
+                    <span *ngIf="proposals.last_year">Le même mois l'an dernier ({{ proposals.last_year.label }}) :
+                        {{ proposals.last_year.sales_count | money:0 }} ventes, {{ proposals.last_year.amount | money:0 }} {{ currency }}.</span>
+                </p>
+
+                <div *ngFor="let field of fields" class="bk-plan-field">
+                    <label [for]="'plan-' + field.key">{{ field.label }}</label>
+                    <div class="bk-plan-input">
+                        <input [id]="'plan-' + field.key" type="number" class="form-control" [step]="field.step"
+                            [(ngModel)]="draft.hypotheses[field.key]" (ngModelChange)="changed.emit()" [disabled]="readonly">
+                        <span class="bk-plan-unit">{{ field.unit === null ? currency : field.unit }}</span>
+                    </div>
+                    <small class="bk-plan-hint">
+                        {{ field.help }}
+                        <ng-container *ngIf="proposed(field.key) !== null">
+                            Historique : <strong>{{ proposed(field.key) | money:field.digits }}</strong>.
+                            <button type="button" class="bk-plan-link" *ngIf="!readonly && draft.hypotheses[field.key] != proposed(field.key)"
+                                (click)="take(field.key)">Reprendre</button>
+                        </ng-container>
+                        <ng-container *ngIf="field.key === 'margin_rate' && proposals.estimated_cost_share > 0">
+                            Dont {{ proposals.estimated_cost_share }} % du coût estimé avec le prix de revient actuel (ventes d'avant le suivi du coût).
+                        </ng-container>
+                    </small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Dépenses -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Dépenses prévues dans le mois</h3>
+                <p class="bk-plan-hint">Charges qui ne dépendent pas des ventes. Les dépenses variables sont comptées en pourcentage des ventes (plus haut) ;
+                    les achats de marchandises et les transferts entre caisses n'en font pas partie.</p>
+
+                <div class="table-responsive">
+                    <table class="table bk-plan-table">
+                        <thead>
+                            <tr><th>Dépense</th><th>Nature</th><th class="text-right">Montant ({{ currency }})</th><th><span class="sr-only">Actions</span></th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let line of draft.expenses; let i = index">
+                                <td>
+                                    <span *ngIf="line.category_id !== null">{{ line.name }}</span>
+                                    <input *ngIf="line.category_id === null" type="text" class="form-control" [(ngModel)]="line.name" maxlength="100"
+                                        (ngModelChange)="changed.emit()" [disabled]="readonly" aria-label="Nom de la dépense" placeholder="Ex : Nouvelle enseigne">
+                                </td>
+                                <td>
+                                    <span *ngIf="line.category_id !== null">{{ natureLabel(line.nature) }}</span>
+                                    <select *ngIf="line.category_id === null" class="form-control" [(ngModel)]="line.nature" (ngModelChange)="changed.emit()"
+                                        [disabled]="readonly" aria-label="Nature de la dépense">
+                                        <option *ngFor="let nature of natures" [value]="nature.value">{{ nature.label }}</option>
+                                    </select>
+                                </td>
+                                <td class="text-right">
+                                    <input type="number" min="0" class="form-control bk-plan-amount" [(ngModel)]="line.amount"
+                                        (ngModelChange)="changed.emit()" [disabled]="readonly" [attr.aria-label]="'Montant : ' + line.name">
+                                </td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-light btn-sm" *ngIf="line.category_id === null && !readonly" (click)="removeExpense(i)"
+                                        aria-label="Retirer cette dépense"><i class="fas fa-trash" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!readonly" (click)="addExpense()">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Ajouter une dépense
+                </button>
+
+                <div class="bk-plan-field bk-plan-purchases">
+                    <label for="plan-purchases">Achats de marchandises du mois ({{ currency }})</label>
+                    <input id="plan-purchases" type="number" min="0" class="form-control" [(ngModel)]="draft.hypotheses.purchases"
+                        (ngModelChange)="changed.emit()" [disabled]="readonly" [placeholder]="'Vide : ' + (figures.projection.cash.purchases | money:0)">
+                    <small class="bk-plan-hint">Sortie d'argent pour le stock. Laissé vide, on rachète ce que l'on vend. Ces achats ne changent pas le résultat :
+                        seul le coût des articles vendus compte.
+                        <span *ngIf="proposals.available && proposals.purchases">Historique : <strong>{{ proposals.purchases | money:0 }}</strong> par mois.</span></small>
+                </div>
+            </div>
+        </section>
+
+        <!-- Objectifs par article -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Objectifs par article</h3>
+                <p class="bk-plan-hint">Pièces à vendre dans le mois pour les articles que vous voulez pousser. Ajoutez-les depuis l'onglet « Produits ».</p>
+                <p *ngIf="!draft.product_targets.length" class="bk-plan-hint">Aucun article pour l'instant.</p>
+                <div class="table-responsive" *ngIf="draft.product_targets.length">
+                    <table class="table bk-plan-table">
+                        <caption class="sr-only">Objectifs de pièces par article</caption>
+                        <thead><tr><th scope="col">Article</th><th scope="col" class="text-right">Pièces à vendre</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let target of draft.product_targets; let i = index">
+                                <th scope="row">{{ productName(target.id) }}</th>
+                                <td class="text-right">
+                                    <input type="number" min="0" class="form-control bk-plan-amount" [(ngModel)]="target.quantity"
+                                        (ngModelChange)="changed.emit()" [disabled]="readonly" [attr.aria-label]="'Pièces à vendre : ' + productName(target.id)">
+                                </td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-light btn-sm" *ngIf="!readonly" (click)="removeTarget(i)" aria-label="Retirer cet article">
+                                        <i class="fas fa-trash" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Promotions -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Promotions prévues</h3>
+                <p class="bk-plan-hint">Le budget d'une promotion s'ajoute à la publicité du mois. Son effet sur les ventes n'est pas calculé : à vous de l'ajuster dans vos hypothèses.</p>
+                <p *ngIf="!draft.promotions.length" class="bk-plan-hint">Aucune promotion prévue.</p>
+                <div class="table-responsive" *ngIf="draft.promotions.length">
+                    <table class="table bk-plan-table">
+                        <caption class="sr-only">Promotions du mois</caption>
+                        <thead><tr><th scope="col">Promotion</th><th scope="col">Du</th><th scope="col">Au</th><th scope="col" class="text-right">Budget ({{ currency }})</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+                        <tbody>
+                            <tr *ngFor="let promotion of draft.promotions; let i = index">
+                                <td><input type="text" class="form-control" maxlength="150" [(ngModel)]="promotion.name" (ngModelChange)="changed.emit()"
+                                        [disabled]="readonly" aria-label="Nom de la promotion" placeholder="Ex : Semaine du riz"></td>
+                                <td><input type="date" class="form-control" [(ngModel)]="promotion.from" (ngModelChange)="changed.emit()" [disabled]="readonly" aria-label="Début"></td>
+                                <td><input type="date" class="form-control" [(ngModel)]="promotion.to" (ngModelChange)="changed.emit()" [disabled]="readonly" aria-label="Fin"></td>
+                                <td class="text-right"><input type="number" min="0" class="form-control bk-plan-amount" [(ngModel)]="promotion.budget"
+                                        (ngModelChange)="changed.emit()" [disabled]="readonly" aria-label="Budget"></td>
+                                <td class="text-right">
+                                    <button type="button" class="btn btn-light btn-sm" *ngIf="!readonly" (click)="removePromotion(i)" aria-label="Retirer cette promotion">
+                                        <i class="fas fa-trash" aria-hidden="true"></i></button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p class="bk-plan-hint" *ngIf="promotionTotal > 0">Budget des promotions : <strong>{{ promotionTotal | money:0 }} {{ currency }}</strong>, compté dans la publicité.</p>
+                <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!readonly" (click)="addPromotion()">
+                    <i class="fas fa-plus" aria-hidden="true"></i> Ajouter une promotion
+                </button>
+            </div>
+        </section>
+
+    </div>
+
+    <div class="bk-plan-col">
+
+        <!-- Résultat -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Résultat prévu</h3>
+                <dl class="bk-plan-result">
+                    <div><dt>Chiffre d'affaires</dt><dd>{{ figures.projection.revenue | money:0 }} {{ currency }}</dd></div>
+                    <div><dt>Coût des marchandises</dt><dd class="is-minus">− {{ figures.projection.cost_of_goods | money:0 }}</dd></div>
+                    <div class="is-sub"><dt>Marge brute</dt><dd>{{ figures.projection.gross_margin | money:0 }}</dd></div>
+                    <div><dt>Dépenses variables</dt><dd class="is-minus">− {{ figures.projection.variable_costs | money:0 }}</dd></div>
+                    <div><dt>Dépenses fixes</dt><dd class="is-minus">− {{ figures.projection.fixed | money:0 }}</dd></div>
+                    <div><dt>Publicité et promotion</dt><dd class="is-minus">− {{ figures.projection.marketing | money:0 }}</dd></div>
+                    <div><dt>Dépenses exceptionnelles</dt><dd class="is-minus">− {{ figures.projection.exceptional | money:0 }}</dd></div>
+                    <div class="is-total" [class.is-bad]="figures.projection.result < 0">
+                        <dt>Résultat avant impôts</dt><dd>{{ figures.projection.result | money:0 }} {{ currency }}</dd>
+                    </div>
+                </dl>
+
+                <div class="bk-plan-advice" [class.is-bad]="figures.projection.break_even === null">
+                    <p *ngIf="figures.projection.break_even !== null">
+                        <strong>Seuil de rentabilité : {{ figures.projection.break_even | money:0 }} {{ currency }}</strong> de ventes dans le mois<span
+                            *ngIf="figures.projection.break_even_sales !== null">, soit {{ figures.projection.break_even_sales | money:0 }} ventes<span
+                            *ngIf="figures.projection.break_even_sales_per_day !== null"> ({{ figures.projection.break_even_sales_per_day }} par jour)</span></span>,
+                        pour ne pas perdre d'argent.
+                    </p>
+                    <p *ngIf="figures.projection.break_even === null">
+                        <strong>Pas de seuil de rentabilité :</strong> la marge ne couvre pas les dépenses variables, chaque vente fait perdre de l'argent.
+                    </p>
+                </div>
+
+                <details class="bk-plan-how">
+                    <summary>Comment c'est calculé</summary>
+                    <ul>
+                        <li>Chiffre d'affaires = nombre de ventes × panier moyen.</li>
+                        <li>Coût des marchandises = chiffre d'affaires × (1 − taux de marge).</li>
+                        <li>Résultat = marge brute − dépenses variables − dépenses fixes − publicité − dépenses exceptionnelles.</li>
+                        <li>Seuil de rentabilité = (fixes + publicité + exceptionnelles) ÷ (taux de marge − taux de dépenses variables).
+                            Il est de {{ figures.projection.contribution_rate | money:1 }} % ici.</li>
+                        <li>Taux de marge = marge ÷ prix de vente ; la fiche article appelle « rentabilité » la marge ÷ prix d'achat.</li>
+                    </ul>
+                </details>
+            </div>
+        </section>
+
+        <!-- Vendeurs -->
+        <section class="card bk-plan-card" *ngIf="draft.sellers.length">
+            <div class="card-body">
+                <h3>Objectif par vendeur</h3>
+                <p class="bk-plan-hint">Part de l'objectif de chacun, reprise de leur part dans les ventes passées.</p>
+                <div class="table-responsive">
+                    <table class="table bk-plan-table">
+                        <thead>
+                            <tr><th>Vendeur</th><th class="text-right">Part (%)</th><th class="text-right">Objectif ({{ currency }})</th></tr>
+                        </thead>
+                        <tbody>
+                            <tr *ngFor="let seller of draft.sellers; let i = index">
+                                <td>{{ sellerName(i) }}</td>
+                                <td class="text-right">
+                                    <input type="number" min="0" max="100" class="form-control bk-plan-amount" [(ngModel)]="seller.share"
+                                        (ngModelChange)="changed.emit()" [disabled]="readonly" [attr.aria-label]="'Part de ' + sellerName(i)">
+                                </td>
+                                <td class="text-right">{{ sellerAmount(i) !== null ? (sellerAmount(i) | money:0) : '—' }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                <p *ngIf="shareTotal !== 100" class="bk-plan-advice is-warn">Les parts font {{ shareTotal | money:1 }} % : elles devraient faire 100 %.</p>
+            </div>
+        </section>
+
+        <!-- Notes -->
+        <section class="card bk-plan-card">
+            <div class="card-body">
+                <h3>Notes du mois</h3>
+                <div class="bk-plan-field">
+                    <label for="plan-highlight">Produits à mettre en avant</label>
+                    <textarea id="plan-highlight" rows="3" class="form-control" maxlength="2000" [(ngModel)]="draft.notes.highlight"
+                        (ngModelChange)="changed.emit()" [disabled]="readonly"></textarea>
+                </div>
+            </div>
+        </section>
+
+    </div>
+
+</div>

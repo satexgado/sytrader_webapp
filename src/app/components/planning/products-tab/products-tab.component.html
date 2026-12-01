@@ -1,0 +1,163 @@
+<app-load-error [service]="pageLoad"></app-load-error>
+<app-loading *ngIf="loading && !analysis"></app-loading>
+
+<ng-container *ngIf="analysis">
+
+    <p class="bk-plan-note" role="note">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        Ce que disent les {{ analysis.window_days }} derniers jours de ventes en {{ currency }} : {{ analysis.sold }} articles vendus,
+        {{ analysis.activity.orders }} commandes. Marge réelle = ventes − coût des articles au moment de la vente.
+    </p>
+
+    <!-- À mettre en avant -->
+    <section class="card bk-plan-card" *ngIf="analysis.to_push.length">
+        <div class="card-body">
+            <h3>À mettre en avant ce mois-ci</h3>
+            <p class="bk-plan-hint">Bonne marge, peu vendus, avec de quoi tenir un mois de ventes en stock. Ajoutez-les aux objectifs du mois pour les suivre.</p>
+            <ul class="bk-plan-push">
+                <li *ngFor="let article of analysis.to_push">
+                    <span><strong>{{ article.name }}</strong>
+                        <small class="text-muted"> · marge {{ article.margin_rate | money:1 }} % · {{ article.pieces | money:0 }} pièces vendues · stock {{ article.stock | money:0 }}</small></span>
+                    <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!readonly && !isTargeted(article.id)" (click)="target(article)">
+                        <i class="fas fa-bullseye" aria-hidden="true"></i> Ajouter aux objectifs
+                    </button>
+                    <span class="bk-badge is-ok" *ngIf="isTargeted(article.id)">Dans les objectifs</span>
+                </li>
+            </ul>
+        </div>
+    </section>
+
+    <!-- Les quatre groupes -->
+    <div class="bk-plan-groups">
+        <section class="card bk-plan-card" *ngFor="let group of groups">
+            <div class="card-body">
+                <div class="bk-plan-card-head">
+                    <h3>{{ group.title }}</h3>
+                    <span class="bk-badge" [ngClass]="group.tone">{{ analysis.groups[group.key].count }} articles</span>
+                </div>
+                <p class="bk-plan-hint">{{ group.help }}</p>
+                <ol class="bk-plan-rank" *ngIf="analysis.groups[group.key].articles.length">
+                    <li *ngFor="let article of analysis.groups[group.key].articles">
+                        <span>{{ article.name }}</span>
+                        <small>{{ article.pieces | money:0 }} pièces · {{ article.margin_rate !== null ? (article.margin_rate | money:1) + ' %' : '—' }}</small>
+                    </li>
+                </ol>
+                <p *ngIf="!analysis.groups[group.key].articles.length" class="bk-plan-hint">Aucun article dans ce groupe.</p>
+            </div>
+        </section>
+    </div>
+    <p class="bk-plan-hint bk-plan-after">Les groupes sont coupés à la médiane : une moitié des articles vendus se vend plus que l'autre, une moitié rapporte plus que l'autre.
+        Les « produits d'appel » ne sont pas proposés : rien dans les ventes ne permet de les reconnaître sans se tromper.</p>
+
+    <div class="bk-plan-grid">
+        <div class="bk-plan-col">
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Les plus vendus</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Articles les plus vendus sur 90 jours</caption>
+                            <thead><tr><th scope="col">Article</th><th scope="col" class="text-right">Pièces</th><th scope="col" class="text-right">Ventes</th><th scope="col" class="text-right">Marge</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let article of analysis.top_sellers">
+                                    <th scope="row">{{ article.name }}</th>
+                                    <td class="text-right">{{ article.pieces | money:0 }}</td>
+                                    <td class="text-right">{{ article.revenue | money:0 }}</td>
+                                    <td class="text-right">{{ article.margin_rate !== null ? (article.margin_rate | money:1) + ' %' : '—' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Les moins rentables</h3>
+                    <p class="bk-plan-hint">Taux de marge le plus bas parmi les articles vendus : un taux négatif veut dire une vente à perte.</p>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Articles au taux de marge le plus bas</caption>
+                            <thead><tr><th scope="col">Article</th><th scope="col" class="text-right">Pièces</th><th scope="col" class="text-right">Marge</th><th scope="col" class="text-right">Taux</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let article of analysis.least_profitable">
+                                    <th scope="row">{{ article.name }}</th>
+                                    <td class="text-right">{{ article.pieces | money:0 }}</td>
+                                    <td class="text-right" [class.is-bad]="article.margin < 0">{{ article.margin | money:0 }}</td>
+                                    <td class="text-right" [class.is-bad]="article.margin_rate < 10">{{ article.margin_rate | money:1 }} %</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Souvent achetés ensemble</h3>
+                    <p class="bk-plan-hint" *ngIf="!analysis.pairs.length">Aucun couple d'articles n'apparaît dans au moins 3 commandes.</p>
+                    <div class="table-responsive" *ngIf="analysis.pairs.length">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Couples d'articles souvent achetés ensemble</caption>
+                            <thead><tr><th scope="col">Couple</th><th scope="col" class="text-right">Commandes</th><th scope="col" class="text-right">Part</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let pair of analysis.pairs">
+                                    <th scope="row">{{ pair.first }} + {{ pair.second }}</th>
+                                    <td class="text-right">{{ pair.orders }}</td>
+                                    <td class="text-right">{{ pair.share | money:0 }} %</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="bk-plan-hint">« Part » : sur 100 commandes qui contiennent le premier article, combien contiennent aussi le second. Mettez-les côte à côte ou proposez-les ensemble.</p>
+                </div>
+            </section>
+
+        </div>
+        <div class="bk-plan-col">
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Jours de forte et de faible activité</h3>
+                    <p class="bk-plan-hint" *ngIf="analysis.activity.busiest_day">Le plus actif : <strong>{{ analysis.activity.busiest_day }}</strong>.</p>
+                    <ul class="bk-plan-bars" aria-label="Commandes par jour de la semaine">
+                        <li *ngFor="let bar of weekdays"><span>{{ bar.label }}</span><i><b [style.width.%]="bar.percent"></b></i><em>{{ bar.count }}</em></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Heures de forte activité</h3>
+                    <p class="bk-plan-hint" *ngIf="analysis.activity.busiest_hours">La tranche la plus active : <strong>{{ analysis.activity.busiest_hours }}</strong>.</p>
+                    <ul class="bk-plan-bars" aria-label="Commandes par tranche d'heures">
+                        <li *ngFor="let bar of hours"><span>{{ bar.label }}</span><i><b [style.width.%]="bar.percent"></b></i><em>{{ bar.count }}</em></li>
+                    </ul>
+                </div>
+            </section>
+
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Mois observés</h3>
+                    <p class="bk-plan-hint">{{ analysis.activity.seasonal }}</p>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Commandes et ventes de chaque mois</caption>
+                            <thead><tr><th scope="col">Mois</th><th scope="col" class="text-right">Commandes</th><th scope="col" class="text-right">Ventes ({{ currency }})</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let month of analysis.activity.months">
+                                    <th scope="row">{{ month.month }}</th>
+                                    <td class="text-right">{{ month.sales_count }}</td>
+                                    <td class="text-right">{{ month.revenue | money:0 }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+</ng-container>

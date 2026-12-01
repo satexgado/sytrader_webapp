@@ -1,0 +1,41 @@
+<section class="card bk-plan-card">
+    <div class="card-body">
+        <h3>Avant de planifier : la nature de vos dépenses</h3>
+        <p class="bk-plan-hint">Pour calculer le seuil de rentabilité sans rien compter deux fois, indiquez une seule fois ce que représente chaque
+            catégorie de dépenses. Vous pourrez changer plus tard.</p>
+
+        <app-load-error [service]="pageLoad"></app-load-error>
+        <app-loading *ngIf="loading"></app-loading>
+
+        <ng-container *ngIf="data">
+            <app-demo-notice></app-demo-notice>
+
+            <div class="table-responsive">
+                <table class="table bk-plan-table">
+                    <thead>
+                        <tr><th>Catégorie</th><th>Nature</th></tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let category of data.categories">
+                            <td>{{ category.name }} <small class="text-muted" *ngIf="category.expenses">({{ category.expenses }} dépenses)</small></td>
+                            <td>
+                                <select class="form-control" [(ngModel)]="choices[category.id]" [attr.aria-label]="'Nature de ' + category.name">
+                                    <option value="">Choisir…</option>
+                                    <option *ngFor="let nature of data.natures" [value]="nature.key">{{ nature.label }}</option>
+                                </select>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <ul class="bk-plan-help">
+                <li *ngFor="let nature of data.natures"><strong>{{ nature.label }}</strong> : {{ help(nature.key) }}</li>
+            </ul>
+
+            <button type="button" class="btn btn-primary bk-demo-locked" [disabled]="!complete || saving" (click)="save()">
+                <i class="fas fa-check" aria-hidden="true"></i> Enregistrer et continuer
+            </button>
+        </ng-container>
+    </div>
+</section>

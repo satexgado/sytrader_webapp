@@ -1,0 +1,262 @@
+<app-load-error [service]="pageLoad"></app-load-error>
+<app-loading *ngIf="loading && !follow"></app-loading>
+
+<ng-container *ngIf="follow">
+
+    <p *ngIf="dirty" class="bk-plan-note is-warn" role="note">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        Le suivi compare le réel au plan <strong>enregistré</strong> ; vos modifications non enregistrées n'y figurent pas encore.
+    </p>
+    <p *ngIf="!follow.saved" class="bk-plan-note" role="note">
+        <i class="fas fa-info-circle" aria-hidden="true"></i>
+        Ce mois n'a pas de plan enregistré : le réel est comparé au plan proposé d'après l'historique.
+    </p>
+    <p *ngIf="follow.frozen" class="bk-plan-note" role="note">
+        <i class="fas fa-lock" aria-hidden="true"></i>
+        Mois clôturé le {{ closedOn }} : les chiffres réalisés sont ceux de la clôture.
+    </p>
+
+    <!-- Chiffres clés -->
+    <dl class="bk-stat-tiles">
+        <div>
+            <dt>Chiffre d'affaires</dt>
+            <dd>{{ follow.actual.revenue | money:0 }}<small>{{ currency }}</small></dd>
+            <dd class="bk-plan-sub">prévu {{ follow.planned.revenue | money:0 }}</dd>
+        </div>
+        <div>
+            <dt>Ventes</dt>
+            <dd>{{ follow.actual.sales_count | money:0 }}</dd>
+            <dd class="bk-plan-sub">prévu {{ follow.planned.sales_count | money:0 }}</dd>
+        </div>
+        <div>
+            <dt>Panier moyen</dt>
+            <dd>{{ follow.actual.basket | money:0 }}<small>{{ currency }}</small></dd>
+            <dd class="bk-plan-sub">prévu {{ follow.planned.basket | money:0 }}</dd>
+        </div>
+        <div>
+            <dt>Résultat avant impôts</dt>
+            <dd [class.is-bad]="follow.actual.result < 0">{{ follow.actual.result | money:0 }}<small>{{ currency }}</small></dd>
+            <dd class="bk-plan-sub">prévu {{ follow.planned.result | money:0 }}</dd>
+        </div>
+    </dl>
+
+    <!-- Objectif et rythme -->
+    <section class="card bk-plan-card" *ngIf="follow.objective && follow.pace as pace">
+        <div class="card-body">
+            <h3>Objectif de {{ follow.objective | money:0 }} {{ currency }}</h3>
+            <div class="bk-plan-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="reachedPercent"
+                [attr.aria-label]="'Objectif réalisé à ' + reachedPercent + ' %'">
+                <span [style.width.%]="reachedPercent" [class.is-ok]="pace.reached"></span>
+                <i *ngIf="!follow.frozen && pace.remaining_days > 0" [style.left.%]="expectedPercent" title="Où l'on devrait en être aujourd'hui"></i>
+            </div>
+            <p class="bk-plan-hint">
+                {{ follow.actual.revenue | money:0 }} réalisés, soit <strong>{{ reachedPercent }} %</strong> de l'objectif<span
+                    *ngIf="!follow.frozen && pace.remaining_days > 0">. À ce jour, on en attendait {{ pace.target_to_date | money:0 }}
+                    ({{ pace.ahead >= 0 ? 'en avance de ' : 'en retard de ' }}{{ (pace.ahead >= 0 ? pace.ahead : -pace.ahead) | money:0 }})</span>.
+            </p>
+
+            <p *ngIf="pace.reached" class="bk-plan-advice is-ok">
+                <i class="fas fa-check-circle" aria-hidden="true"></i> Objectif atteint.
+            </p>
+            <div *ngIf="!pace.reached && !follow.frozen && pace.remaining_days > 0" class="bk-plan-advice">
+                <p><strong>Il reste {{ pace.remaining | money:0 }} {{ currency }} à faire</strong> en {{ pace.remaining_days }} jours
+                    ({{ pace.remaining_open_days }} jours d'ouverture).</p>
+                <ul>
+                    <li *ngIf="pace.per_open_day !== null"><strong>{{ pace.per_open_day | money:0 }} {{ currency }} par jour d'ouverture</strong> ;</li>
+                    <li><strong>{{ pace.sales_left | money:0 }} ventes de plus</strong> au panier de {{ pace.basket | money:0 }}.</li>
+                </ul>
+            </div>
+            <p *ngIf="!pace.reached && (follow.frozen || pace.remaining_days === 0)" class="bk-plan-advice is-warn">
+                Objectif non atteint : il manquait {{ pace.remaining | money:0 }} {{ currency }}.
+            </p>
+        </div>
+    </section>
+
+    <div class="bk-plan-grid">
+        <div class="bk-plan-col">
+
+            <!-- Prévu et réalisé -->
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Prévu et réalisé</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table bk-plan-compare">
+                            <caption class="sr-only">Chiffres prévus et réalisés du mois</caption>
+                            <thead>
+                                <tr><th scope="col"><span class="sr-only">Chiffre</span></th><th scope="col">Prévu</th><th scope="col">Réalisé</th><th scope="col">Écart</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let row of rows" [class.is-total]="row.label === 'Résultat avant impôts'">
+                                    <th scope="row">{{ row.label }}</th>
+                                    <td>{{ row.planned | money:row.digits }}</td>
+                                    <td>{{ row.actual | money:row.digits }}</td>
+                                    <td [ngClass]="verdict(row)">{{ gap(row) > 0 ? '+' : '' }}{{ gap(row) | money:row.digits }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="bk-plan-hint" *ngIf="follow.actual.estimated_cost_share > 0">
+                        {{ follow.actual.estimated_cost_share }} % du coût des marchandises est estimé avec le prix de revient actuel (ventes d'avant le suivi du coût).
+                    </p>
+                </div>
+            </section>
+
+            <!-- Objectifs par article -->
+            <section class="card bk-plan-card" *ngIf="follow.products.length">
+                <div class="card-body">
+                    <h3>Objectifs par article</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Pièces visées et vendues par article</caption>
+                            <thead><tr><th scope="col">Article</th><th scope="col" class="text-right">Objectif</th><th scope="col" class="text-right">Vendu</th><th scope="col" class="text-right">Atteint</th></tr></thead>
+                            <tbody>
+                                <tr *ngFor="let product of follow.products">
+                                    <th scope="row">{{ product.name }}</th>
+                                    <td class="text-right">{{ product.target | money:0 }}</td>
+                                    <td class="text-right">{{ product.actual | money:0 }}</td>
+                                    <td class="text-right"><span class="bk-badge" [class.is-ok]="product.percent >= 100" [class.is-bad]="product.percent < 100">
+                                        {{ product.percent !== null ? (product.percent | money:0) + ' %' : '—' }}</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Promotions -->
+            <section class="card bk-plan-card" *ngIf="follow.promotions.length">
+                <div class="card-body">
+                    <h3>Promotions du mois</h3>
+                    <ul class="bk-plan-push">
+                        <li *ngFor="let promotion of follow.promotions">
+                            <span><strong>{{ promotion.name }}</strong>
+                                <small class="text-muted" *ngIf="promotion.from"> · du {{ promotion.from }} au {{ promotion.to }}</small></span>
+                            <span>{{ promotion.budget | money:0 }} {{ currency }}</span>
+                        </li>
+                    </ul>
+                    <p class="bk-plan-hint">Leur budget est compté dans la publicité prévue.</p>
+                </div>
+            </section>
+
+            <!-- Dépenses -->
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Dépenses par catégorie</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Dépenses prévues et réelles par catégorie</caption>
+                            <thead>
+                                <tr><th scope="col">Catégorie</th><th scope="col" class="text-right">Prévu</th><th scope="col" class="text-right">Réel</th><th scope="col"><span class="sr-only">État</span></th></tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let expense of follow.expenses">
+                                    <th scope="row">{{ expense.name }}</th>
+                                    <td class="text-right">{{ expense.planned | money:0 }}</td>
+                                    <td class="text-right">{{ expense.actual !== null ? (expense.actual | money:0) : '—' }}</td>
+                                    <td><span *ngIf="expense.over" class="bk-badge is-bad">Budget dépassé</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="bk-plan-hint">Les achats de marchandises et les transferts entre caisses ne sont pas des dépenses du mois.</p>
+                </div>
+            </section>
+
+        </div>
+        <div class="bk-plan-col">
+
+            <!-- Semaines -->
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Semaine par semaine</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Objectif et ventes de chaque semaine du mois</caption>
+                            <thead>
+                                <tr><th scope="col">Semaine</th><th scope="col" class="text-right">Objectif</th><th scope="col" class="text-right">Réalisé</th><th scope="col"><span class="sr-only">État</span></th></tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let week of follow.weeks">
+                                    <th scope="row">{{ week.label }}</th>
+                                    <td class="text-right">{{ week.target !== null ? (week.target | money:0) : '—' }}</td>
+                                    <td class="text-right">{{ week.revenue | money:0 }}</td>
+                                    <td>
+                                        <span *ngIf="week.status === 'current'" class="bk-badge is-warn">En cours</span>
+                                        <span *ngIf="week.status === 'future'" class="bk-badge is-off">À venir</span>
+                                        <span *ngIf="week.status === 'past' && week.target !== null"
+                                            class="bk-badge" [class.is-ok]="week.revenue >= week.target" [class.is-bad]="week.revenue < week.target">
+                                            {{ week.revenue >= week.target ? 'Objectif atteint' : 'Sous l\'objectif' }}</span>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="bk-plan-hint">L'objectif du mois est réparti selon le nombre de jours de chaque semaine.</p>
+                </div>
+            </section>
+
+            <!-- Vendeurs -->
+            <section class="card bk-plan-card" *ngIf="follow.sellers.length">
+                <div class="card-body">
+                    <h3>Par vendeur</h3>
+                    <div class="table-responsive">
+                        <table class="table bk-plan-table">
+                            <caption class="sr-only">Objectif et ventes de chaque vendeur</caption>
+                            <thead>
+                                <tr><th scope="col">Vendeur</th><th scope="col" class="text-right">Objectif</th><th scope="col" class="text-right">Réalisé</th><th scope="col" class="text-right">Atteint</th></tr>
+                            </thead>
+                            <tbody>
+                                <tr *ngFor="let seller of follow.sellers">
+                                    <th scope="row">{{ seller.name }}<small class="text-muted d-block">{{ seller.sales_count | money:0 }} ventes</small></th>
+                                    <td class="text-right">{{ seller.target !== null ? (seller.target | money:0) : '—' }}</td>
+                                    <td class="text-right">{{ seller.revenue | money:0 }}</td>
+                                    <td class="text-right">{{ seller.percent !== null ? (seller.percent | money:0) + ' %' : '—' }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Bilan -->
+            <section class="card bk-plan-card">
+                <div class="card-body">
+                    <h3>Bilan du mois</h3>
+                    <p class="bk-plan-hint">Qu'est-ce qui a été réalisé ? Quels produits ont bien marché ? Quelles dépenses ont dépassé le budget ? Pourquoi
+                        l'objectif a-t-il été atteint ou non ?</p>
+                    <app-demo-notice></app-demo-notice>
+                    <div class="bk-plan-field">
+                        <label for="review-why">Pourquoi ces résultats ?</label>
+                        <textarea id="review-why" rows="4" class="form-control" maxlength="4000" [(ngModel)]="notes.why" [disabled]="!editable"></textarea>
+                    </div>
+                    <div class="bk-plan-field">
+                        <label for="review-corrections">Corrections à appliquer le mois suivant</label>
+                        <textarea id="review-corrections" rows="4" class="form-control" maxlength="4000" [(ngModel)]="notes.corrections" [disabled]="!editable"></textarea>
+                        <small class="bk-plan-hint">Elles s'afficheront en haut du plan du mois suivant.</small>
+                    </div>
+
+                    <p *ngIf="!follow.saved" class="bk-plan-hint">Enregistrez d'abord le plan de ce mois pour pouvoir y ajouter un bilan et le clôturer.</p>
+
+                    <div class="bk-plan-actions bk-demo-locked">
+                        <button type="button" class="btn btn-outline-primary" *ngIf="editable" [disabled]="saving" (click)="saveNotes()">
+                            <i class="fas fa-save" aria-hidden="true"></i> Enregistrer les notes
+                        </button>
+                        <button type="button" class="btn btn-primary" *ngIf="follow.can_close" [disabled]="saving" (click)="close()">
+                            <i class="fas fa-lock" aria-hidden="true"></i> Clôturer le mois
+                        </button>
+                        <button type="button" class="btn btn-outline-secondary" *ngIf="follow.closed" [disabled]="saving" (click)="reopen()">
+                            <i class="fas fa-lock-open" aria-hidden="true"></i> Rouvrir le mois
+                        </button>
+                    </div>
+                    <div class="bk-plan-actions" *ngIf="follow.closed">
+                        <button type="button" class="btn btn-primary" (click)="next.emit()">
+                            Préparer le mois suivant <i class="fas fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+        </div>
+    </div>
+
+</ng-container>

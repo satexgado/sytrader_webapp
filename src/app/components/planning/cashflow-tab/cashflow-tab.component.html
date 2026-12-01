@@ -1,0 +1,80 @@
+<section class="card bk-plan-card">
+    <div class="card-body">
+        <h3>Trésorerie de départ</h3>
+        <div class="bk-plan-two">
+            <div class="bk-plan-field">
+                <label for="cash-opening">Argent en caisse au début du mois ({{ currency }})</label>
+                <input id="cash-opening" type="number" class="form-control" [(ngModel)]="draft.opening_cash" (ngModelChange)="changed.emit()"
+                    [disabled]="readonly" placeholder="0">
+                <small class="bk-plan-hint">
+                    Solde actuel des caisses : <strong>{{ cashHint | money:0 }}</strong>.
+                    <button type="button" class="bk-plan-link" *ngIf="!readonly && draft.opening_cash != cashHint" (click)="useCashHint()">Utiliser ce solde</button>
+                </small>
+            </div>
+            <div class="bk-plan-field">
+                <label for="cash-minimum">Trésorerie minimale à conserver ({{ currency }})</label>
+                <input id="cash-minimum" type="number" min="0" class="form-control" [(ngModel)]="draft.min_cash" (ngModelChange)="changed.emit()"
+                    [disabled]="readonly" placeholder="0">
+                <small class="bk-plan-hint">Une alerte s'affiche dès que la caisse passe sous ce montant.</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<app-load-error [service]="loadState"></app-load-error>
+<app-loading *ngIf="loading && !cash"></app-loading>
+
+<ng-container *ngIf="cash">
+
+    <p *ngIf="cash.first_below_minimum" class="bk-plan-advice is-bad" role="alert">
+        <i class="fas fa-exclamation-triangle" aria-hidden="true"></i>
+        La caisse passe sous le minimum dès <strong>{{ cash.first_below_minimum }}</strong> : prévoyez des liquidités ou décalez des dépenses.
+    </p>
+
+    <section class="card bk-plan-card">
+        <div class="card-body">
+            <h3>Trésorerie sur six mois</h3>
+            <p class="bk-plan-hint">Mois passés : l'argent réellement entré et sorti. Mois en cours et suivants : le plan du mois, ou à défaut le plan
+                de départ reconduit (« Estimation »). Le résultat d'un mois et son argent en caisse ne sont pas la même chose : une vente à crédit
+                compte dans le résultat, pas dans la caisse, et un achat de stock sort de la caisse sans changer le résultat.</p>
+            <p *ngIf="!saved" class="bk-plan-hint">Le premier mois suit les hypothèses saisies, même non enregistrées.</p>
+
+            <div class="table-responsive">
+                <table class="table bk-plan-table">
+                    <caption class="sr-only">Trésorerie mois par mois en {{ currency }}</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Mois</th>
+                            <th scope="col" class="text-right">Encaissements</th>
+                            <th scope="col" class="text-right">Décaissements</th>
+                            <th scope="col" class="text-right">Solde du mois</th>
+                            <th scope="col" class="text-right">Trésorerie cumulée</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let row of cash.months" [class.is-below]="row.below_minimum">
+                            <th scope="row">
+                                {{ row.label }}
+                                <span class="bk-badge" [class.is-ok]="row.type === 'actual'" [class.is-warn]="row.type === 'estimate'"
+                                    [class.is-off]="row.type === 'plan'">{{ typeLabels[row.type] }}</span>
+                            </th>
+                            <td class="text-right">{{ row.inflow | money:0 }}</td>
+                            <td class="text-right">{{ row.outflow | money:0 }}</td>
+                            <td class="text-right" [class.is-bad]="row.net < 0">{{ row.net | money:0 }}</td>
+                            <td class="text-right"><strong>{{ row.closing | money:0 }}</strong>
+                                <span *ngIf="row.below_minimum" class="bk-badge is-bad">Sous le minimum</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card bk-plan-card">
+        <div class="card-body">
+            <h3>Trésorerie de fin de mois selon le scénario</h3>
+            <app-plan-chart [labels]="labels" [lines]="lines" [minimum]="cash.min_cash" [description]="description"></app-plan-chart>
+        </div>
+    </section>
+
+</ng-container>

@@ -1,0 +1,93 @@
+<section class="card bk-plan-card">
+    <div class="card-body">
+        <h3>Trois façons de voir le mois</h3>
+        <p class="bk-plan-hint">Une bonne projection ne donne pas un seul résultat. Le scénario réaliste est votre plan ; les deux autres en
+            sont des écarts, réglés plus bas. Les écarts de départ sont des hypothèses à vous de corriger.</p>
+
+        <div class="table-responsive">
+            <table class="table bk-plan-table bk-plan-compare">
+                <caption class="sr-only">Comparaison des trois scénarios du mois</caption>
+                <thead>
+                    <tr>
+                        <th scope="col"><span class="sr-only">Chiffre</span></th>
+                        <th scope="col" *ngFor="let column of columns" [class.is-plan]="column.key === 'realistic'">
+                            {{ column.label }}
+                            <small>{{ column.hint }}</small>
+                        </th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <th scope="row">Nombre de ventes</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].sales_count | money:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Panier moyen</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].basket | money:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Chiffre d'affaires</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].revenue | money:0 }} {{ currency }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Dépenses du mois</th>
+                        <td *ngFor="let column of columns">
+                            {{ figures.scenarios[column.key].variable_costs + figures.scenarios[column.key].operating_costs | money:0 }}
+                        </td>
+                    </tr>
+                    <tr class="is-total">
+                        <th scope="row">Résultat avant impôts</th>
+                        <td *ngFor="let column of columns" [class.is-bad]="figures.scenarios[column.key].result < 0">
+                            {{ figures.scenarios[column.key].result | money:0 }} {{ currency }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Seuil de rentabilité</th>
+                        <td *ngFor="let column of columns">
+                            {{ figures.scenarios[column.key].break_even !== null ? (figures.scenarios[column.key].break_even | money:0) : '—' }}
+                        </td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Part encaissée dans le mois</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].collection_rate | money:1 }} %</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Argent encaissé</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].cash.inflow | money:0 }}</td>
+                    </tr>
+                    <tr>
+                        <th scope="row">Argent sorti</th>
+                        <td *ngFor="let column of columns">{{ figures.scenarios[column.key].cash.outflow | money:0 }}</td>
+                    </tr>
+                    <tr class="is-total">
+                        <th scope="row">Solde de caisse du mois</th>
+                        <td *ngFor="let column of columns" [class.is-bad]="figures.scenarios[column.key].cash.net < 0">
+                            {{ figures.scenarios[column.key].cash.net | money:0 }} {{ currency }}
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<section class="card bk-plan-card">
+    <div class="card-body">
+        <h3>Régler les écarts autour du plan réaliste</h3>
+        <div class="bk-plan-variations">
+            <fieldset *ngFor="let name of ['prudent', 'optimistic']">
+                <legend>{{ name === 'prudent' ? 'Prudent' : 'Optimiste' }}</legend>
+                <div class="bk-plan-field" *ngFor="let lever of levers">
+                    <label [for]="name + '-' + lever.key">{{ lever.label }}</label>
+                    <div class="bk-plan-input">
+                        <input [id]="name + '-' + lever.key" type="number" step="1" class="form-control" [(ngModel)]="draft.variations[name][lever.key]"
+                            (ngModelChange)="changed.emit()" [disabled]="readonly">
+                        <span class="bk-plan-unit">{{ lever.unit }}</span>
+                    </div>
+                </div>
+            </fieldset>
+        </div>
+        <p class="bk-plan-hint">Un écart de −15 % sur le nombre de ventes retire 15 ventes sur 100. Un écart de −10 points sur la part encaissée
+            fait passer 90 % à 80 %.</p>
+    </div>
+</section>

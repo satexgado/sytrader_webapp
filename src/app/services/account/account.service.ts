@@ -179,6 +179,9 @@ export class AccountService extends BaseService {
         case 'dashboard':
           canContinue = true;
           break;
+        case 'planning':
+          canContinue = true;
+          break;
         case 'account':
           canContinue = true;
           break;

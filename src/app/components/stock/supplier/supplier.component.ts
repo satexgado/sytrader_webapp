@@ -125,7 +125,8 @@ export class SupplierComponent extends BaseComponent implements OnInit {
     this.forms.add = this.formBuilder.group({
       name: [null, Validators.required],
       country_id: [null, Validators.required],
-      phone: [null]
+      phone: [null],
+      delivery_days: [null, [Validators.min(0), Validators.max(365)]]
     });
 
     this.service.toggleModal('#modal__form');
@@ -168,7 +169,8 @@ export class SupplierComponent extends BaseComponent implements OnInit {
     this.forms.edit = this.formBuilder.group({
       name: [item?.name, Validators.required],
       country_id: [item?.country_id, Validators.required],
-      phone: [item?.phone]
+      phone: [item?.phone],
+      delivery_days: [item?.delivery_days, [Validators.min(0), Validators.max(365)]]
     });
 
     this.service.toggleModal('#modal__form');

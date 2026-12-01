@@ -101,6 +101,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
           ]
         },
         { name: 'Tableaux de bord', link: '/dashboard', icon: 'ti-bar-chart' },
+        { name: 'Planification', link: '/planning', icon: 'fas fa-bullseye' },
         { name: 'Utilisateurs', link: '/utilisateur', icon: 'ti-user' },
         {
           name: 'Réglages', icon: 'ti-settings', children: [

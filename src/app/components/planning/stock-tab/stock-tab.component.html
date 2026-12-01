@@ -1,0 +1,145 @@
+<section class="card bk-plan-card">
+    <div class="card-body">
+        <h3>Réglages des achats</h3>
+        <div class="bk-plan-three">
+            <div class="bk-plan-field">
+                <label for="stock-delay">Délai de livraison par défaut (jours)</label>
+                <input id="stock-delay" type="number" min="0" max="365" class="form-control" [(ngModel)]="draft.stock.delay_days"
+                    (ngModelChange)="changed.emit()" [disabled]="readonly">
+                <small class="bk-plan-hint">Pour les fournisseurs sans délai sur leur fiche.</small>
+            </div>
+            <div class="bk-plan-field">
+                <label for="stock-cover">Jours de ventes à couvrir par une commande</label>
+                <input id="stock-cover" type="number" min="1" max="365" class="form-control" [(ngModel)]="draft.stock.cover_days"
+                    (ngModelChange)="changed.emit()" [disabled]="readonly">
+                <small class="bk-plan-hint">En plus du délai : la commande doit tenir jusque-là.</small>
+            </div>
+            <div class="bk-plan-field">
+                <label for="stock-budget">Budget d'achats du mois ({{ currency }})</label>
+                <input id="stock-budget" type="number" min="0" class="form-control" [(ngModel)]="draft.hypotheses.purchases"
+                    (ngModelChange)="changed.emit()" [disabled]="readonly" placeholder="Aucun plafond">
+                <small class="bk-plan-hint">Les achats les plus urgents sont retenus jusqu'à ce montant. C'est aussi l'argent qui sort pour le stock dans la trésorerie.</small>
+            </div>
+        </div>
+    </div>
+</section>
+
+<app-load-error [service]="loadState"></app-load-error>
+<app-loading *ngIf="loading && !stock"></app-loading>
+
+<ng-container *ngIf="stock">
+
+    <dl class="bk-stat-tiles">
+        <div>
+            <dt>Articles à commander</dt>
+            <dd>{{ stock.summary.to_order | money:0 }}</dd>
+            <dd class="bk-plan-sub">{{ stock.summary.order_total | money:0 }} {{ currency }}</dd>
+        </div>
+        <div>
+            <dt>Retenus dans le budget</dt>
+            <dd>{{ stock.summary.included | money:0 }}<small>{{ stock.summary.postponed ? ' / ' + stock.summary.to_order : '' }}</small></dd>
+            <dd class="bk-plan-sub">{{ stock.summary.included_total | money:0 }} {{ currency }}<span *ngIf="stock.summary.budget !== null"> sur {{ stock.summary.budget | money:0 }}</span></dd>
+        </div>
+        <div>
+            <dt>Reportés (budget dépassé)</dt>
+            <dd [class.is-bad]="stock.summary.postponed > 0">{{ stock.summary.postponed | money:0 }}</dd>
+            <dd class="bk-plan-sub">{{ stock.summary.order_total - stock.summary.included_total | money:0 }} {{ currency }}</dd>
+        </div>
+        <div>
+            <dt>Argent immobilisé</dt>
+            <dd>{{ stock.summary.tied_total | money:0 }}<small>{{ currency }}</small></dd>
+            <dd class="bk-plan-sub">{{ stock.summary.slow + stock.summary.overstock }} articles qui dorment</dd>
+        </div>
+    </dl>
+
+    <section class="card bk-plan-card">
+        <div class="card-body">
+            <div class="bk-plan-card-head">
+                <h3>À commander</h3>
+                <button type="button" class="btn btn-outline-primary btn-sm" *ngIf="!readonly && toOrder.length" (click)="useOrderTotal()">
+                    Fixer le budget à {{ stock.summary.order_total | money:0 }} {{ currency }}
+                </button>
+            </div>
+            <p class="bk-plan-hint">Un article est à commander quand son stock descend sous « ventes par jour × délai + stock minimum ». La quantité couvre
+                le délai et les jours choisis, arrondie au carton. Les plus urgents passent en premier, puis les plus rentables.
+                Rythme calculé sur les 90 derniers jours (commandes en attente, payées, impayées et validées).</p>
+
+            <p *ngIf="!toOrder.length" class="bk-plan-advice is-ok">
+                <i class="fas fa-check-circle" aria-hidden="true"></i> Aucun article à commander pour le moment.
+            </p>
+
+            <div class="table-responsive" *ngIf="toOrder.length">
+                <table class="table bk-plan-table">
+                    <caption class="sr-only">Articles à commander, par ordre d'urgence</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Article</th>
+                            <th scope="col" class="text-right">Stock</th>
+                            <th scope="col" class="text-right">Ventes / jour</th>
+                            <th scope="col" class="text-right">Jours de stock</th>
+                            <th scope="col">Commander avant</th>
+                            <th scope="col" class="text-right">Quantité</th>
+                            <th scope="col" class="text-right">Coût ({{ currency }})</th>
+                            <th scope="col"><span class="sr-only">Budget</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of toOrder" [class.is-below]="item.order_now && item.included">
+                            <th scope="row">{{ item.name }}<small class="text-muted d-block" *ngIf="item.supplier">{{ item.supplier }} · {{ item.delay }} j</small></th>
+                            <td class="text-right">{{ item.stock | money:0 }}</td>
+                            <td class="text-right">{{ item.velocity !== null ? (item.velocity | money:2) : '—' }}</td>
+                            <td class="text-right">{{ item.cover_days !== null ? (item.cover_days | money:0) : '—' }}</td>
+                            <td><span class="bk-badge" [class.is-bad]="item.order_now" [class.is-off]="!item.order_now">{{ orderBy(item) }}</span></td>
+                            <td class="text-right">{{ item.cartons !== null ? item.cartons + ' carton' + (item.cartons > 1 ? 's' : '') : (item.quantity | money:0) }}
+                                <small class="text-muted d-block">{{ item.quantity | money:0 }} pièces</small></td>
+                            <td class="text-right">{{ item.cost !== null ? (item.cost | money:0) : '—' }}</td>
+                            <td><span class="bk-badge" [class.is-ok]="item.included" [class.is-warn]="!item.included">{{ item.included ? 'Retenu' : 'Reporté' }}</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <section class="card bk-plan-card">
+        <div class="card-body">
+            <h3>Argent immobilisé dans le stock</h3>
+            <p class="bk-plan-hint">Articles sans vente depuis 60 jours ou avec plus de 180 jours de stock : leur argent dort en rayon. Une promotion ou
+                une liquidation peut le faire revenir en caisse. L'argent immobilisé est le stock multiplié par le prix de revient.</p>
+
+            <p *ngIf="!idle.length" class="bk-plan-advice is-ok">
+                <i class="fas fa-check-circle" aria-hidden="true"></i> Aucun article ne dort en rayon.
+            </p>
+
+            <div class="table-responsive" *ngIf="idle.length">
+                <table class="table bk-plan-table">
+                    <caption class="sr-only">Articles qui ne se vendent plus ou en stock excessif</caption>
+                    <thead>
+                        <tr>
+                            <th scope="col">Article</th>
+                            <th scope="col" class="text-right">Stock</th>
+                            <th scope="col">Dernière vente</th>
+                            <th scope="col" class="text-right">Jours de stock</th>
+                            <th scope="col" class="text-right">Argent immobilisé ({{ currency }})</th>
+                            <th scope="col"><span class="sr-only">État</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr *ngFor="let item of idle">
+                            <th scope="row">{{ item.name }}</th>
+                            <td class="text-right">{{ item.stock | money:0 }}</td>
+                            <td>{{ item.last_sale ? 'il y a ' + item.days_since_sale + ' jours' : 'jamais vendu' }}</td>
+                            <td class="text-right">{{ item.cover_days !== null ? (item.cover_days | money:0) : '—' }}</td>
+                            <td class="text-right"><strong>{{ item.tied !== null ? (item.tied | money:0) : '—' }}</strong></td>
+                            <td>
+                                <span class="bk-badge is-bad" *ngIf="item.status === 'slow'">Ne se vend plus</span>
+                                <span class="bk-badge is-warn" *ngIf="item.status === 'overstock'">Trop de stock</span>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+</ng-container>

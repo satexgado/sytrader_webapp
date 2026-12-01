@@ -62,6 +62,7 @@
                                             class="text-primary fas fa-sort-alpha-up-alt"></i>
                                         </a>
                                     </th>
+                                    <th> DÉLAI </th>
                                     <th> DETTE </th>
                                     <th> ACTIONS </th>
                                 </tr>
@@ -76,6 +77,7 @@
                                         </ng-container>
                                         <ng-container *ngIf="!item?.phone">--</ng-container>
                                     </td>
+                                    <td>{{ item?.delivery_days !== null && item?.delivery_days !== undefined ? item.delivery_days + ' j' : '--' }}</td>
                                     <td>--</td>
                                     <td>
                                         <div class="dropdown dropup">
@@ -172,6 +174,15 @@
                                         </div>
                                     </div>
                                 </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Délai de livraison (jours)</label>
+                                        <input type="number" min="0" max="365" formControlName="delivery_days" class="form-control"
+                                            placeholder="Ex : 7">
+                                        <small class="text-muted">Sert à savoir quand commander. Vide : délai par défaut du plan.</small>
+                                    </div>
+                                </div>
                             </div>
                         </div>
 
@@ -225,6 +236,15 @@
                                             <input type="text" formControlName="phone" class="form-control"
                                                 placeholder="Ex : 771234567">
                                         </div>
+                                    </div>
+                                </div>
+
+                                <div class="col-md-4">
+                                    <div class="form-group">
+                                        <label>Délai de livraison (jours)</label>
+                                        <input type="number" min="0" max="365" formControlName="delivery_days" class="form-control"
+                                            placeholder="Ex : 7">
+                                        <small class="text-muted">Sert à savoir quand commander. Vide : délai par défaut du plan.</small>
                                     </div>
                                 </div>
                             </div>

@@ -62,6 +62,14 @@ const routes: Routes = [
   },
 
   {
+    path: 'planning',
+    loadChildren: () =>
+      import('./components/planning/planning.module').then((m) => m.PlanningModule),
+    canActivate: [authGuard],
+    data: { component: 'planning' },
+  },
+
+  {
     path: 'account',
     loadChildren: () =>
       import('./components/account/account.module').then(

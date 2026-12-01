@@ -4,6 +4,7 @@ import { FormBuilder, Validators, FormControl } from '@angular/forms';
 import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
 import { OrderService } from 'src/app/services/sales/order.service';
 import { UtilService } from 'src/app/services/config/util.service';
+import { SummaryBadge } from 'src/app/shared-module/summary-card/summary-card.component';
 
 declare var $: any;
 
@@ -14,6 +15,16 @@ declare var $: any;
 })
 export class OrderDetailsComponent extends BaseComponent implements OnInit {
 
+  /** Format de la date en tête de fiche : sans les secondes. */
+  readonly dateFormat = "d MMM y 'à' HH:mm";
+  /** Badge de chaque état de commande. */
+  readonly statusBadges: { [status: number]: SummaryBadge[] } = {
+    18: [{ text: 'En attente', tone: 'warn' }],
+    19: [{ text: 'Payé', tone: 'ok' }],
+    20: [{ text: 'Annulé', tone: 'mute' }],
+    21: [{ text: 'Impayé', tone: 'bad' }],
+    23: [{ text: 'Validée', tone: 'info' }],
+  };
   conversion_currency: any;
   selected_amount: number;
   debt_in_converted_currency: number = 0;
@@ -37,6 +48,51 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
 
   ngOnInit() {
     super.ngOnInit();
+  }
+
+  get customerName(): string {
+    const customer = this.service.single?.customer;
+
+    return [customer?.first_name, customer?.name].filter((part) => !!part).join(' ');
+  }
+
+  /** Le montant dû figure en tête pour l'administrateur et pour qui peut l'encaisser. */
+  get showDue(): boolean {
+    const order = this.service.single;
+
+    return Number(order?.remaining_debt) > 0 && order.status_id != 20 && (this.profile?.user_type_id == 1 || this.canCollect);
+  }
+
+  /**
+   * Mêmes comptes qu'ailleurs sur la page : l'administrateur (onglet « Paiements ») pour toute commande ni payée ni
+   * annulée, le validateur pour une commande validée (menu « Actions »).
+   */
+  get canCollect(): boolean {
+    const order = this.service.single;
+    const type = this.profile?.user_type_id;
+
+    return Number(order?.remaining_debt) > 0 && order.status_id != 19 && order.status_id != 20
+      && (type == 1 || (type == 2 && order.status_id == 23));
+  }
+
+  get discount(): number {
+    const order = this.service.single;
+
+    return this.rounded(Number(order?.fixed_amount) - Number(order?.final_amount)) || 0;
+  }
+
+  /** Déjà payé ; sans objet pour une commande annulée ou dont le reste dû n'est pas renseigné. */
+  get paid(): number | null {
+    const order = this.service.single;
+    if (!order || order.status_id == 20 || order.remaining_debt === null || order.remaining_debt === undefined) {
+      return null;
+    }
+
+    return this.rounded(Number(order.final_amount) - Number(order.remaining_debt));
+  }
+
+  private rounded(amount: number): number {
+    return Math.round(amount * 100) / 100;
   }
 
   printTicketBill(block: string, price = true) {

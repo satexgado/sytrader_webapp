@@ -40,6 +40,7 @@ import { DemoNoticeComponent } from './demo-notice/demo-notice.component';
 import { AuthLayoutComponent } from './auth-layout/auth-layout.component';
 import { LoadErrorComponent } from './load-error/load-error.component';
 import { CurrencySwitchComponent } from './currency-switch/currency-switch.component';
+import { SummaryCardComponent } from './summary-card/summary-card.component';
 import { internationalPhoneNumberPipe } from '../pipes/international-number.pipe';
 import { IsAuthorizedPipe } from '../pipes/is-authorized.pipe';
 import { SumPipe } from '../pipes/sum.pipe';
@@ -71,6 +72,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AuthLayoutComponent,
     LoadErrorComponent,
     CurrencySwitchComponent,
+    SummaryCardComponent,
     PaginationComponent,
     PaginationNoServiceComponent,
     AgePipe,
@@ -114,6 +116,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AuthLayoutComponent,
     LoadErrorComponent,
     CurrencySwitchComponent,
+    SummaryCardComponent,
     PaginationComponent,
     PaginationNoServiceComponent,
     AffectateurComponent,

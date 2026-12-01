@@ -1,5 +1,5 @@
 <app-header *ngIf="!service?.single?.id" title="Détails de la commande"></app-header>
-<app-header *ngIf="service?.single?.id" [title]="'Commande No #'+service?.single?.id "></app-header>
+<app-header *ngIf="service?.single?.id" [title]="'Commande n° ' + service?.single?.id"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -10,88 +10,30 @@
 <app-load-error [service]="service"></app-load-error>
 
         <div class="row" *ngIf="service?.single?.id">
-            {{ service.setPageTitle('Commande No '+service?.single?.id) }}
+            {{ service.setPageTitle('Commande n° ' + service?.single?.id) }}
             <!-- SERVICE INFOS -->
             <div class="col-12 bk-detail-side">
-                <div class="row">
-                    <div class="col-xl-12 col-lg-6">
-                        <div class="card  flex-lg-column flex-md-row ">
-                            <div class="text-center p-3 overlay-box "
-                                style="background-image: url(assets/images/default.PNG);">
-                                <div class="profile-photo">
-                                    <img src="assets/images/profile.png" width="100" class="img-fluid rounded-circle"
-                                        alt="">
-                                </div>
-                                <h3 class="mt-3 mb-1 text-white">
-                                    {{service?.single?.customer?.name}} {{service?.single?.customer?.first_name}}
-                                </h3>
-                                <p class="text-white mb-0">
-                                    Client
-                                </p>
-                            </div>
-                            <div class="card-body card-body  text-center border-bottom profile-bx pb-0">
-                                <p class="mb-2">
-                                    Le {{service?.single?.created_at | date:'medium'}} <br>
+                <app-summary-card [name]="customerName" [badges]="statusBadges[service?.single?.status_id]"
+                    [subtitle]="'Commande du ' + (service?.single?.created_at | date: dateFormat)"
+                    [phone]="service?.single?.customer?.phone" [address]="service?.single?.customer?.address">
 
-                                    <span *ngIf="service?.single?.status_id == 19">
-                                        <i class="text-success fas fa-check-circle mr-2"></i> Payé
-                                    </span>
+                    <a *ngIf="profile?.user_type_id == 1" class="bk-sum-link"
+                        [routerLink]="'/sales/customer/'+service?.single?.customer?.slug">
+                        Relevé du client <i class="fas fa-chevron-right" aria-hidden="true"></i>
+                    </a>
 
-                                    <span *ngIf="service?.single?.status_id == 21" class="text-danger">
-                                        Impayé
-                                    </span>
-
-                                    <span *ngIf="service?.single?.status_id == 18" class="text-warning">
-                                        En attente
-                                    </span>
-
-                                    <span *ngIf="service?.single?.status_id == 20" class="text-danger">
-                                        Annulé
-                                    </span>
-
-                                    <span *ngIf="service?.single?.status_id == 23" class="text-warning">
-                                        Validé et En attente de paiement
-                                    </span>
-
-                                    <!-- DEBT AMOUNT -->
-                                    <button
-                                        *ngIf="service?.single?.remaining_debt > 0 && service?.single?.status_id !=  20 && profile?.user_type_id == 1"
-                                        class="btn btn-light mr-2">
-                                        {{service?.single?.remaining_debt | money}}
-                                        {{service?.single?.currency?.symbol}}
-                                    </button>
-                                </p>
-                            </div>
-                            <div class="card-body  border-left">
-                                <div *ngIf="service?.single?.customer?.phone" class="d-flex mb-3 align-items-center">
-                                    <a class="contact-icon mr-3" href="tel:{{service?.single?.customer?.phone}}">
-                                        <i class="fa fa-phone"></i>
-                                    </a>
-                                    <span class="text-black">
-                                        {{service?.single?.customer?.phone}}
-                                    </span>
-                                </div>
-                                 <div *ngIf="service?.single?.customer?.address" class="d-flex mb-3 align-items-center">
-                                    <a class="contact-icon mr-3" href="tel:{{service?.single?.customer?.address}}">
-                                        <i class="fa fa-map-marker-alt"></i>
-                                    </a>
-                                    <span class="text-black">
-                                        {{service?.single?.customer?.address}}
-                                    </span>
-                                </div>
-                                <div *ngIf="profile?.user_type_id == 1"
-                                    class="row text-center mt-2 mt-md-4 border-top py-4 bg-light">
-                                    <div class="col text-center">
-                                        <a [routerLink]="'/sales/customer/'+service?.single?.customer?.slug"
-                                            class="btn btn-outline-primary">
-                                            Relevé du client
-                                        </a>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div summaryAside *ngIf="showDue" class="bk-sum-figure">
+                        <span>Reste à payer</span>
+                        <strong class="is-bad">{{ service?.single?.remaining_debt | money }} {{ service?.single?.currency?.symbol }}</strong>
+                        <button *ngIf="canCollect" type="button" class="btn btn-primary" (click)="initAddForm()">
+                            <i class="fas fa-money-bill-alt" aria-hidden="true"></i> Encaisser
+                        </button>
                     </div>
-                </div>
+                    <div summaryAside *ngIf="!showDue" class="bk-sum-figure">
+                        <span>Total</span>
+                        <strong>{{ service?.single?.final_amount | money }} {{ service?.single?.currency?.symbol }}</strong>
+                    </div>
+                </app-summary-card>
             </div>
             <!-- SERVICE DEPENDANCES -->
             <div class="col-12 bk-detail-main">
@@ -182,27 +124,25 @@
                                                     </div>
                                                 </div>
 
-                                                <div class="col-md-12 text-center">
-                                                    <button class="btn btn-light mr-2">
-                                                        TOTAL : {{service?.single?.final_amount | money}}
-                                                        {{service?.single?.currency?.symbol}}
-                                                    </button>
-
-                                                    <span
-                                                        *ngIf="service?.single?.final_amount < service?.single?.fixed_amount"
-                                                        class="mr-2 text-warning">
-                                                        <i class="fas fa-piggy-bank mr-2"></i>
-                                                        REMISE: {{(service?.single?.fixed_amount -
-                                                        service?.single?.final_amount) | money}}
-                                                        {{service?.single?.currency?.symbol}}
-                                                    </span>
-
-                                                    <button
-                                                        *ngIf="service?.single?.remaining_debt > 0 && service?.single?.status_id !=  20"
-                                                        class="btn btn-light text-danger mr-2">
-                                                        IMPAYE: {{service?.single?.remaining_debt | money}}
-                                                        {{service?.single?.currency?.symbol}}
-                                                    </button>
+                                                <div class="col-md-12">
+                                                    <dl class="bk-totals">
+                                                        <div>
+                                                            <dt>Total</dt>
+                                                            <dd>{{ service?.single?.final_amount | money }} {{ service?.single?.currency?.symbol }}</dd>
+                                                        </div>
+                                                        <div *ngIf="discount > 0">
+                                                            <dt>Remise</dt>
+                                                            <dd>{{ discount | money }} {{ service?.single?.currency?.symbol }}</dd>
+                                                        </div>
+                                                        <div *ngIf="paid !== null">
+                                                            <dt>Déjà payé</dt>
+                                                            <dd>{{ paid | money }} {{ service?.single?.currency?.symbol }}</dd>
+                                                        </div>
+                                                        <div *ngIf="service?.single?.remaining_debt > 0 && service?.single?.status_id != 20" class="is-due">
+                                                            <dt>Reste à payer</dt>
+                                                            <dd>{{ service?.single?.remaining_debt | money }} {{ service?.single?.currency?.symbol }}</dd>
+                                                        </div>
+                                                    </dl>
                                                 </div>
                                             </div>
                                         </div>

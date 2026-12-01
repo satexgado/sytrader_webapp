@@ -654,25 +654,60 @@ body[data-price-currency="GMD"] .bk-price-xof { display: none; }
 .bk-load-error { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; padding: 14px 16px; border: 1px solid #fecdca; border-radius: var(--bk-radius); background: #fef3f2; color: var(--bk-bad); }
 .bk-load-error p { margin: 0; }
 
-/* Fiches : bandeau compact au-dessus du contenu, au lieu d'une grande carte à gauche. */
-.content-body .bk-detail-side .card { flex-direction: row !important; flex-wrap: wrap; align-items: stretch; overflow: hidden; }
-.content-body .bk-detail-side .overlay-box { display: flex; flex: 1 1 260px; flex-direction: column; justify-content: center; align-items: flex-start; padding: 16px 20px !important; background: var(--bk-side) !important; text-align: left !important; }
-.content-body .bk-detail-side .overlay-box::after { display: none; }
-.content-body .bk-detail-side .overlay-box { height: auto; }
-/* Dans le bandeau en colonne, un bouton placé dans une colonne Bootstrap ne doit pas prendre toute la hauteur. */
-.content-body .bk-detail-side .overlay-box > .col-12 { flex: 0 0 auto; padding-left: 0; padding-right: 0; }
-.content-body .bk-detail-side .overlay-box img[src$="profile.png"] { display: none; }
-.content-body .bk-detail-side .overlay-box .profile-photo { margin: 0 0 6px; }
-.content-body .bk-detail-side .overlay-box .profile-photo img { width: 64px; border-radius: 8px; }
-.content-body .bk-detail-side .overlay-box h3 { margin: 0 0 2px !important; color: #fff !important; font-size: 20px; }
-.content-body .bk-detail-side .overlay-box p { margin: 0; color: var(--bk-side-text) !important; }
-.content-body .bk-detail-side .card > .card-body,
-.content-body .bk-detail-side .card > ul,
-.content-body .bk-detail-side .card > div:not(.overlay-box) { flex: 1 1 220px; margin: 0; padding: 14px 18px !important; border: 0 !important; }
-.content-body .bk-detail-side .card .row { margin-top: 0 !important; padding-top: 0 !important; padding-bottom: 0 !important; border: 0 !important; background: transparent !important; }
-/* Une adresse e-mail longue passe à la ligne au lieu d'élargir la page. */
-.content-body .bk-detail-side .d-flex { flex-wrap: wrap; }
-.content-body .bk-detail-side .d-flex > span { min-width: 0; overflow-wrap: anywhere; }
+/* Fiches (commande, client, article, personnel) : carte de résumé en tête de page. */
+.content-body .card.bk-sum { display: flex; flex-direction: row; flex-wrap: wrap; align-items: stretch; justify-content: space-between; gap: 16px 24px; height: auto; padding: 20px; }
+.bk-sum-main { display: flex; flex: 1 1 320px; gap: 16px; min-width: 0; }
+.bk-sum-picture { flex: 0 0 auto; width: 72px; height: 72px; border: 1px solid var(--bk-line); border-radius: 10px; object-fit: cover; }
+.bk-sum-text { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; }
+.bk-sum-title { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; }
+.bk-sum-title h2 { margin: 0; font-size: 21px; font-weight: 700; overflow-wrap: anywhere; }
+.bk-badge { padding: 3px 10px; border: 1px solid transparent; border-radius: 99px; font-size: 13px; font-weight: 600; line-height: 1.4; }
+.bk-badge.is-ok { border-color: #abefc6; background: #ecfdf3; color: var(--bk-ok); }
+.bk-badge.is-bad { border-color: #fecdca; background: #fef3f2; color: var(--bk-bad); }
+.bk-badge.is-warn { border-color: #fedf89; background: #fffaeb; color: var(--bk-warn); }
+.bk-badge.is-info { border-color: #b2ddff; background: #eff8ff; color: var(--bk-info); }
+.bk-badge.is-mute { border-color: #d0d5dd; background: #f2f4f7; color: var(--bk-text); }
+.content-body .bk-sum p { margin: 0; }
+.bk-sum-subtitle { color: var(--bk-mute); }
+.bk-sum-contacts { display: flex; flex-wrap: wrap; column-gap: 22px; margin: 0; padding: 0; list-style: none; }
+.bk-sum-contacts li { min-width: 0; }
+.bk-sum-contacts a, .bk-sum-contacts li > span { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; color: var(--bk-ink); overflow-wrap: anywhere; }
+.bk-sum-contacts a { color: var(--bk-blue); font-weight: 600; }
+.bk-sum-contacts i { color: var(--bk-mute); }
+.bk-sum-contacts a i { color: var(--bk-blue); }
+.bk-sum-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0; border: 0; background: transparent; color: var(--bk-blue); font-weight: 600; cursor: pointer; }
+.bk-sum-link i { font-size: 12px; }
+.bk-sum-costs { display: flex; flex-wrap: wrap; gap: 6px 28px; margin: 0; }
+.bk-sum-costs dt { color: var(--bk-mute); font-size: 13px; font-weight: 600; }
+.bk-sum-costs dd { margin: 0; color: var(--bk-ink); font-weight: 700; }
+/* À droite : le chiffre qui compte, puis son action. */
+.bk-sum-aside { display: flex; flex-direction: column; justify-content: center; }
+.bk-sum-aside:empty { display: none; }
+.bk-sum-figure { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
+.bk-sum-figure > span { color: var(--bk-mute); font-size: 13px; font-weight: 600; }
+.bk-sum-figure strong { color: var(--bk-ink); font-size: 26px; font-weight: 700; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.bk-sum-figure strong.is-bad { color: var(--bk-bad); }
+.bk-sum-figure strong.is-ok { color: var(--bk-ok); font-size: 19px; }
+.bk-sum-figure .btn { margin-top: 8px; min-width: 160px; }
+
+/* Totaux sous les articles d'une commande. */
+.bk-totals { max-width: 340px; margin: 0 0 0 auto; }
+.bk-totals > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 7px 4px; }
+.bk-totals dt { margin: 0; color: var(--bk-mute); font-weight: 600; }
+.bk-totals dd { margin: 0; color: var(--bk-ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bk-totals > .is-due { border-top: 1px solid var(--bk-line); }
+.bk-totals > .is-due dt, .bk-totals > .is-due dd { color: var(--bk-bad); font-size: 17px; }
+
+@media (max-width: 575.98px) {
+  .content-body .card.bk-sum { padding: 16px; }
+  .bk-sum-main { flex-basis: 100%; }
+  .bk-sum-aside { flex: 1 1 100%; padding-top: 14px; border-top: 1px solid var(--bk-line); }
+  .bk-sum-figure { align-items: stretch; text-align: left; }
+  .bk-sum-figure .btn { width: 100%; }
+  .bk-sum-picture { width: 56px; height: 56px; }
+  .bk-totals { max-width: none; }
+}
+
 /* Beaucoup de pages : la pagination passe à la ligne sur petit écran. */
 .pagination { flex-wrap: wrap; row-gap: 6px; }
 /* Coordonnées côte à côte : elles passent à la ligne quand la place manque. */

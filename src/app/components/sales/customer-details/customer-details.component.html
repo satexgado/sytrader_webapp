@@ -1,4 +1,4 @@
-<app-header title="Profil client"></app-header>
+<app-header title="Client"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -12,61 +12,22 @@
             {{ service.setPageTitle(service?.single?.first_name +' '+ service?.single?.name) }}
             <!-- SERVICE INFOS -->
             <div class="col-12 bk-detail-side">
-                <div class="row">
-                    <div class="col-xl-12 col-lg-6">
-                        <div class="card  flex-lg-column flex-md-row ">
-                            <div class="text-center p-3 overlay-box "
-                                style="background-image: url(assets/images/default.PNG);">
-                                <div class="profile-photo">
-                                    <img src="assets/images/profile.png" width="100" class="img-fluid rounded-circle"
-                                        alt="">
-                                </div>
-                                <h3 class="mt-3 mb-1 text-white">
-                                    {{service?.single?.first_name+' '+service?.single?.name}}
-                                </h3>
-                                <p class="text-white mb-0">
-                                    Client
-                                </p>
-                            </div>
-                            <div class="card-body card-body  text-center border-bottom profile-bx pb-0">
-                                <p class="mb-4">Ajouté depuis le, {{service?.single?.created_at | date}}</p>
-                            </div>
-                            <div class="card-body  border-left">
+                <app-summary-card [name]="service?.single?.first_name + ' ' + service?.single?.name"
+                    [subtitle]="'Client depuis le ' + (service?.single?.created_at | date: 'd MMM y')"
+                    [phone]="service?.single?.phone" [address]="service?.single?.address">
 
-                                <div class="d-flex mb-3 align-items-center">
-                                    <a class="contact-icon mr-3" href="tel:{{service?.single?.phone}}">
-                                        <i class="fa fa-phone"></i>
-                                    </a>
-                                    <span class="text-black">
-                                        {{service?.single?.phone}}
-                                    </span>
-                                </div>
-                                <div *ngIf="service?.single?.address" class="d-flex mb-3 align-items-center">
-                                    <a class="contact-icon mr-3">
-                                        <i class="fas fa-map-marker-alt" aria-hidden="true"></i>
-                                    </a>
-                                    <span class="text-black">
-                                        {{service?.single?.address}}
-                                    </span>
-                                </div>
-                                <div *ngIf="service?.single?.total_debts > 0" class="row text-center mt-2 mt-md-4">
-                                    <div class="col-12 border-top py-2 bg-light">
-                                        <span [ngClass]="{'text-danger': true}">
-                                            {{service?.single?.total_debts | money}}
-                                            {{service?.single?.currency?.symbol}}
-                                        </span> <br>
-                                        d'impayés
-                                    </div>
-                                    <div class="col-12 mt-3">
-                                        <button (click)="initAddForm()" class="btn btn-warning">
-                                            Initier un paiement
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                    <div summaryAside *ngIf="service?.single?.total_debts > 0" class="bk-sum-figure">
+                        <span>Impayés</span>
+                        <strong class="is-bad">{{ service?.single?.total_debts | money }} {{ service?.single?.currency?.symbol }}</strong>
+                        <button type="button" class="btn btn-primary" (click)="initAddForm()">
+                            <i class="fas fa-money-bill-alt" aria-hidden="true"></i> Encaisser
+                        </button>
                     </div>
-                </div>
+                    <div summaryAside *ngIf="!(service?.single?.total_debts > 0)" class="bk-sum-figure">
+                        <span>Solde</span>
+                        <strong class="is-ok">Aucun impayé</strong>
+                    </div>
+                </app-summary-card>
             </div>
             <!-- SERVICE DEPENDANCES -->
             <div class="col-12 bk-detail-main">

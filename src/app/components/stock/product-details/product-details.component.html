@@ -13,79 +13,41 @@
             {{ service.setPageTitle(service?.single?.name) }}
             <!-- SERVICE INFOS -->
             <div class="col-12 bk-detail-side">
-                <div class="row">
-                    <div class="col-xl-12 col-lg-6">
-                        <div class="card  flex-lg-column flex-md-row ">
-                            <div class="text-center p-3 overlay-box "
-                                style="background-image: url(assets/images/default.PNG);">
-                                <div class="profile-photo">
-                                    <img width="50" *ngIf="service?.single?.image" class="img-fluid"
-                                        [src]="accountService.getApiFileLocation()+service?.single?.image?.url">
+                <app-summary-card [name]="service?.single?.name" [badges]="badges" [subtitle]="subtitle"
+                    [picture]="service?.single?.image ? accountService.getApiFileLocation() + service?.single?.image?.url : 'assets/images/no_image.jpg'">
 
-                                    <img width="50" *ngIf="!service?.single?.image" class="img-fluid"
-                                        src="assets/images/no_image.jpg">
-                                </div>
-                                <h3 class="mt-3 mb-1 text-white">
-                                    {{service?.single?.name}} 
-                                    {{service?.single?.archive ? '(Masqué)' : ''}}
-                                </h3>
-                                <p class="text-white mb-0">
-                                    {{service?.single?.category?.name}}
-                                </p>
-                                <div class="col-12 mt-3">
-                                    <a (click)="initArchive(service?.single?.id, 0);" data-toggle="modal"
-                                    data-target="#confirmArchiveModal" [class.btn-info]="service?.single?.archive" [class.btn-warning]="!service?.single?.archive" class="btn">
-                                        <ng-container *ngIf="service?.single?.archive">
-                                            <i class="ti-eye mr-2"></i> Exposer
-                                        </ng-container>
-                                        <ng-container *ngIf="!service?.single?.archive">
-                                            <i class="ti-shield mr-2"></i> Masquer
-                                        </ng-container>
-                                    </a>
-                                </div>
+                    <ng-container *ngIf="profile?.user_type_id == 1">
+                        <p class="bk-sum-line">Fournisseur : <b>{{ service?.single?.supplier?.name || 'Non renseigné' }}</b></p>
+                        <button type="button" class="bk-sum-link" [attr.aria-expanded]="showCosts" (click)="showCosts = !showCosts">
+                            Prix d'achat et de revient
+                            <i class="fas" [class.fa-chevron-down]="!showCosts" [class.fa-chevron-up]="showCosts" aria-hidden="true"></i>
+                        </button>
+                        <dl *ngIf="showCosts" class="bk-sum-costs">
+                            <div>
+                                <dt>Prix d'achat</dt>
+                                <dd>{{ service?.single?.buying_price | money }} {{ service?.single?.buying_currency?.symbol }}</dd>
                             </div>
-                            <div *ngIf="profile?.user_type_id == 1" data-toggle="collapse" data-target="#collapsePrice"
-                                class="card-body card-body  border-bottom profile-bx py-3 text-center handMe">
-                                Fournisseur: <br> <b>{{service?.single?.supplier?.name}}</b>
+                            <div>
+                                <dt>Prix de revient</dt>
+                                <dd>{{ service?.single?.cost_price | money }} {{ service?.single?.buying_currency?.symbol }}</dd>
                             </div>
-                            <div *ngIf="service?.single?.parent" data-toggle="collapse" data-target="#collapsePrice"
-                                class="card-body card-body  border-bottom profile-bx py-3 text-center handMe">
-                                Article parent: <br> <b>{{service?.single?.parent?.name}}</b>
-                            </div>
+                        </dl>
+                    </ng-container>
 
-                            <div class="collapse" id="collapsePrice">
-                                <div class="card-body card-body border-bottom profile-bx py-3">
-                                    Prix d'achat: <b>
-                                        {{service?.single?.buying_price | money}}
-                                        {{service?.single?.buying_currency?.symbol }}
-                                    </b>
-                                </div>
-                                <div class="card-body card-body border-bottom profile-bx py-3">
-                                    Prix de revient: <b>
-                                        {{service?.single?.cost_price | money}}
-                                        {{service?.single?.buying_currency?.symbol }}
-                                    </b>
-                                </div>
-                            </div>
-                            <div class="card-body card-body border-bottom profile-bx py-3 text-center">
-
-                                <span [ngClass]="{
-                                    'text-success': service?.single.stock > service?.single.stock_treshold, 
-                                    'text-danger': service?.single.stock < service?.single.stock_treshold}">
-                                    {{(service?.single?.stock | packageQuantity:
-                                    service?.single?.article_per_package) | money }} cartons en stock
-                                </span>
-                            </div>
-                            <div class="card-body card-body border-bottom profile-bx py-3 text-center">
-                                <span [ngClass]="{
-                                    'text-info': service?.single.stock > service?.single.stock_treshold, 
-                                    'text-danger': service?.single.stock < service?.single.stock_treshold}">
-                                    {{service?.single?.stock || 0 }} pièces au total
-                                </span>
-                            </div>
-                        </div>
+                    <div summaryAside class="bk-sum-figure">
+                        <span>En stock</span>
+                        <ng-container *ngIf="service?.single?.article_per_package > 0">
+                            <strong [class.is-bad]="isLow">{{ service?.single?.stock | packageQuantity: service?.single?.article_per_package | number: '1.0-1': 'fr' }} cartons</strong>
+                            <span>{{ service?.single?.stock || 0 }} pièces</span>
+                        </ng-container>
+                        <strong *ngIf="!(service?.single?.article_per_package > 0)" [class.is-bad]="isLow">{{ service?.single?.stock || 0 }} pièces</strong>
+                        <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#confirmArchiveModal"
+                            (click)="initArchive(service?.single?.id, 0)">
+                            <i [class]="service?.single?.archive ? 'ti-eye' : 'ti-shield'" aria-hidden="true"></i>
+                            {{ service?.single?.archive ? 'Exposer' : 'Masquer' }}
+                        </button>
                     </div>
-                </div>
+                </app-summary-card>
             </div>
             <!-- SERVICE DEPENDANCES -->
             <div class="col-12 bk-detail-main">
@@ -334,7 +296,7 @@
                                                                                 </td>
                                                                                 <td class="handMe" >
                                                                                     <a [routerLink]="'/sales/customer/'+item?.order?.customer?.slug">
-                                                                                        {{item?.order?.customer?.name}} {{item?.order?.customer?.first_name}}
+                                                                                        {{item?.order?.customer?.first_name}} {{item?.order?.customer?.name}}
                                                                                     </a>
                                                                                 </td>
                                                                                 <td>

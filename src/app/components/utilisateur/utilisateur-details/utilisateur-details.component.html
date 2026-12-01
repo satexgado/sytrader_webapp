@@ -13,40 +13,9 @@
       {{ service.setPageTitle(service?.single?.first_name + ' ' + service?.single?.name) }}
       <!-- RÉSUMÉ -->
       <div class="col-12 bk-detail-side">
-        <div class="row">
-          <div class="col-xl-12 col-lg-6">
-            <div class="card  flex-lg-column flex-md-row ">
-              <div class="text-center p-3 overlay-box " style="background-image: url(assets/images/default.PNG);">
-                <div class="profile-photo">
-                  <img src="assets/images/profile.png" width="100" class="img-fluid rounded-circle" alt="">
-                </div>
-                <h3 class="mt-3 mb-1 text-white">
-                  {{service?.single?.first_name}} {{service?.single?.name}}
-                </h3>
-                <p class="text-white mb-0">
-                  {{service?.single?.user_type?.name}}
-                  <span *ngIf="service?.single?.compte?.etat">{{ ' - ' + service?.single?.compte?.etat?.name }}</span>
-                </p>
-              </div>
-              <div class="card-body text-center border-bottom profile-bx pb-0">
-                <p class="mb-4">Présent depuis le, {{service?.single?.created_at | date:'mediumDate'}}</p>
-              </div>
-              <div class="card-body border-left">
-                <div *ngIf="service?.single?.phone" class="d-flex mb-3 align-items-center">
-                  <a class="contact-icon mr-3" href="tel:{{service?.single?.phone}}" aria-label="Appeler">
-                    <i class="fa fa-phone" aria-hidden="true"></i>
-                  </a>
-                  <span class="text-black">{{service?.single?.phone}}</span>
-                </div>
-                <div *ngIf="service?.single?.compte?.email" class="d-flex mb-3 align-items-center">
-                  <a class="contact-icon mr-3" href="mailto:{{service?.single?.compte?.email}}"
-                    aria-label="Envoyer un e-mail"><i class="ti-email" aria-hidden="true"></i></a>
-                  <span class="text-black">{{service?.single?.compte?.email}}</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
+        <app-summary-card [name]="service?.single?.first_name + ' ' + service?.single?.name" [badges]="badges"
+          [subtitle]="(service?.single?.user_type?.name || 'Personnel') + ' · dans l\'équipe depuis le ' + (service?.single?.created_at | date: 'd MMM y')"
+          [phone]="service?.single?.phone" [email]="service?.single?.compte?.email"></app-summary-card>
       </div>
       <!-- INFORMATIONS -->
       <div class="col-12 bk-detail-main">

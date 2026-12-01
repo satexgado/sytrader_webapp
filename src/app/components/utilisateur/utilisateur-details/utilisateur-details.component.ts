@@ -3,6 +3,7 @@ import { ActivatedRoute } from '@angular/router';
 import { FormBuilder } from '@angular/forms';
 import { Component, OnInit } from '@angular/core';
 import { UserService } from 'src/app/services/account/user.service';
+import { SummaryBadge } from 'src/app/shared-module/summary-card/summary-card.component';
 
 @Component({
   selector: 'app-utilisateur-details',
@@ -27,6 +28,13 @@ export class UtilisateurDetailsComponent  extends BaseComponent implements OnIni
 
   ngOnInit() {
     super.ngOnInit();
+  }
+
+  /** État du compte (Actif, Inactif, Suspendu…), quand le membre en a un. */
+  get badges(): SummaryBadge[] {
+    const state: string = this.service.single?.compte?.etat?.name;
+
+    return state ? [{ text: state, tone: state === 'Actif' ? 'ok' : 'warn' }] : [];
   }
 
 }

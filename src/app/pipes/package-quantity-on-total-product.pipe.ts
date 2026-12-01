@@ -10,9 +10,8 @@ export class packageQuantityOnTotalProductPipe implements PipeTransform {
     }
 
     transform(total_product: number, product_per_package: number): any {
-        let result: number = 0; 
-        result = total_product / product_per_package;
-        return result.toFixed(2);
+        // Des cartons entiers : une pièce de plus ne fait pas un demi-carton.
+        return product_per_package > 0 ? Math.floor((total_product || 0) / product_per_package) : 0;
     }
 
 }

@@ -93,6 +93,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
             { name: 'Stock', link: '/dashboard/stock' },
           ]
         },
+        { name: 'Statistiques (test)', link: '/statistiques', icon: 'fas fa-chart-pie' },
         { name: 'Utilisateurs', link: '/utilisateur', icon: 'ti-user' },
         {
           name: 'Réglages', icon: 'ti-settings', children: [

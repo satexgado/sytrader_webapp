@@ -1,0 +1,56 @@
+<section class="card bk-stats-card">
+  <div class="card-body">
+    <div class="bk-stats-head">
+      <div>
+        <h2>{{ heading }}</h2>
+        <p>{{ subtitle }}</p>
+      </div>
+      <div class="bk-stats-tools">
+        <label>Afficher en
+          <select class="form-control form-control-sm" #kind (change)="show(kind.value)">
+            <option *ngFor="let item of kinds" [value]="item.value" [selected]="item.value === (chosenType || chartType)">{{ item.label }}</option>
+          </select>
+        </label>
+        <button type="button" class="btn btn-outline-secondary" (click)="saveCsv()" title="Télécharger les chiffres (CSV)">
+          <i class="fas fa-file-csv" aria-hidden="true"></i> CSV
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="saveImage()" title="Télécharger le graphique (image)">
+          <i class="fas fa-download" aria-hidden="true"></i> Image
+        </button>
+        <button type="button" class="btn btn-outline-secondary" (click)="print()">
+          <i class="fas fa-print" aria-hidden="true"></i> Imprimer
+        </button>
+      </div>
+    </div>
+
+    <dl class="bk-stat-tiles">
+      <div>
+        <dt>{{ limited ? 'Total affiché' : 'Total' }}</dt>
+        <dd>{{ format(tiles.total) }}<small>{{ unit }}</small></dd>
+      </div>
+      <div>
+        <dt>Valeur max</dt>
+        <dd>{{ format(tiles.max) }}<small>{{ unit }}</small></dd>
+      </div>
+      <div>
+        <dt>Moyenne / catégorie</dt>
+        <dd>{{ format(tiles.average, result.unit === 'money' ? 0 : 1) }}<small>{{ unit }}</small></dd>
+      </div>
+      <div>
+        <dt>Catégories</dt>
+        <dd>{{ tiles.categories }}</dd>
+      </div>
+    </dl>
+
+    <ul *ngIf="result.series.length > 1" class="bk-legend">
+      <li *ngFor="let series of result.series; let i = index">
+        <span class="bk-legend-dot" [style.background]="series.color" aria-hidden="true"></span>
+        {{ series.label }} : <strong>{{ format(totals[i]) }}{{ unit }}</strong>
+      </li>
+    </ul>
+
+    <div class="bk-stats-chart" [style.height.px]="height">
+      <canvas #canvas role="img" [attr.aria-label]="heading + ' : ' + subtitle"></canvas>
+    </div>
+  </div>
+</section>

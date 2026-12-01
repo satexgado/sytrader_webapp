@@ -1,0 +1,145 @@
+<div class="bk-set">
+
+  <label class="bk-set-field">Métrique *
+    <select class="form-control" name="metric" (change)="setMetric($event.target.value)">
+      <option value="" disabled [selected]="!draft.metric">Choisir une métrique</option>
+      <option *ngFor="let item of catalog.metrics" [value]="item.key" [selected]="item.key === draft.metric">{{ item.label }}</option>
+    </select>
+  </label>
+
+  <label class="bk-set-field">Dimension *
+    <select class="form-control" name="dimension" [disabled]="!metric" (change)="setDimension($event.target.value)">
+      <option value="" disabled [selected]="!draft.dimension">{{ metric ? 'Choisir une dimension' : "Choisissez d'abord une métrique" }}</option>
+      <option *ngFor="let key of metric?.dimensions" [value]="key" [selected]="key === draft.dimension">{{ catalog.dimensions[key] }}</option>
+    </select>
+  </label>
+
+  <div class="bk-set-field" role="group" aria-label="Type de graphique">
+    <span>Type de graphique</span>
+    <div class="bk-tabs bk-tabs-three">
+      <button type="button" *ngFor="let item of kinds" [class.is-active]="draft.chartType === item.value"
+        [attr.aria-pressed]="draft.chartType === item.value" (click)="setType(item.value)">{{ item.label }}</button>
+    </div>
+  </div>
+
+  <h3 class="bk-set-title">Séries <span class="bk-report-count">{{ draft.series.length }}</span></h3>
+  <p class="bk-set-help">Chaque série ajoute au graphique des barres ou une courbe, avec sa couleur et ses filtres.</p>
+
+  <section *ngFor="let series of draft.series; let i = index" class="bk-series">
+    <div class="bk-series-head">
+      <span class="bk-legend-dot" [style.background]="series.couleur" aria-hidden="true"></span>
+      <strong>{{ series.libelle || 'Série ' + (i + 1) }}</strong>
+      <button type="button" title="Dupliquer cette série" aria-label="Dupliquer cette série"
+        [disabled]="draft.series.length >= catalog.maxSeries" (click)="duplicate(series)"><i class="fas fa-clone" aria-hidden="true"></i></button>
+      <button type="button" *ngIf="draft.series.length > 1" class="is-danger" title="Supprimer cette série"
+        aria-label="Supprimer cette série" (click)="remove(i)"><i class="fas fa-trash" aria-hidden="true"></i></button>
+      <button type="button" class="bk-series-fold" [attr.aria-expanded]="series.open"
+        [attr.aria-label]="series.open ? 'Replier la série' : 'Déplier la série'" (click)="series.open = !series.open">
+        <i class="fas" [class.fa-chevron-up]="series.open" [class.fa-chevron-down]="!series.open" aria-hidden="true"></i>
+      </button>
+    </div>
+
+    <p *ngIf="!series.open" class="bk-series-summary">{{ summary(series) }}</p>
+    <p *ngIf="!series.open && dayWarning(series)" class="bk-set-error">{{ dayWarning(series) }}</p>
+
+    <div *ngIf="series.open" class="bk-series-body">
+      <label class="bk-set-field">Libellé
+        <input type="text" class="form-control" maxlength="100" [placeholder]="metric?.label || ''" [value]="series.libelle"
+          (input)="series.libelle = $event.target.value">
+      </label>
+
+      <div class="bk-set-field" role="group" aria-label="Couleur de la série">
+        <span>Couleur</span>
+        <div class="bk-swatches">
+          <button type="button" *ngFor="let color of colors(series)" [style.background]="color.value"
+            [class.is-active]="series.couleur === color.value" [attr.aria-pressed]="series.couleur === color.value"
+            [attr.aria-label]="color.name" [title]="color.name" (click)="series.couleur = color.value">
+            <i *ngIf="series.couleur === color.value" class="fas fa-check" aria-hidden="true"></i>
+          </button>
+        </div>
+      </div>
+
+      <label class="bk-set-field">Type
+        <select class="form-control" (change)="series.chartType = $event.target.value">
+          <option *ngFor="let item of kinds" [value]="item.value" [selected]="item.value === series.chartType">{{ item.label }}</option>
+        </select>
+      </label>
+
+      <div class="bk-set-row">
+        <label class="bk-set-field">Ordre
+          <select class="form-control" (change)="series.sort = $event.target.value">
+            <option value="" [selected]="!series.sort">Par nom ou date</option>
+            <option value="desc" [selected]="series.sort === 'desc'">Valeur décroissante</option>
+            <option value="asc" [selected]="series.sort === 'asc'">Valeur croissante</option>
+          </select>
+        </label>
+        <label class="bk-set-field bk-set-limit">Limiter à
+          <input type="number" class="form-control" min="1" max="100" placeholder="Tout" [value]="series.limit"
+            (input)="setLimit(series, $event.target.value)">
+        </label>
+      </div>
+
+      <div class="bk-filters-head">
+        <span>Filtres</span>
+        <button type="button" class="btn btn-outline-primary btn-sm" [disabled]="!metric || !filterChoices(series).length"
+          (click)="addFilter(series)"><i class="fas fa-plus" aria-hidden="true"></i> Ajouter un filtre</button>
+      </div>
+      <p *ngIf="!metric" class="bk-set-help">Choisissez une métrique pour filtrer.</p>
+
+      <div *ngFor="let filter of series.filters; let f = index; trackBy: trackByIndex" class="bk-filter">
+        <div class="bk-filter-head">
+          <select class="form-control" aria-label="Type de filtre" (change)="setFilterType(series, f, $event.target.value)">
+            <option *ngFor="let choice of filterChoices(series, filter)" [value]="choice.key" [selected]="choice.key === filter.type">{{ choice.label }}</option>
+          </select>
+          <button type="button" class="is-danger" title="Supprimer ce filtre" aria-label="Supprimer ce filtre"
+            (click)="removeFilter(series, f)"><i class="fas fa-trash" aria-hidden="true"></i></button>
+        </div>
+
+        <ng-container [ngSwitch]="kindOf(filter.type)">
+          <ng-container *ngSwitchCase="'period'">
+            <select class="form-control" aria-label="Période" (change)="filter.period = $event.target.value">
+              <option *ngFor="let option of options(filter.type)" [value]="option.value" [selected]="option.value === filter.period">{{ option.label }}</option>
+            </select>
+            <div *ngIf="filter.period === 'custom'" class="bk-set-row">
+              <label class="bk-set-field">Du
+                <input type="date" class="form-control" [value]="filter.from" (input)="filter.from = $event.target.value">
+              </label>
+              <label class="bk-set-field">Au
+                <input type="date" class="form-control" [value]="filter.to" (input)="filter.to = $event.target.value">
+              </label>
+            </div>
+          </ng-container>
+
+          <input *ngSwitchCase="'years'" type="text" class="form-control" aria-label="Années" placeholder="2025, 2026 ou 2023~2026"
+            [value]="filter.years" (input)="filter.years = $event.target.value">
+
+          <ng-container *ngSwitchDefault>
+            <input *ngIf="options(filter.type).length > 10" type="search" class="form-control" aria-label="Rechercher une valeur"
+              placeholder="Rechercher" [value]="filter.search" (input)="filter.search = $event.target.value">
+            <div class="bk-checks" role="group" [attr.aria-label]="labelOf(filter.type)">
+              <label *ngFor="let option of matching(filter)">
+                <input type="checkbox" [checked]="filter.chosen.indexOf(option.value) > -1" (change)="toggle(filter, option.value)">
+                <span>{{ option.label }}</span>
+              </label>
+              <p *ngIf="!matching(filter).length" class="bk-set-help">Aucune valeur.</p>
+            </div>
+          </ng-container>
+        </ng-container>
+
+        <p *ngIf="filterProblem(filter)" class="bk-set-error">{{ filterProblem(filter) }}</p>
+      </div>
+
+      <p *ngIf="dayWarning(series)" class="bk-set-error">{{ dayWarning(series) }}</p>
+    </div>
+  </section>
+
+  <button type="button" class="btn btn-outline-primary bk-set-add" [disabled]="draft.series.length >= catalog.maxSeries"
+    (click)="addSeries()"><i class="fas fa-plus" aria-hidden="true"></i> Ajouter une série</button>
+
+  <div class="bk-set-foot">
+    <p *ngIf="problem" class="bk-set-help" role="status">{{ problem }}</p>
+    <button type="button" class="btn btn-primary" [disabled]="!!problem" (click)="submit()">
+      <i class="fas fa-check" aria-hidden="true"></i> Valider
+    </button>
+  </div>
+</div>

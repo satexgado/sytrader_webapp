@@ -1,0 +1,48 @@
+<div class="bk-tabs" role="group" aria-label="Rapports à afficher">
+  <button type="button" [class.is-active]="view === 'default'" [attr.aria-pressed]="view === 'default'" (click)="show('default')">Par défaut</button>
+  <button type="button" [class.is-active]="view === 'mine'" [attr.aria-pressed]="view === 'mine'" (click)="show('mine')">Mes rapports</button>
+</div>
+
+<ng-container *ngIf="view === 'default'">
+  <p *ngIf="!groups.length" class="bk-report-none">Aucun rapport disponible.</p>
+
+  <details *ngFor="let group of groups" class="bk-report-group" open>
+    <summary>
+      <span>{{ group.label }}</span>
+      <span class="bk-report-count">{{ group.reports.length }}</span>
+    </summary>
+    <ul class="bk-report-list">
+      <li *ngFor="let report of group.reports; trackBy: trackById">
+        <button type="button" class="bk-report-run" [class.is-active]="report.id === activeId" (click)="chosen.emit(report)">
+          <strong>{{ report.name }}</strong>
+          <span *ngIf="report.description">{{ report.description }}</span>
+        </button>
+        <button type="button" class="bk-report-action" title="Personnaliser ce rapport"
+          [attr.aria-label]="'Personnaliser : ' + report.name" (click)="customised.emit(report)">
+          <i class="fas fa-pen" aria-hidden="true"></i>
+        </button>
+      </li>
+    </ul>
+  </details>
+</ng-container>
+
+<ng-container *ngIf="view === 'mine'">
+  <p class="bk-demo-note"><i class="fas fa-lock" aria-hidden="true"></i> L'enregistrement des rapports est fermé dans la démonstration.</p>
+  <p *ngIf="!reports?.mine?.length" class="bk-report-none">Vous n'avez pas encore enregistré de rapport.</p>
+
+  <ul class="bk-report-list bk-report-mine">
+    <li *ngFor="let report of reports?.mine; trackBy: trackById">
+      <button type="button" class="bk-report-run" [class.is-active]="report.id === activeId" (click)="chosen.emit(report)">
+        <strong>{{ report.name }}</strong>
+      </button>
+      <button type="button" class="bk-report-action" title="Personnaliser ce rapport"
+        [attr.aria-label]="'Personnaliser : ' + report.name" (click)="customised.emit(report)">
+        <i class="fas fa-pen" aria-hidden="true"></i>
+      </button>
+      <button type="button" class="bk-report-action is-danger bk-demo-locked" title="Supprimer"
+        [attr.aria-label]="'Supprimer : ' + report.name" (click)="removed.emit(report)">
+        <i class="fas fa-trash" aria-hidden="true"></i>
+      </button>
+    </li>
+  </ul>
+</ng-container>

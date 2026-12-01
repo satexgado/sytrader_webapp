@@ -1,0 +1,124 @@
+<app-header [title]="'Statistiques et Analyse'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<!-- MAIN CONTENT HERE -->
+<div class="content-body bk-stats">
+
+    <div class="container-fluid">
+
+        <app-load-error [service]="pageLoad"></app-load-error>
+        <app-loading *ngIf="loadingPage"></app-loading>
+
+        <ng-container *ngIf="!loadingPage && !pageLoad.loadError">
+
+            <div class="bk-stats-bar">
+                <h2>Rapports</h2>
+                <button type="button" class="btn btn-primary" (click)="openPicker()">
+                    <i class="fas fa-list" aria-hidden="true"></i> Choisir un rapport
+                </button>
+                <button type="button" class="btn btn-outline-primary" (click)="openSettings()">
+                    <i class="fas fa-sliders-h" aria-hidden="true"></i> Paramètres du graphique
+                </button>
+                <button type="button" *ngIf="result" class="btn btn-outline-primary bk-demo-locked" (click)="askSave()">
+                    <i class="fas fa-save" aria-hidden="true"></i> Enregistrer ce rapport
+                </button>
+                <app-currency-switch *ngIf="usesCurrency" label="Montants en" [value]="currency"
+                    (valueChange)="changeCurrency($event)"></app-currency-switch>
+            </div>
+
+            <section *ngIf="!report" class="card">
+                <div class="card-body bk-stats-state">
+                    <i class="fas fa-chart-bar" aria-hidden="true"></i>
+                    <h3>Aucune analyse encore</h3>
+                    <p>Ouvrez « Paramètres du graphique » ci-dessus, ou choisissez un rapport, puis cliquez sur Valider pour
+                        afficher un graphique.</p>
+                </div>
+            </section>
+
+            <app-load-error [service]="chartLoad"></app-load-error>
+
+            <div *ngIf="refusal" class="bk-load-error" role="alert">
+                <p><strong>Graphique refusé.</strong> {{ refusal }}</p>
+                <button type="button" class="btn btn-primary" (click)="openSettings()">Modifier les paramètres</button>
+            </div>
+
+            <section *ngIf="loadingChart" class="card">
+                <div class="card-body">
+                    <app-loading></app-loading>
+                </div>
+            </section>
+
+            <section *ngIf="result && isEmpty" class="card">
+                <div class="card-body bk-stats-state" role="status">
+                    <i class="fas fa-inbox" aria-hidden="true"></i>
+                    <h3>Aucun résultat</h3>
+                    <p>« {{ report.name }} » : aucune donnée<span *ngIf="result.currency"> en {{ result.currency }}</span>.</p>
+                </div>
+            </section>
+
+            <app-chart-card *ngIf="result && !isEmpty" [result]="result" [heading]="report.name"
+                [dimensionLabel]="catalog.dimensions[result.dimension]" [chartType]="report.chartType" [sorted]="sorted"
+                [limited]="limited"></app-chart-card>
+
+            <app-side-panel heading="Choisir un rapport" [open]="pickerOpen" (closed)="pickerOpen = false">
+                <app-report-picker *ngIf="pickerOpen" [reports]="reports" [categories]="catalog.categories"
+                    [activeId]="report?.id" [(view)]="pickerView" (chosen)="choose($event)" (customised)="customise($event)"
+                    (removed)="askDelete($event)"></app-report-picker>
+            </app-side-panel>
+
+            <app-side-panel heading="Paramètres du graphique" [open]="settingsOpen" (closed)="settingsOpen = false">
+                <!-- Pas de *ngIf : la saisie est conservée quand on ferme le volet. -->
+                <app-chart-settings [catalog]="catalog" [source]="settingsSource" (submitted)="apply($event)"></app-chart-settings>
+            </app-side-panel>
+
+        </ng-container>
+
+    </div>
+
+</div>
+
+<!-- ENREGISTRER -->
+<div class="modal fade" id="modal__report_save" tabindex="-1" role="dialog" aria-label="Enregistrer ce rapport">
+    <div class="modal-dialog modal-md modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Enregistrer ce rapport</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer"><span>&times;</span></button>
+            </div>
+            <div class="modal-body">
+                <form (ngSubmit)="save()">
+                    <div class="form-group">
+                        <label for="report-name">Nom du rapport *</label>
+                        <input id="report-name" name="reportName" type="text" class="form-control" maxlength="150" required
+                            autocomplete="off" [(ngModel)]="saveName">
+                    </div>
+                    <div class="text-center">
+                        <button type="submit" class="btn btn-primary" [disabled]="!saveName.trim() || saving">
+                            Enregistrer <i *ngIf="saving" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- SUPPRIMER -->
+<div class="modal fade" id="modal__report_delete" data-backdrop="static" tabindex="-1" role="dialog" aria-label="Supprimer un rapport">
+    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4">
+                <p class="text-center">
+                    Voulez-vous vraiment supprimer le rapport « {{ pendingDelete?.name }} » ?
+                </p>
+                <div class="mt-2 text-center">
+                    <button type="button" class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="deleting" (click)="confirmDelete()">
+                        Oui <i *ngIf="deleting" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

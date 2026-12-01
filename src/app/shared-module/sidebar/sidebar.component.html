@@ -7,25 +7,42 @@
 
         <p *ngIf="item.section" class="bk-nav-section">{{ item.section }}</p>
 
-        <a *ngIf="item.link" class="bk-nav-item" [routerLink]="item.link" routerLinkActive="is-active"
-          [routerLinkActiveOptions]="{ exact: item.link === '/' }" (click)="close()">
-          <i [class]="item.icon" aria-hidden="true"></i>
-          <span>{{ item.name }}</span>
-        </a>
+        <!-- Un titre de section est à lui seul une entrée du menu : rien à survoler. -->
+        <div *ngIf="item.link || item.children" #entry (mouseenter)="showFlyout(item, entry)" (mouseleave)="leaveFlyout()"
+          (focusin)="showFlyout(item, entry)" (focusout)="blurFlyout($event, entry)">
 
-        <ng-container *ngIf="item.children">
-          <button type="button" class="bk-nav-item" [class.is-current]="isCurrent(item)"
-            [attr.aria-expanded]="isOpen(item)" [attr.aria-controls]="'bk-group-' + i" (click)="toggle(item)">
+          <a *ngIf="item.link" class="bk-nav-item" [routerLink]="item.link" routerLinkActive="is-active"
+            [routerLinkActiveOptions]="{ exact: item.link === '/' }" (click)="close()">
             <i [class]="item.icon" aria-hidden="true"></i>
             <span>{{ item.name }}</span>
-            <i class="fas fa-chevron-down bk-nav-arrow" aria-hidden="true"></i>
-          </button>
-          <ul class="bk-nav-sub" [id]="'bk-group-' + i" [hidden]="!isOpen(item)">
-            <li *ngFor="let child of item.children">
-              <a [routerLink]="child.link" routerLinkActive="is-active" (click)="close()">{{ child.name }}</a>
-            </li>
-          </ul>
-        </ng-container>
+          </a>
+
+          <ng-container *ngIf="item.children">
+            <button type="button" class="bk-nav-item" [class.is-current]="isCurrent(item)"
+              [attr.aria-expanded]="strip ? flyout === item : isOpen(item)"
+              [attr.aria-controls]="(strip ? 'bk-fly-' : 'bk-group-') + i" (click)="press(item, entry)">
+              <i [class]="item.icon" aria-hidden="true"></i>
+              <span>{{ item.name }}</span>
+              <i class="fas fa-chevron-down bk-nav-arrow" aria-hidden="true"></i>
+            </button>
+            <ul class="bk-nav-sub" [id]="'bk-group-' + i" [hidden]="strip || !isOpen(item)">
+              <li *ngFor="let child of item.children">
+                <a [routerLink]="child.link" routerLinkActive="is-active" (click)="close()">{{ child.name }}</a>
+              </li>
+            </ul>
+          </ng-container>
+
+          <!-- Bande d'icônes : nom de l'entrée, et ses sous-pages s'il y en a. -->
+          <div *ngIf="strip && flyout === item" class="bk-fly" [id]="'bk-fly-' + i" [class.is-name]="!item.children"
+            [style.top.px]="flyoutTop" [attr.aria-hidden]="item.children ? null : 'true'">
+            <p class="bk-fly-title">{{ item.name }}</p>
+            <ul *ngIf="item.children">
+              <li *ngFor="let child of item.children">
+                <a [routerLink]="child.link" routerLinkActive="is-active" (click)="close()">{{ child.name }}</a>
+              </li>
+            </ul>
+          </div>
+        </div>
 
       </li>
     </ul>

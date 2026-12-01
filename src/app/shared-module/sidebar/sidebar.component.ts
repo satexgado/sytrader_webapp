@@ -1,7 +1,8 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, ElementRef, HostListener, OnInit, OnDestroy } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AccountService } from 'src/app/services/account/account.service';
+import { MenuStateService } from 'src/app/services/shared/menu-state.service';
 
 interface MenuLink {
   name: string;
@@ -29,7 +30,20 @@ export class SidebarComponent implements OnInit, OnDestroy {
   opened: string | null = null;
   private profileSubscription: Subscription;
 
-  constructor(public accountService: AccountService, private router: Router) { }
+  /** Entrée dont le nom ou la liste est montré à côté de la bande d'icônes, et sa hauteur à l'écran. */
+  flyout: MenuItem | null = null;
+  flyoutTop = 0;
+  private closing: any;
+  /** Grand écran : en dessous, le menu coulissant du téléphone reste tel quel. */
+  private wide = window.innerWidth >= 992;
+
+  constructor(public accountService: AccountService, private router: Router, private menuState: MenuStateService,
+    private host: ElementRef<HTMLElement>) { }
+
+  /** Menu montré en bande d'icônes. */
+  get strip(): boolean {
+    return this.menuState.reduced && this.wide;
+  }
 
   ngOnInit(): void {
     this.profileSubscription = this.accountService.profile.subscribe((data: any) => {
@@ -39,6 +53,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.closing);
     if (this.profileSubscription) {
       this.profileSubscription.unsubscribe();
     }
@@ -116,6 +131,63 @@ export class SidebarComponent implements OnInit, OnDestroy {
     return (item.children || []).some((child) => path === child.link || path.startsWith(child.link + '/'));
   }
 
+  /** Montre le nom (ou les sous-pages) d'une entrée à côté de son icône. */
+  showFlyout(item: MenuItem, entry: HTMLElement): void {
+    if (!this.strip) {
+      return;
+    }
+    clearTimeout(this.closing);
+    this.flyout = item;
+    // La liste reste entière à l'écran, même pour la dernière entrée.
+    const height = item.children ? 52 + item.children.length * 40 : 40;
+    this.flyoutTop = Math.max(8, Math.min(entry.getBoundingClientRect().top, window.innerHeight - height - 8));
+  }
+
+  /** La souris quitte l'entrée : un court délai laisse le temps de rejoindre la liste. */
+  leaveFlyout(): void {
+    clearTimeout(this.closing);
+    this.closing = setTimeout(() => this.closeFlyout(), 200);
+  }
+
+  keepFlyout(): void {
+    clearTimeout(this.closing);
+  }
+
+  /** Le clavier sort de l'entrée et de sa liste. */
+  blurFlyout(event: FocusEvent, entry: HTMLElement): void {
+    if (!entry.contains(event.relatedTarget as Node)) {
+      this.closeFlyout();
+    }
+  }
+
+  @HostListener('document:keydown.escape')
+  closeFlyout(): void {
+    clearTimeout(this.closing);
+    this.flyout = null;
+  }
+
+  @HostListener('document:click', ['$event.target'])
+  onClickOutside(target: Node): void {
+    if (this.flyout && !this.host.nativeElement.contains(target)) {
+      this.closeFlyout();
+    }
+  }
+
+  @HostListener('window:resize')
+  onResize(): void {
+    this.wide = window.innerWidth >= 992;
+    this.closeFlyout();
+  }
+
+  /** Un groupe : sa liste dans le menu, ou à côté de la bande d'icônes. */
+  press(item: MenuItem, entry: HTMLElement): void {
+    if (this.strip) {
+      this.showFlyout(item, entry);
+    } else {
+      this.toggle(item);
+    }
+  }
+
   isOpen(item: MenuItem): boolean {
     return this.opened === null ? this.isCurrent(item) : this.opened === item.name;
   }
@@ -124,8 +196,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.opened = this.isOpen(item) ? '' : item.name;
   }
 
-  /** Sur téléphone, le menu se referme après un choix. */
+  /** Après un choix : le menu du téléphone et la liste à côté des icônes se referment. */
   close(): void {
+    this.closeFlyout();
     const wrapper = document.getElementById('main-wrapper');
     if (wrapper) {
       wrapper.classList.remove('menu-toggle');

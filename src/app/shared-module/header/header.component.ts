@@ -3,6 +3,7 @@ import { AccountService } from 'src/app/services/account/account.service';
 import { FormBuilder, FormGroup, Validators, Form } from '@angular/forms';
 import * as system from '../../helpers/app.info';
 import { SearchService } from 'src/app/services/base/search.service';
+import { MenuStateService } from 'src/app/services/shared/menu-state.service';
 import { ActivatedRoute } from '@angular/router';
 import { combineLatest } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
@@ -26,7 +27,8 @@ export class HeaderComponent implements OnInit {
   constructor(
     public accountService: AccountService,
     public searchService: SearchService,
-    public activatedRoute: ActivatedRoute
+    public activatedRoute: ActivatedRoute,
+    public menuState: MenuStateService
   ) {}
 
   ngOnInit() {

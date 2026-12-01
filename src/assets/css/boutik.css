@@ -227,6 +227,42 @@ app-root > .container { margin-left: var(--bk-side-w); max-width: none; width: a
 /* Écrans de connexion : ni menu ni décalage. */
 app-root:not(:has(.bk-side)) > .container { margin-left: 0; }
 
+/* ---------- Grand écran : menu réductible à une bande d'icônes ---------- */
+
+.bk-menu-button { display: none; }
+
+@media (min-width: 992px) {
+  body #main-wrapper .header .header-left { display: flex; align-items: center; gap: 12px; }
+  body #main-wrapper .header .header-left .bk-menu-button { display: flex; flex: 0 0 auto; align-items: center; justify-content: center; width: 40px; height: 40px; border: 1px solid var(--bk-line); border-radius: 10px; background: #fff; color: var(--bk-ink); cursor: pointer; }
+  body #main-wrapper .header .header-left .bk-menu-button:hover { background: var(--bk-tint); color: var(--bk-blue); }
+
+  /* Une seule largeur place l'en-tête, le contenu et le pied de page. */
+  body[data-menu="reduced"] { --bk-side-w: 72px; }
+
+  body[data-menu="reduced"] #main-wrapper .nav-header .brand-logo { justify-content: center; width: 100%; padding: 0; }
+  body[data-menu="reduced"] #main-wrapper .nav-header .brand-title { display: none; }
+  /* La première partie du logo : le sac seul. */
+  body[data-menu="reduced"] #main-wrapper .nav-header .logo-abbr.logo-compact { display: block; width: 38px; height: 31px; margin: 0; object-fit: cover; object-position: left center; }
+
+  body[data-menu="reduced"] .bk-side-scroll { padding: 8px 10px 24px; }
+  body[data-menu="reduced"] .bk-side .bk-nav-item { justify-content: center; min-height: 44px; padding: 8px 0; }
+  body[data-menu="reduced"] .bk-side .bk-nav-item > i:first-child { font-size: 18px; }
+  /* Le nom reste lu par les lecteurs d'écran ; il s'affiche à côté au survol et au clavier. */
+  body[data-menu="reduced"] .bk-side .bk-nav-item > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  body[data-menu="reduced"] .bk-side .bk-nav-arrow { display: none; }
+  body[data-menu="reduced"] .bk-side .bk-nav-item.is-current { background: var(--bk-blue); }
+  /* Les titres de section deviennent un filet. */
+  body[data-menu="reduced"] .bk-nav-section { height: 1px; margin: 10px 8px; overflow: hidden; background: #334155; font-size: 0; }
+
+  .bk-fly { position: fixed; left: 72px; z-index: 1046; min-width: 200px; padding: 8px; border: 1px solid #334155; border-radius: 0 10px 10px 0; background: var(--bk-side); box-shadow: 8px 8px 24px rgba(16, 24, 40, .28); }
+  .bk-fly.is-name { display: flex; align-items: center; min-width: 0; height: 44px; white-space: nowrap; pointer-events: none; }
+  .bk-side .bk-fly-title { margin: 0; padding: 4px 10px; color: #fff; font-size: 14px; font-weight: 700; }
+  .bk-fly ul { margin: 4px 0 0; padding: 0; list-style: none; }
+  .bk-side .bk-fly a { display: flex; align-items: center; min-height: 40px; padding: 8px 12px; border-radius: 8px; color: var(--bk-side-text); font-size: 14px; white-space: nowrap; }
+  .bk-side .bk-fly a:hover { background: #1e293b; color: #fff; }
+  .bk-side .bk-fly a.is-active { background: var(--bk-blue); color: #fff; font-weight: 600; }
+}
+
 /* ---------- Téléphone et tablette : menu escamotable ---------- */
 
 @media (max-width: 991.98px) {

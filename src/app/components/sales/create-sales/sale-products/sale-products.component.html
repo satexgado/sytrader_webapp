@@ -1,5 +1,6 @@
+<i class="fas fa-barcode sale-search-icon" aria-hidden="true"></i>
 <input #search type="search" class="form-control sale-search" autocomplete="off" aria-label="Rechercher un article"
-  [placeholder]="utilService.PRODUCTS?.length ? 'Rechercher un article' : 'Veuillez patienter, récupération des articles en cours...'"
+  [placeholder]="utilService.PRODUCTS?.length ? 'Nom ou code de l\'article' : 'Veuillez patienter, récupération des articles en cours...'"
   [disabled]="!utilService.PRODUCTS?.length" [value]="keyword" (input)="onKeywordChange($event.target.value)"
   (keydown)="onKey($event)">
 
@@ -18,7 +19,7 @@
       <span class="sale-tile-name">{{ item.name }}</span>
 
       <span *ngIf="customer && priceOf(item) !== null" class="sale-tile-price">
-        {{ priceOf(item) | money }} {{ customer?.currency?.symbol }} <small>/ carton</small>
+        {{ priceOf(item) | money }}<span class="sale-cur"> {{ customer?.currency?.symbol }}</span> <small>/ carton</small>
       </span>
 
       <span class="sale-tile-stock">
@@ -33,7 +34,12 @@
       </span>
 
       <span *ngIf="inCart(item)" class="sale-tile-count">Dans le panier : {{ inCart(item) }}</span>
+      <span class="sale-tile-enter" aria-hidden="true">↵</span>
+      <span class="sale-tile-add" aria-hidden="true">+</span>
     </button>
+  </li>
+  <li *ngIf="visible.length" class="sale-tiles-hint" aria-hidden="true">
+    <span><b>↑ ↓</b> choisir</span><span><b>Entrée</b> ajouter au panier</span><span><b>Échap</b> fermer</span>
   </li>
 </ul>
 

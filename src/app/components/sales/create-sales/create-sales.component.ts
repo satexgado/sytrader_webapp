@@ -24,8 +24,8 @@ export type OrderDetail = {
 })
 export class CreateSalesComponent extends BaseComponent implements OnInit, OnDestroy {
   
-  /** Sur téléphone : panier affiché en plein écran. */
-  cartOpen = false;
+  /** Sur téléphone : récapitulatif ouvert depuis la barre du bas. */
+  detailsOpen = false;
   @ViewChild(CustomerPickerComponent) customerPicker: CustomerPickerComponent;
   private historyCache: { customer: any, latest: OrderDetail[] };
   changePage: Subject<{event: any, product_index: number}> = new Subject<{event: any, product_index: number}>();
@@ -150,6 +150,16 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
     this.onSelectQuantity(Math.max(1, current + step), index);
   }
 
+  /** Total des services ajoutés (livraison…). */
+  get servicesTotal(): number {
+    return this.serviceArray.controls.reduce((sum: number, control: any) => sum + (parseInt(control.value.price, 10) || 0), 0);
+  }
+
+  /** Total des articles seuls (le total de la commande compte aussi les services). */
+  get linesTotal(): number {
+    return (this.service.total || 0) - this.servicesTotal;
+  }
+
   /** Ce qui empêche encore d'enregistrer, ou null si la commande est prête. */
   get missing(): string | null {
     if (!this.service.customer) {
@@ -212,7 +222,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
   }
 
   clear() {
-    this.cartOpen = false;
+    this.detailsOpen = false;
     this.service.clear();
     this.ngOnInit();
   }

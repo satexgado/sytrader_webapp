@@ -5,7 +5,7 @@
 <!-- MAIN CONTENT HERE -->
 <div class="content-body">
     <div class="container-fluid">
-        <div class="sale" [class.is-cart-open]="cartOpen">
+        <div class="sale" [class.is-details-open]="detailsOpen">
 
             <app-sale-products class="sale-catalog" [customer]="service.customer" [cart]="service.cart"
                 [priceOf]="previewPrice" (product)="onTile($event)">
@@ -16,19 +16,19 @@
             </app-customer-picker>
 
             <section class="sale-cart card" aria-label="Panier">
-                <div class="sale-cart-head">
-                    <h2>Panier <span *ngIf="service.cart.length">({{ service.cart.length }})</span></h2>
-                    <button type="button" class="btn btn-light sale-cart-close" (click)="cartOpen = false">Retour aux articles</button>
-                </div>
-
                 <div class="sale-cart-scroll">
                 <p *ngIf="!service.cart.length" class="sale-empty">
-                    Le panier est vide. Choisissez un client, puis touchez un article pour l'ajouter.
+                    Le panier est vide. Choisissez un client, puis cherchez un article pour l'ajouter.
                 </p>
+
+                <div class="sale-table-head" aria-hidden="true" *ngIf="service.cart.length">
+                    <span>#</span><span>Article</span><span>Conditionnement</span><span>Quantité</span><span class="is-end">Prix</span><span class="is-end">Sous-total</span><span></span>
+                </div>
 
                 <ul class="sale-lines">
                     <li *ngFor="let item of service.cart; let i = index" class="sale-line" [ngClass]="{'error': item?.stock_error}">
                         <div class="sale-line-head">
+                            <span class="sale-line-index" aria-hidden="true">{{ i + 1 }}</span>
                             <strong>{{ item?.name }}</strong>
                             <button type="button" class="sale-remove" (click)="removeProductFromCart(i)"
                                 [attr.aria-label]="'Retirer ' + item?.name">
@@ -42,16 +42,13 @@
                             <span class="text-info">P.Produit {{ item[item.selected_price+'_produit'] }}</span>
                         </p>
 
-                        <p class="sale-line-info">
+                        <p class="sale-line-info sale-line-stock" title="Stock : cartons entiers à l'entrepôt · pièces au magasin">
                             <ng-container *ngIf="item?.children_count">
-                                Magasin :
                                 <b [ngClass]="{'text-success': item?.stock>0, 'text-danger': item?.stock<=0}">{{ item?.stock | money }} pcs</b>
                             </ng-container>
                             <ng-container *ngIf="!item?.children_count">
-                                Entrepôt :
                                 <b [ngClass]="{'text-success': item?.stock>0, 'text-danger': item?.stock<=0}">{{ (item?.stock | packageQuantity: item?.article_per_package) | money }} cts</b>
-                                · Magasin :
-                                <b [ngClass]="{'text-success': item?.magazin_stock>0, 'text-danger': item?.magazin_stock<=0}">{{ item?.magazin_stock | money }} pcs</b>
+                                · <b [ngClass]="{'text-success': item?.magazin_stock>0, 'text-danger': item?.magazin_stock<=0}">{{ item?.magazin_stock | money }} pcs</b>
                             </ng-container>
                         </p>
 
@@ -124,9 +121,11 @@
                     <ng-container formArrayName="services">
                         <div class="sale-service" *ngFor="let serviceControl of getServicesArray(); let serviceIndex = index;"
                             [formGroupName]="serviceIndex">
+                            <i class="fas fa-motorcycle sale-service-icon" aria-hidden="true"></i>
                             <input type="text" class="form-control" formControlName="name" placeholder="Service" aria-label="Nom du service">
                             <input type="number" (keyup)="sumTotal()" (change)="sumTotal()" min="0" formControlName="price"
                                 class="form-control sale-service-price" aria-label="Prix du service">
+                            <strong class="sale-service-total">{{ serviceControl.value.price | money }}</strong>
                             <button type="button" class="sale-remove" (click)="removeServiceArray(serviceIndex)" aria-label="Retirer le service">
                                 <i class="fas fa-times" aria-hidden="true"></i>
                             </button>
@@ -142,15 +141,29 @@
 
                 <div class="sale-cart-foot">
 
+                <div class="sale-recap-head">
+                    <h2 class="sale-recap-title">Récapitulatif</h2>
+                    <button type="button" class="sale-sheet-close" (click)="detailsOpen = false" aria-label="Fermer le récapitulatif">
+                        <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <dl class="sale-recap">
+                    <div class="sale-recap-client" *ngIf="service.customer"><dt>Client</dt><dd>{{ service.customer.name }}</dd></div>
+                    <div><dt>{{ service.cart.length }} article{{ service.cart.length > 1 ? 's' : '' }}</dt>
+                        <dd>{{ linesTotal | money }} {{ service.customer?.currency?.symbol }}</dd></div>
+                    <div *ngIf="servicesTotal"><dt>Services</dt><dd>{{ servicesTotal | money }} {{ service.customer?.currency?.symbol }}</dd></div>
+                </dl>
+
                 <label *ngIf="service.total && profile?.user_type_id == 1" class="sale-discount">
                     <span>Remise en {{ service.customer?.currency?.symbol }}</span>
                     <input type="number" (keyup)="setDiscount($event)" (change)="setDiscount($event)" min="0"
                         [max]="service.final_amount" [value]="service.discount_amount" class="form-control" name="discount">
                 </label>
 
+                <hr class="sale-foot-rule">
                 <div class="sale-total" aria-live="polite">
-                    <span>Total</span>
-                    <strong>{{ (service.final_amount | money) || 0 }} {{ service.customer?.currency?.symbol }}</strong>
+                    <span>Total{{ service.customer ? ' · ' + service.customer.name : '' }}</span>
+                    <strong>{{ (service.final_amount | money) || 0 }} <small>{{ service.customer?.currency?.symbol }}</small></strong>
                 </div>
 
                 <p *ngIf="missing" class="sale-missing" role="status">{{ missing }}</p>
@@ -167,12 +180,20 @@
             </section>
             </div>
 
+            <div class="sale-sheet-backdrop" *ngIf="detailsOpen" (click)="detailsOpen = false"></div>
+
             <div class="sale-bar">
+                <p *ngIf="missing && service.cart.length" class="sale-bar-missing" role="status">{{ missing }}</p>
                 <div>
-                    <small>{{ service.cart.length }} article(s){{ service.customer ? ' · ' + service.customer.name : '' }}</small>
-                    <strong>{{ (service.final_amount | money) || 0 }} {{ service.customer?.currency?.symbol }}</strong>
+                    <button type="button" class="sale-bar-details" (click)="detailsOpen = true" [attr.aria-expanded]="detailsOpen">
+                        {{ service.cart.length }} article{{ service.cart.length > 1 ? 's' : '' }} · <span>Détails</span>
+                        <i class="fas fa-chevron-up" aria-hidden="true"></i>
+                    </button>
+                    <strong>{{ (service.final_amount | money) || 0 }} <small>{{ service.customer?.currency?.symbol }}</small></strong>
                 </div>
-                <button type="button" class="btn btn-primary sale-bar-open" (click)="cartOpen = true">Voir le panier</button>
+                <button type="button" class="btn btn-primary sale-bar-save" [disabled]="!!missing || requesting" (click)="add()">
+                    <i class="fas fa-check-circle mr-2" aria-hidden="true"></i> Enregistrer
+                </button>
             </div>
         </div>
     </div>

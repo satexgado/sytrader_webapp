@@ -1,4 +1,4 @@
-import { Component, ElementRef, EventEmitter, Input, Output, ViewChild } from '@angular/core';
+import { Component, ElementRef, EventEmitter, HostBinding, Input, Output, ViewChild } from '@angular/core';
 import { UtilService } from 'src/app/services/config/util.service';
 
 /** Recherche et tuiles d'articles de l'écran « Nouvelle vente ». Affichage seulement : l'ajout au panier reste au parent. */
@@ -18,6 +18,11 @@ export class SaleProductsComponent {
 
   readonly limit = 40;
   keyword = '';
+
+  /** Une recherche est en cours : sur grand écran, les résultats s'ouvrent sous le champ. */
+  @HostBinding('class.has-keyword') get searching(): boolean {
+    return this.keyword.trim().length > 0;
+  }
   /** Tuile désignée au clavier. */
   active = 0;
 
@@ -38,7 +43,7 @@ export class SaleProductsComponent {
 
     if (words.length) {
       matches = source
-        .map((product: any) => ({ product, pertinence: this.utilService.searchWordsInsideAstring(product.name, words) }))
+        .map((product: any) => ({ product, pertinence: Math.max(this.utilService.searchWordsInsideAstring(product.name, words), this.codeMatch(product, words)) }))
         .filter((entry) => entry.pertinence > 0)
         .sort((a, b) => b.pertinence - a.pertinence)
         .map((entry) => entry.product);
@@ -49,6 +54,13 @@ export class SaleProductsComponent {
     this.cache = { keyword: this.keyword, source, matches };
 
     return matches;
+  }
+
+  /** Le code (référence) d'un article compte comme son nom pour la recherche. */
+  private codeMatch(product: any, words: string[]): number {
+    const code = (product.reference || '').toString().toUpperCase();
+
+    return code && words.every((word) => code.indexOf(word) > -1) ? 1 : 0;
   }
 
   get visible(): any[] {

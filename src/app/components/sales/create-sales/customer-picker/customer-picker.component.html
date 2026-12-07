@@ -1,10 +1,11 @@
 <button type="button" class="customer-button" [class.is-empty]="!selected" [attr.aria-expanded]="opened"
   (click)="opened ? close() : open()">
+  <i class="fas fa-user customer-icon" aria-hidden="true"></i>
   <span class="customer-button-text">
     <small>Client</small>
     <strong>{{ selected ? selected.name : 'Sélectionner un client' }}</strong>
   </span>
-  <span class="customer-button-action">{{ selected ? 'Changer' : 'Choisir' }}</span>
+  <span class="customer-button-action"><span class="sr-only">{{ selected ? 'Changer' : 'Choisir' }}</span><i class="fas fa-chevron-down" aria-hidden="true"></i></span>
 </button>
 
 <div *ngIf="opened" class="customer-panel">

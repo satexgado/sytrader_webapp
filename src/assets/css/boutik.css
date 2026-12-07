@@ -1060,10 +1060,6 @@ label.bk-required::after { content: " *"; color: var(--bk-bad); }
 
 .content-body .bk-page-actions a.btn.bk-cta { min-height: 48px; padding: 0 22px; font-size: 16px; }
 
-.bk-stat { align-items: center; justify-content: flex-start; min-height: 220px; padding: 22px 20px; text-align: center; }
-.bk-stat h2 { margin: 0 0 14px; font-size: 16px; font-weight: 600; }
-.bk-stat-count { margin: 0 0 12px; color: var(--bk-ink); font-size: 48px; font-weight: 700; line-height: 1.1; }
-
 /* Un montant par devise ; celle de la boutique en premier et en grand. */
 .bk-figures { display: flex; flex-direction: column; align-items: center; gap: 10px; margin: 0; text-align: center; }
 .bk-figures > div { display: flex; flex-direction: row-reverse; align-items: baseline; gap: 6px; }
@@ -1429,3 +1425,71 @@ body[data-demo] .bk-auth-foot { display: block; }
 .bk-sum-actions .btn { min-width: 160px; }
 @media (max-width: 991px) { .bk-sum-actions { text-align: left; } .bk-sum-actions .btn { width: 100%; } .bk-sum-actions .dropdown-menu { width: 100%; } }
 .bk-sum-actions .dropdown-item { display: flex; align-items: center; min-height: 44px; }
+
+/* ============================================================
+   Accueil (après les styles de planification qu'il réutilise : bk-stat-tiles, bk-plan-bars)
+   ============================================================ */
+
+/* Accueil : en-tête, chiffres clés (bk-stat-tiles), objectif semaine par semaine (bk-plan-bars), à faire, dernières ventes. */
+.bk-home { display: flex; flex-direction: column; gap: 18px; max-width: 1180px; }
+.bk-home-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px; }
+.bk-home-head h1 { margin: 0; color: var(--bk-ink); font-size: 28px; font-weight: 800; }
+.bk-home-head p { margin: 4px 0 0; color: var(--bk-mute); }
+.bk-home-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.bk-home-actions .bk-switch { margin: 0; }
+.bk-home .bk-home-actions a.btn:not(.btn-sm) { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px; border-radius: var(--bk-radius); font-size: 15px; }
+.bk-home .bk-home-actions a.bk-home-orders { border: 1px solid var(--bk-field); background: #fff; color: var(--bk-ink); font-weight: 600; }
+.bk-home .bk-home-actions a.bk-home-orders:hover { border-color: var(--bk-blue); color: var(--bk-blue); }
+.bk-home-tiles { margin: 0; gap: 14px; }
+.bk-home-tiles > div { padding: 16px 18px; border-radius: var(--bk-radius); background: #fff; }
+.bk-home-tiles dd { font-size: 26px; font-weight: 800; }
+.bk-home-tiles dd.bk-plan-sub { font-size: 13px; font-weight: 400; }
+.bk-home-tiles dd.bk-plan-sub.is-bad { color: var(--bk-bad); font-weight: 600; }
+.bk-home-tiles dd.bk-plan-sub a { font-weight: 700; }
+.bk-home-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 16px; }
+.bk-home .card, .bk-home .bk-home-grid > .card { height: auto; margin: 0; }
+.bk-home-card { padding: 20px 22px; }
+.bk-home-card h2 { margin: 0; color: var(--bk-ink); font-size: 17px; font-weight: 700; }
+.bk-home-card > p { margin: 8px 0 14px; }
+.bk-home-card > p.is-ok { color: var(--bk-ok); font-weight: 600; }
+.bk-home-card-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 12px; }
+.bk-home-card-head a, .bk-home-todo a { font-weight: 700; }
+/* Une seule grille pour toutes les semaines : libellés, barres et montants alignés d'une ligne à l'autre. */
+.bk-home-weeks { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; align-items: center; gap: 12px; }
+.bk-home-weeks li { display: contents; }
+.bk-home-weeks li > span { white-space: nowrap; }
+.bk-home-weeks li > span:first-child { color: var(--bk-ink); font-weight: 600; }
+.bk-home-weeks li > span:last-child { font-size: 13px; text-align: right; white-space: nowrap; }
+.bk-home-weeks li.is-current > span:first-child { color: var(--bk-blue); }
+.bk-home-todo { margin: 8px 0 0; padding: 0; list-style: none; }
+.bk-home-todo li { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 48px; padding: 8px 0; border-top: 1px solid var(--bk-line); }
+.bk-home-todo b { color: var(--bk-ink); }
+.bk-home-todo b.is-warn { color: var(--bk-warn); }
+.bk-home-todo a { flex: none; display: inline-flex; align-items: center; min-height: 44px; }
+.bk-home-latest { margin: 8px 0 0; }
+.bk-home-latest td { vertical-align: middle; }
+.bk-home-latest td a { font-weight: 700; }
+/* Vendeur : deux tuiles, à traiter (lien) et ses ventes de la semaine. */
+.bk-home-mine { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bk-home-mine > .card { display: flex; flex-direction: column; gap: 4px; padding: 16px; color: var(--bk-text); text-decoration: none; }
+.bk-home-mine > a.card:hover { border-color: var(--bk-blue); }
+.bk-home-mine span { color: var(--bk-mute); font-weight: 600; }
+.bk-home-mine strong { color: var(--bk-ink); font-size: 30px; font-weight: 800; line-height: 1.15; }
+.bk-home-mine small { font-size: 13px; }
+.bk-home-mine > a.card small { color: var(--bk-blue); font-weight: 700; }
+
+@media (max-width: 991.98px) {
+  .bk-home-grid { grid-template-columns: minmax(0, 1fr); }
+  .bk-home-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 575.98px) {
+  .bk-home-head h1 { font-size: 24px; }
+  .bk-home-actions { width: 100%; }
+  .bk-home .bk-home-actions a.btn:not(.btn-sm) { flex: 1 1 100%; justify-content: center; }
+  .bk-home .bk-home-actions a.bk-cta:not(.btn-sm) { order: -1; min-height: 56px; font-size: 17px; }
+  .bk-home-tiles dd { font-size: 21px; }
+  .bk-home-card { padding: 16px; }
+  .bk-home-weeks { display: block; }
+  .bk-home-weeks li { display: grid; grid-template-columns: 1fr auto; row-gap: 4px; margin-bottom: 12px; }
+  .bk-home-weeks li > i { grid-column: 1 / -1; grid-row: 2; }
+}

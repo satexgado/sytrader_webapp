@@ -5,50 +5,136 @@
 <!-- MAIN CONTENT HERE -->
 <div class="content-body">
 
-  <div class="container-fluid">
+  <div class="container-fluid bk-home">
     <app-load-error [service]="loader"></app-load-error>
 
-    <div class="bk-page-actions" *ngIf="auth.access('order-create')">
-      <a routerLink="/sales/create" class="btn btn-primary bk-cta">
-        <i class="fas fa-cash-register" aria-hidden="true"></i> <span>Nouvelle vente</span>
-      </a>
-    </div>
+    <header class="bk-home-head">
+      <div>
+        <h1>Bonjour<ng-container *ngIf="firstName"> {{ firstName }}</ng-container></h1>
+        <p *ngIf="data">{{ todayLabel }}<ng-container *ngIf="data.month"> · {{ data.month.label }}, jour {{ data.month.elapsed_days }} sur {{ data.month.days_in_month }}</ng-container></p>
+      </div>
+      <div class="bk-home-actions">
+        <app-currency-switch label="Montants en" [value]="currency" (valueChange)="changeCurrency($event)"></app-currency-switch>
+        <a *ngIf="data?.month && auth.access('order-index')" routerLink="/sales/order" class="btn bk-home-orders">
+          Commandes à traiter · {{ data.new_orders }}
+        </a>
+        <a *ngIf="auth.access('order-create')" routerLink="/sales/create" class="btn btn-primary bk-cta">
+          <i class="fas fa-plus" aria-hidden="true"></i> <span>Nouvelle vente</span>
+        </a>
+      </div>
+    </header>
 
-    <div class="row">
+    <app-loading *ngIf="loading && !data"></app-loading>
 
-      <div class="col-lg-4">
-        <section class="card bk-stat">
-          <h2>Nouvelles commandes</h2>
-          <app-loading *ngIf="requestings.new_orders"></app-loading>
-          <ng-container *ngIf="!requestings.new_orders && !failed.new_orders">
-            <p class="bk-stat-count">{{ COUNT_NEW_ORDERS || 0 }}</p>
-            <a *ngIf="COUNT_NEW_ORDERS" routerLink="/sales/order" class="btn btn-outline-primary">
-              Traiter les commandes
-            </a>
+    <ng-container *ngIf="data">
+
+      <!-- Chiffres clés : le serveur n'envoie le mois et la trésorerie qu'aux comptes qui ont le droit de les voir. -->
+      <dl *ngIf="data.month" class="bk-stat-tiles bk-home-tiles">
+        <div>
+          <dt>Chiffre d'affaires</dt>
+          <dd>{{ data.month.revenue | money:0 }}<small>{{ currency }}</small></dd>
+          <dd class="bk-plan-sub" *ngIf="data.month.saved && data.month.objective">Objectif {{ data.month.objective | money:0 }} · {{ objectivePct }} %</dd>
+          <dd class="bk-plan-sub" *ngIf="!data.month.saved || !data.month.objective">Pas encore d'objectif</dd>
+        </div>
+        <div>
+          <dt>Ventes</dt>
+          <dd>{{ data.month.sales_count | money:0 }}</dd>
+          <dd class="bk-plan-sub">Panier moyen {{ data.month.basket | money:0 }} {{ currency }}</dd>
+        </div>
+        <div *ngIf="data.cash">
+          <dt>Trésorerie</dt>
+          <dd [class.is-bad]="data.cash.cashflow < 0">{{ data.cash.cashflow | money:0 }}<small>{{ currency }}</small></dd>
+          <dd class="bk-plan-sub is-bad" *ngIf="data.cash.cashflow < 0">Solde négatif</dd>
+          <dd class="bk-plan-sub" *ngIf="data.cash.cashflow >= 0">Encaissé moins les dépenses de l'année</dd>
+        </div>
+        <div *ngIf="data.cash">
+          <dt>Dettes clients</dt>
+          <dd>{{ data.cash.remaining_debt | money:0 }}<small>{{ currency }}</small></dd>
+          <dd class="bk-plan-sub"><a routerLink="/sales/debt">Voir les dettes</a></dd>
+        </div>
+      </dl>
+
+      <!-- Vendeur : ses propres chiffres seulement. -->
+      <div *ngIf="!data.month" class="bk-home-mine">
+        <a routerLink="/sales/order" class="card">
+          <span>À traiter</span>
+          <strong>{{ data.new_orders }}</strong>
+          <small>Commandes →</small>
+        </a>
+        <div class="card">
+          <span>Cette semaine</span>
+          <strong>{{ data.week.sales_count }}</strong>
+          <small>vente{{ data.week.sales_count > 1 ? 's' : '' }} · {{ data.week.revenue | money:0 }} {{ currency }}</small>
+        </div>
+      </div>
+
+      <div *ngIf="data.month" class="bk-home-grid">
+        <section class="card bk-home-card" aria-labelledby="home-objective">
+          <div class="bk-home-card-head">
+            <h2 id="home-objective">Objectif de {{ data.month.label }}<span *ngIf="data.month.saved && data.month.objective">, semaine par semaine</span></h2>
+            <a routerLink="/planning">Planification</a>
+          </div>
+          <ng-container *ngIf="data.month.saved && data.month.objective; else noPlan">
+            <p *ngIf="data.month.pace && !data.month.pace.reached && data.month.pace.per_open_day">
+              Reste {{ data.month.pace.remaining | money:0 }} {{ currency }} en {{ data.month.pace.remaining_open_days }} jour{{ data.month.pace.remaining_open_days > 1 ? 's' : '' }} d'ouverture,
+              soit {{ data.month.pace.per_open_day | money:0 }} {{ currency }} par jour.
+            </p>
+            <p *ngIf="data.month.pace?.reached" class="is-ok">Objectif du mois atteint.</p>
+            <ul class="bk-plan-bars bk-home-weeks">
+              <li *ngFor="let week of weekRows" [class.is-current]="week.current">
+                <span>{{ week.label }}</span>
+                <i [attr.aria-label]="week.pct + ' % de l\'objectif de la semaine'"><b [style.width.%]="week.pct"></b></i>
+                <span>{{ week.revenue | money:0 }}<ng-container *ngIf="week.target"> / {{ week.target | money:0 }}</ng-container></span>
+              </li>
+            </ul>
           </ng-container>
+          <ng-template #noPlan>
+            <p>Pas encore d'objectif pour {{ data.month.label }}.</p>
+            <a routerLink="/planning" class="btn btn-outline-primary">Préparer le mois</a>
+          </ng-template>
+        </section>
+
+        <section class="card bk-home-card" aria-labelledby="home-todo">
+          <h2 id="home-todo">À faire</h2>
+          <ul class="bk-home-todo" *ngIf="todo.length; else nothingToDo">
+            <li *ngFor="let item of todo">
+              <span><b [class.is-warn]="item.warn">{{ item.strong }}</b>{{ item.text }}</span>
+              <a [routerLink]="item.link">{{ item.action }}</a>
+            </li>
+          </ul>
+          <ng-template #nothingToDo><p>Rien d'urgent pour l'instant.</p></ng-template>
         </section>
       </div>
 
-      <div class="col-lg-4">
-        <section class="card bk-stat">
-          <h2>Trésorerie</h2>
-          <app-loading *ngIf="requestings.cashflow"></app-loading>
-          <app-currency-figures *ngIf="!requestings.cashflow && CASHFLOW" tone="is-good"
-            [xof]="CASHFLOW?.in_xof?.cashflow" [gmd]="CASHFLOW?.in_gmd?.cashflow"></app-currency-figures>
-        </section>
-      </div>
+      <section class="card bk-home-card" aria-labelledby="home-latest">
+        <div class="bk-home-card-head">
+          <h2 id="home-latest">{{ data.scope === 'mine' ? 'Mes dernières ventes' : 'Dernières ventes' }}</h2>
+          <a routerLink="/sales/order">Toutes les commandes</a>
+        </div>
+        <p *ngIf="!data.latest.length">Aucune vente en {{ currency }} pour l'instant.</p>
+        <table *ngIf="data.latest.length" appCardTable cardTitle="2" class="table bk-home-latest">
+          <thead>
+            <tr>
+              <th scope="col">Commande</th>
+              <th scope="col">Client</th>
+              <th scope="col">Date</th>
+              <th scope="col">Statut</th>
+              <th scope="col" class="text-right">Montant</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let order of data.latest">
+              <td><a [routerLink]="['/sales/order/details', order.id]">N° {{ order.id }}</a></td>
+              <td>{{ order.customer || 'Client de passage' }}</td>
+              <td>{{ order.created_at | date:'d MMM HH:mm':undefined:'fr' }}</td>
+              <td><span class="bk-badge" [ngClass]="statuses[order.status_id]?.tone || 'is-mute'">{{ statuses[order.status_id]?.text || '—' }}</span></td>
+              <td class="text-right"><b>{{ order.amount | money:0 }} {{ currency }}</b></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
 
-      <div class="col-lg-4">
-        <section class="card bk-stat">
-          <h2>Dettes des clients</h2>
-          <app-loading *ngIf="requestings.cashflow"></app-loading>
-          <app-currency-figures *ngIf="!requestings.cashflow && CASHFLOW" tone="is-bad"
-            [xof]="CASHFLOW?.in_xof?.remaining_debt" [gmd]="CASHFLOW?.in_gmd?.remaining_debt"></app-currency-figures>
-        </section>
-      </div>
-
-    </div>
-
+    </ng-container>
   </div>
 
 </div>

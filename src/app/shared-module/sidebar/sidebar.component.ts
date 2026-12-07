@@ -116,6 +116,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ];
     } else if (this.PROFILE?.user_type_id == 2 || this.PROFILE?.user_type_id == 3) {
       this.MENU = [
+        { name: 'Accueil', link: '/', icon: 'ti-home' },
         { name: 'Nouvelle vente', link: '/sales/create', icon: 'fas fa-cash-register' },
         { name: 'Commandes', link: '/sales/order', icon: 'fas fa-shopping-cart' },
         { name: 'Clients', link: '/sales/customer', icon: 'fa fa-users' },

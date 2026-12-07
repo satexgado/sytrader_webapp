@@ -86,13 +86,8 @@ export class LoginComponent implements OnInit {
   private welcome(data: any, rememberMe: boolean) {
     this.service.authenticate(data, rememberMe);
     this.service.notify('simple', 'WELCOME', true, 5000);
-    //TO REFESH ENTIRE SESSION
-    let welecome_module_url: string = '';
-    // product is a home component for validator and editor
-    if (data.user.user_type_id == 2 || data.user.user_type_id == 3) {
-      welecome_module_url = 'stock/product';
-    }
-    window.location.replace(this.service.getSiteUrl() + welecome_module_url);
+    // Rechargement complet de la session ; chaque compte arrive sur l'accueil (adapté à ses droits par le serveur).
+    window.location.replace(this.service.getSiteUrl());
   }
 
 

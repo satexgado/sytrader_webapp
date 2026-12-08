@@ -503,6 +503,7 @@ textarea.form-control { height: auto; }
   top: calc(100% + 4px);
   left: 0;
   right: 0;
+  min-width: min(360px, calc(100vw - 24px)); /* le bouton client peut être étroit : les noms restent sur une ligne */
   z-index: 20;
   padding: 10px;
   background: #fff;
@@ -511,7 +512,7 @@ textarea.form-control { height: auto; }
   box-shadow: 0 16px 40px rgba(16, 24, 40, .18);
 }
 
-.customer-options { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-y: auto; }
+.customer-options { list-style: none; margin: 8px 0 0; padding: 0; max-height: 300px; overflow-x: hidden; overflow-y: auto; }
 
 .customer-option {
   display: flex;
@@ -529,7 +530,8 @@ textarea.form-control { height: auto; }
   cursor: pointer;
 }
 
-.customer-option small { color: var(--bk-mute); }
+.customer-option strong { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.customer-option small { flex-shrink: 0; color: var(--bk-mute); white-space: nowrap; }
 .customer-option:hover, .customer-option.is-active { background: var(--bk-tint); }
 
 /* Panier */

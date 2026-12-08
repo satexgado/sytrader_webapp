@@ -5,6 +5,10 @@
   (keydown)="onKey($event)">
 
 <p *ngIf="!customer && utilService.PRODUCTS?.length" class="sale-note">Choisissez un client pour voir les prix et ajouter des articles.</p>
+<p *ngIf="customer && utilService.PRODUCTS?.length" class="sale-note sale-price-note">
+  Prix au carton pour ce client
+  <app-hint label="Prix des articles" text="Le prix affiché est celui du carton : le dernier prix payé par ce client s'il existe, sinon le prix de gros. « cts » : cartons à l'entrepôt ; « pcs » : pièces au magasin. Le conditionnement se change dans le panier."></app-hint>
+</p>
 
 <app-loading *ngIf="!utilService.PRODUCTS?.length"></app-loading>
 

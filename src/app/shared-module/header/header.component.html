@@ -152,6 +152,11 @@
           </li>
           <!-- SIDEBAR TOGGLE DROPDOWN -->
 
+          <!-- AIDE : ce que fait l'écran ouvert, guide complet, visite guidée -->
+          <li class="nav-item bk-help-item">
+            <app-help-panel></app-help-panel>
+          </li>
+
           <!-- CLOCHE : commandes à valider, un clic ouvre la liste filtrée -->
           <li *ngIf="accountService.access('order-index')" class="nav-item notification_dropdown">
             <a class="nav-link ai-icon" routerLink="/sales/order" [queryParams]="{ status: 18 }"
@@ -224,3 +229,6 @@
     </nav>
   </div>
 </div>
+
+<!-- Visite guidée : reprend sur chaque page là où elle en est -->
+<app-tour></app-tour>

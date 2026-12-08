@@ -77,6 +77,13 @@ const routes: Routes = [
       ),
   },
   {
+    path: 'aide',
+    loadChildren: () =>
+      import('./components/help/help.module').then((m) => m.HelpModule),
+    canActivate: [authGuard],
+    data: { component: 'home' },
+  },
+  {
     path: '**',
     loadChildren: () =>
       import('./components/not-found/not-found.module').then(

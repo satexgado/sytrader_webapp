@@ -56,6 +56,9 @@ import { MinValueDirective } from '../directives/min-value.directive';
 import { PaginationNoServiceComponent } from './pagination-noservice/pagination.component';
 
 
+import { HintComponent } from './hint/hint.component';
+import { TourComponent } from './tour/tour.component';
+import { HelpPanelComponent } from './help-panel/help-panel.component';
 @NgModule({
   imports: [
     CommonModule,
@@ -67,6 +70,9 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AngularEditorModule
   ],
   declarations: [
+    HintComponent,
+    TourComponent,
+    HelpPanelComponent,
     ConfirmComponent,
     OrderStatusComponent,
     CardTableDirective,
@@ -113,6 +119,9 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
   ],
 
   exports: [
+    HintComponent,
+    TourComponent,
+    HelpPanelComponent,
     ConfirmComponent,
     OrderStatusComponent,
     CardTableDirective,

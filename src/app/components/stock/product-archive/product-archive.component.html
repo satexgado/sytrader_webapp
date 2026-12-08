@@ -262,6 +262,7 @@
 
                                             <div class="form-group col-md-6">
                                                 <label> Produit parent </label>
+                                                <app-hint label="Produit parent" text="Article sous lequel celui-ci est rangé au magasin : un transfert vers le magasin ajoute la quantité au stock du parent. Laissez vide pour un article vendu sous son propre nom."></app-hint>
                                                 <app-product-search-input (product)="onSelectParentProduct($event)"
                                                     [useLikeInput]="true"></app-product-search-input>
                                             </div>
@@ -300,6 +301,7 @@
                                             </div>
                                             <div class="form-group col-md-6">
                                                 <label> Prix de revient </label>
+                                                <app-hint label="Prix de revient" text="Ce qu'une pièce coûte vraiment : prix d'achat plus frais généraux. Après chaque livraison, il devient la moyenne de l'ancien stock et du nouveau."></app-hint>
                                                 <input formControlName="cost_price" type="number" min="0"
                                                     class="form-control bg-light" disabled>
                                             </div>
@@ -328,6 +330,7 @@
 
                                             <div class="form-group col-md-4">
                                                 <label> Colisage </label>
+                                                <app-hint label="Colisage" text="Nombre de pièces dans un carton. Il sert à passer des cartons aux pièces et à calculer le prix du carton."></app-hint>
                                                 <input formControlName="article_per_package"
                                                     (keyup)="whenSettingArticlePerPackageQuantity($event)"
                                                     (change)="whenSettingArticlePerPackageQuantity($event)"
@@ -335,6 +338,7 @@
                                             </div>
                                             <div class="form-group col-md-4">
                                                 <label> Seuil d'alerte </label>
+                                                <app-hint label="Seuil d'alerte" text="Stock en dessous duquel l'article est signalé à commander."></app-hint>
                                                 <input formControlName="stock_treshold" type="number" min="1"
                                                     class="form-control">
                                             </div>
@@ -345,6 +349,7 @@
                                             </div>
                                             <div class="form-group col-md-12">
                                                 <label> Stock 1/2 Carton </label>
+                                                <app-hint label="Stock 1/2 carton" text="Quand un demi-carton est vendu, d'où sort la marchandise : de l'entrepôt (en cartons) ou du magasin (en pièces)."></app-hint>
                                                 <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
                                                     <option *ngFor="let item of utilService.half_package_stock_question"
                                                         [value]="item.id">
@@ -404,6 +409,7 @@
                                             </div>
                                             <div *ngIf="parent_product" class="form-group col-md-6">
                                                 <label> Produit parent </label>
+                                                <app-hint label="Produit parent" text="Article sous lequel celui-ci est rangé au magasin : un transfert vers le magasin ajoute la quantité au stock du parent. Laissez vide pour un article vendu sous son propre nom."></app-hint>
                                                 <app-product-search-input (product)="onSelectParentProduct($event)"
                                                     [useLikeInput]="true" [defaultValue]="parent_product?.name">
                                                 </app-product-search-input>
@@ -457,6 +463,7 @@
                                                 <label *ngIf="currentItem?.old_cost_price">
                                                     Prix de revient moyen
                                                 </label>
+                                                <app-hint label="Prix de revient" text="Ce qu'une pièce coûte vraiment : prix d'achat plus frais généraux. Après chaque livraison, il devient la moyenne de l'ancien stock et du nouveau."></app-hint>
                                                 <input formControlName="cost_price"
                                                     (keyup)="whenSettingCostPrice($event)"
                                                     (change)="whenSettingCostPrice($event)" type="number" min="0"
@@ -494,6 +501,7 @@
 
                                             <div class="form-group col-md-4">
                                                 <label> Colisage </label>
+                                                <app-hint label="Colisage" text="Nombre de pièces dans un carton. Il sert à passer des cartons aux pièces et à calculer le prix du carton."></app-hint>
                                                 <input disabled formControlName="article_per_package"
                                                     (keyup)="whenSettingArticlePerPackageQuantity($event)"
                                                     (change)="whenSettingArticlePerPackageQuantity($event)"
@@ -502,6 +510,7 @@
 
                                             <div class="form-group col-md-4">
                                                 <label> Seuil d'alerte </label>
+                                                <app-hint label="Seuil d'alerte" text="Stock en dessous duquel l'article est signalé à commander."></app-hint>
                                                 <input formControlName="stock_treshold" type="number" min="1"
                                                     class="form-control">
                                             </div>
@@ -513,6 +522,7 @@
 
                                             <div class="form-group col-md-12">
                                                 <label> Stock 1/2 Carton </label>
+                                                <app-hint label="Stock 1/2 carton" text="Quand un demi-carton est vendu, d'où sort la marchandise : de l'entrepôt (en cartons) ou du magasin (en pièces)."></app-hint>
                                                 <select formControlName="for_half_package_take_stock_from_wharehouse" class="form-control">
                                                     <option *ngFor="let item of utilService.half_package_stock_question"
                                                         [value]="item.id">
@@ -549,6 +559,7 @@
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label> Coût de revient </label>
+                                                <app-hint label="Coût de revient" text="Le prix de revient d'une pièce, converti dans les devises de vente pour le comparer aux prix."></app-hint>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="cost_prices?.value | money " disabled>
                                             </div>
@@ -592,12 +603,14 @@
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label> Rentabilité (%) </label>
+                                                <app-hint label="Rentabilité" text="Marge divisée par le prix de revient, en %. 25 % : chaque franc investi rapporte 25 centimes."></app-hint>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.profit_rate | money"
                                                     disabled>
                                             </div>
                                             <div class="form-group col-md-3">
                                                 <label> Taux de marge (%) </label>
+                                                <app-hint label="Taux de marge" text="Marge divisée par le prix de vente, en %."></app-hint>
                                                 <input type="text" class="form-control bg-light"
                                                     [value]="price_and_profit?.wholesale_selling_price[params?.selling_currency_name]?.margin_rate | money"
                                                     disabled>

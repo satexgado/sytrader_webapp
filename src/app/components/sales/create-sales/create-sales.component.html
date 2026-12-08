@@ -93,7 +93,7 @@
                                     <button type="button" (click)="changeQuantity(i, -1)" [attr.aria-label]="'Diminuer la quantité de ' + item?.name">−</button>
                                     <input (keyup)="onSelectQuantity($event, i)" appMinValue (change)="onSelectQuantity($event, i)"
                                         [value]="item?.quantity || 1" type="number" min="1" name="quantity"
-                                        [attr.aria-label]="'Quantité de ' + item?.name">
+                                        [attr.aria-label]="'Quantité de ' + item?.name" aria-describedby="sale-quantity-help">
                                     <button type="button" (click)="changeQuantity(i, 1)" [attr.aria-label]="'Augmenter la quantité de ' + item?.name">+</button>
                                 </div>
                             </div>
@@ -116,6 +116,9 @@
 
                     </li>
                 </ul>
+                <p *ngIf="service.cart.length" class="bk-help sale-quantity-help" id="sale-quantity-help">
+                    La quantité se compte dans le conditionnement choisi : 2 en « Carton » font 2 cartons.
+                </p>
 
                 <div class="sale-services" [formGroup]="serviceGroup">
                     <ng-container formArrayName="services">

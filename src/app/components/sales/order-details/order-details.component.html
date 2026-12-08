@@ -325,6 +325,7 @@
                                 </div>
                                 <div class="form-group col-sm-6">
                                     <label for="pay-fund">Caisse</label>
+                                    <app-hint label="Caisse" text="Caisse générale : l'argent compte dans la caisse de la devise choisie. Une caisse créée dans Trésorerie suit à part un tiroir, un compte mobile ou une banque."></app-hint>
                                     <select id="pay-fund" formControlName="fund_id" (change)="onSelectFund($event)" class="form-control">
                                         <option value="">Caisse générale ({{ conversion_currency?.symbol || service?.single?.currency?.symbol }})</option>
                                         <option *ngFor="let fund of fundsForCurrency" [value]="fund?.id">{{ fund?.name }}</option>

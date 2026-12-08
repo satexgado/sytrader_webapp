@@ -1,0 +1,78 @@
+<app-header [title]="'Aide'"></app-header>
+
+<app-sidebar></app-sidebar>
+
+<div class="content-body">
+  <div class="container-fluid bk-guide">
+
+    <header class="bk-guide-head">
+      <div>
+        <h2 class="bk-guide-title">Guide de la boutique</h2>
+        <p class="bk-guide-lead">Le bouton « Aide » en haut de chaque écran explique cet écran. Ici, tout est réuni.</p>
+      </div>
+      <button *ngIf="tour.available()" type="button" class="btn btn-primary" (click)="tour.start()">
+        <i class="fas fa-route mr-2" aria-hidden="true"></i>Revoir la visite guidée
+      </button>
+    </header>
+
+    <nav class="bk-guide-toc" aria-label="Sur cette page">
+      <a *ngFor="let guide of guides" [href]="'#guide-' + guide.role" (click)="$event.preventDefault(); jump('guide-' + guide.role)">{{ guide.name }}</a>
+      <a href="#guide-states" (click)="$event.preventDefault(); jump('guide-states')">États des commandes</a>
+      <a href="#guide-words" (click)="$event.preventDefault(); jump('guide-words')">Lexique</a>
+      <a href="#guide-screens" (click)="$event.preventDefault(); jump('guide-screens')">Écran par écran</a>
+    </nav>
+
+    <section *ngFor="let guide of guides" class="card bk-guide-card" [id]="'guide-' + guide.role"
+      [attr.aria-labelledby]="'guide-title-' + guide.role">
+      <h3 class="bk-guide-section" [id]="'guide-title-' + guide.role">{{ guide.name }}</h3>
+      <p class="bk-guide-intro">{{ guide.intro }}</p>
+      <div class="bk-guide-columns">
+        <div *ngFor="let section of guide.sections">
+          <h4 class="bk-guide-subtitle">{{ section.title }}</h4>
+          <ol class="bk-guide-steps">
+            <li *ngFor="let step of section.steps">{{ step }}</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="card bk-guide-card" id="guide-states" aria-labelledby="guide-states-title">
+      <h3 class="bk-guide-section" id="guide-states-title">États des commandes</h3>
+      <dl class="bk-guide-terms">
+        <ng-container *ngFor="let status of statuses">
+          <dt>{{ status.name }}</dt>
+          <dd>{{ status.text }}</dd>
+        </ng-container>
+      </dl>
+    </section>
+
+    <section class="card bk-guide-card" id="guide-words" aria-labelledby="guide-words-title">
+      <div class="bk-guide-row">
+        <h3 class="bk-guide-section" id="guide-words-title">Lexique</h3>
+        <input type="search" class="form-control bk-guide-search" placeholder="Chercher un mot"
+          aria-label="Chercher un mot du lexique" [value]="keyword" (input)="keyword = $event.target.value">
+      </div>
+      <dl class="bk-guide-terms">
+        <ng-container *ngFor="let item of terms">
+          <dt>{{ item.term }}</dt>
+          <dd>{{ item.text }}</dd>
+        </ng-container>
+      </dl>
+      <p *ngIf="!terms.length" class="bk-guide-intro" role="status">Aucun mot ne correspond à « {{ keyword }} ».</p>
+    </section>
+
+    <section class="card bk-guide-card" id="guide-screens" aria-labelledby="guide-screens-title">
+      <h3 class="bk-guide-section" id="guide-screens-title">Écran par écran</h3>
+      <div class="bk-guide-screens">
+        <details *ngFor="let screen of screens" class="bk-guide-screen">
+          <summary>{{ screen.title }}</summary>
+          <p>{{ screen.what }}</p>
+          <ul>
+            <li *ngFor="let task of screen.tasks">{{ task }}</li>
+          </ul>
+        </details>
+      </div>
+    </section>
+
+  </div>
+</div>

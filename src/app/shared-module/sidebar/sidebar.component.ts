@@ -106,6 +106,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
             { name: 'Types de dépenses', link: '/config/expense-type' },
           ]
         },
+        { name: 'Aide', link: '/aide', icon: 'far fa-question-circle' },
       ];
     } else if (this.PROFILE?.user_type_id == 2 || this.PROFILE?.user_type_id == 3) {
       this.MENU = [
@@ -115,6 +116,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { name: 'Clients', link: '/sales/customer', icon: 'fa fa-users' },
         { name: 'Articles', link: '/stock/product', icon: 'fa fa-store' },
         { name: 'Mon compte', link: '/account/profile', icon: 'ti-user' },
+        { name: 'Aide', link: '/aide', icon: 'far fa-question-circle' },
       ];
     }
   }

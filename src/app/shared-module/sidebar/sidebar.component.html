@@ -11,14 +11,14 @@
         <div *ngIf="item.link || item.children" #entry (mouseenter)="showFlyout(item, entry)" (mouseleave)="leaveFlyout()"
           (focusin)="showFlyout(item, entry)" (focusout)="blurFlyout($event, entry)">
 
-          <a *ngIf="item.link" class="bk-nav-item" [routerLink]="item.link" routerLinkActive="is-active"
+          <a *ngIf="item.link" class="bk-nav-item" [attr.data-tour]="item.name" [routerLink]="item.link" routerLinkActive="is-active"
             [routerLinkActiveOptions]="{ exact: item.link === '/' }" (click)="close()">
             <i [class]="item.icon" aria-hidden="true"></i>
             <span>{{ item.name }}</span>
           </a>
 
           <ng-container *ngIf="item.children">
-            <button type="button" class="bk-nav-item" [class.is-current]="isCurrent(item)"
+            <button type="button" class="bk-nav-item" [attr.data-tour]="item.name" [class.is-current]="isCurrent(item)"
               [attr.aria-expanded]="strip ? flyout === item : isOpen(item)"
               [attr.aria-controls]="(strip ? 'bk-fly-' : 'bk-group-') + i" (click)="press(item, entry)">
               <i [class]="item.icon" aria-hidden="true"></i>

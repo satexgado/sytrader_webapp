@@ -7,6 +7,7 @@ let nextId = 0;
 /**
  * Formulaires : relie chaque intitulé à son champ, signale les champs obligatoires d'après les règles de validation
  * déjà définies et repère la ligne des boutons d'envoi. Aucune règle ni valeur n'est modifiée.
+ * Un texte d'aide (.bk-help) posé dans le groupe d'un champ lui est relié (aria-describedby).
  * L'attribut data-required-hint signale un champ que l'écran présentait déjà comme obligatoire.
  */
 @Directive({
@@ -72,6 +73,7 @@ export class FormFieldsDirective implements AfterViewInit, OnChanges, OnDestroy 
       } else {
         field.removeAttribute('aria-required');
       }
+      this.describe(field);
       const label = this.labelFor(field);
       if (label) {
         required.set(label, required.get(label) || mandatory);
@@ -86,6 +88,20 @@ export class FormFieldsDirective implements AfterViewInit, OnChanges, OnDestroy 
     });
     form.classList.toggle('bk-has-required', any);
     this.markActions(form);
+  }
+
+  /** Texte d'aide du champ (.bk-help dans son groupe) : lu avec le champ par les lecteurs d'écran. */
+  private describe(field: HTMLElement): void {
+    const group = field.closest('.form-group');
+    const help = group ? group.querySelector('.bk-help') as HTMLElement : null;
+    if (!help) {
+      return;
+    }
+    help.id = help.id || 'bk-help-' + (++nextId);
+    const ids = (field.getAttribute('aria-describedby') || '').split(' ').filter((id) => id);
+    if (ids.indexOf(help.id) < 0) {
+      field.setAttribute('aria-describedby', ids.concat(help.id).join(' '));
+    }
   }
 
   private isRequired(control: AbstractControl): boolean {

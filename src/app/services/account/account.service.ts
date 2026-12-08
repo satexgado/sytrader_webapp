@@ -82,6 +82,19 @@ export class AccountService extends BaseService {
     return this.put('update-password', formValue);
   }
 
+  /** Visite guidée terminée ou passée (hors démonstration). */
+  mark_tour_seen(): Observable<any> {
+    return this.put('tour-seen', {});
+  }
+
+  /** Nouvelle version du compte connecté, gardée là où la session la garde. */
+  keepProfile(user: any): void {
+    if (localStorage.getItem('account')) {
+      localStorage.setItem('account', JSON.stringify(user));
+    }
+    this.profile.next(user);
+  }
+
   authenticate(accountInfo: any, rememberMe: boolean) {
     if (rememberMe) {
       localStorage.setItem('account', JSON.stringify(accountInfo.user));

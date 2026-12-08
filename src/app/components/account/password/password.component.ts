@@ -82,7 +82,7 @@ export class PasswordComponent implements OnInit {
         this.requesting = false;
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -109,7 +109,7 @@ export class PasswordComponent implements OnInit {
           this.requesting = false;
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );

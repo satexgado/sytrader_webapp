@@ -151,7 +151,6 @@ export class InventoryComponent  extends BaseComponent implements OnInit {
         }
       });
       this.excelService.exportToExcel(exportData, 'Inventaire');
-      this.baseService.closeModal('#confirmModal');
       this.loadingExcel = false;
     });
 

@@ -239,23 +239,11 @@
 
 
 <!-- VALIDER DEPUIS LA LISTE -->
-<div class="modal fade" id="listAcceptModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="listAcceptTitle" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4" *ngIf="toValidate">
-                <h5 id="listAcceptTitle">Valider la commande n° {{ toValidate.id }} ?</h5>
-                <p class="mb-0">{{ toValidate.customer?.first_name }} {{ toValidate.customer?.name }},
-                    {{ toValidate.final_amount | money }} {{ toValidate.currency?.symbol }}. Elle passera « À encaisser ».</p>
-                <div class="mt-3 text-right">
-                    <button type="button" class="btn btn-light mr-2" data-dismiss="modal" [disabled]="validating">Retour</button>
-                    <button type="button" class="btn btn-primary" (click)="validate()" [disabled]="validating">
-                        Valider la commande <i *ngIf="validating" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="listAcceptModal" [title]="'Valider la commande n° ' + toValidate?.id + ' ?'" action="Valider la commande" [busy]="validating"
+    (confirm)="validate()">
+    <p *ngIf="toValidate">{{ toValidate.customer?.first_name }} {{ toValidate.customer?.name }},
+        {{ toValidate.final_amount | money }} {{ toValidate.currency?.symbol }}. Elle passera « À encaisser ».</p>
+</app-confirm>
 
 <!-- ORDER ITEMS MODAL -->
 <div class="modal fade" id="modal_order" >

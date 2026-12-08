@@ -141,12 +141,47 @@ export class ConfigService {
     }
 
     this.snotify[type](message, {
-      timeout: timeout,
+      timeout: ConfigService.duration(type, timeout),
       showProgressBar: false,
       closeOnClick: true,
       pauseOnHover: true,
     });
   }
+  /** Une erreur reste affichée au moins 6 secondes : le temps de la lire et de savoir quoi faire. */
+  static duration(type: string, timeout: number): number {
+    return type === 'error' || type === 'warning' ? Math.max(timeout || 0, 6000) : timeout;
+  }
+
+  /**
+   * Échec d'une requête : dit la cause quand on la connaît (pas de réseau, saisie refusée avec le message du serveur,
+   * droit refusé, donnée encore utilisée ailleurs, élément introuvable), sinon le message `fallback`.
+   */
+  notifyError(error: any, fallback = 'serverError', clear = true) {
+    const status = error?.status;
+    const body = error?.error || {};
+    if (status === 422 && body.errors) {
+      const first: any = Object.values(body.errors)[0];
+      const text = Array.isArray(first) ? first[0] : first;
+      if (text) {
+        return this.notification('error', String(text), clear);
+      }
+    }
+    const known = (key: any) => typeof key === 'string' && /^[a-zA-Z]+$/.test(key) && this.translate.instant(key) !== key;
+    let key = fallback;
+    if (status === 0) {
+      key = 'networkError';
+    } else if (known(body.message)) {
+      key = body.message;
+    } else if (status === 403) {
+      key = 'forbidden';
+    } else if (status === 409) {
+      key = 'linkedData';
+    } else if (status === 404) {
+      key = 'noDataWasFound';
+    }
+    this.notify('error', key, clear);
+  }
+
   //create notifiaction depending of translate file
   notify(type = 'info', key: string, clear = false, timeout = 2000) {
     if (clear) {
@@ -155,7 +190,7 @@ export class ConfigService {
 
     this.translate.get(key).subscribe((message) => {
       this.snotify[type](message, {
-        timeout: timeout,
+        timeout: ConfigService.duration(type, timeout),
         showProgressBar: false,
         closeOnClick: true,
         pauseOnHover: true,
@@ -165,8 +200,11 @@ export class ConfigService {
 
   //create notification
   notification(type: string, message: string, clear = false, timeout = 2000) {
+    if (clear) {
+      this.snotify.clear();
+    }
     this.snotify[type](message, {
-      timeout: timeout,
+      timeout: ConfigService.duration(type, timeout),
       showProgressBar: false,
       closeOnClick: true,
       pauseOnHover: true,

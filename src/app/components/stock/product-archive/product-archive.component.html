@@ -177,12 +177,12 @@
                                                     class="dropdown-item">
                                                     <i class="ti-pencil mr-2"></i> Sortie de stock
                                                 </a>
-                                                <a (click)="initArchive(item?.id, i);" data-toggle="modal"
+                                                <a (click)="initArchive(item, i);" data-toggle="modal"
                                                     data-target="#confirmArchiveModal" class="dropdown-item text-info">
                                                     <i class="ti-eye mr-2"></i> Exposer
                                                 </a>
                                                 <div class="dropdown-divider"></div>
-                                                <a (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                <a (click)="initDelete(item, i);" data-toggle="modal"
                                                     data-target="#confirmModal" class="dropdown-item text-danger">
                                                     <i class="ti-trash mr-2"></i> Supprimer
                                                 </a>
@@ -200,7 +200,11 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucun article masqué"
+    message="Un article masqué n'apparaît plus à la vente. On le masque depuis la liste des articles."
+    icon="fa-eye-slash"
+    actionLabel="Voir les articles" actionLink="/stock/product"></app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 
@@ -832,45 +836,16 @@
 
 
 
-<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="confirmModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment supprimer cet élément ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                        (click)="delete('#confirmModal')">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="confirmModal" title="Supprimer l'article ?" action="Supprimer l'article" [danger]="true" [final]="true" [busy]="requesting"
+    (confirm)="delete('#confirmModal')">
+    <p>L'article <strong>{{ currentItem?.name }}</strong> sera supprimé du catalogue.</p>
+    <p>Un article déjà vendu ou reçu ne peut pas être supprimé.</p>
+</app-confirm>
 
-<div class="modal fade" id="confirmArchiveModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="confirmArchiveModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment <span class="text-info">exposer</span> cet élément ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                        (click)="archive('#confirmArchiveModal',0)">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="confirmArchiveModal" title="Afficher l'article de nouveau ?" action="Afficher l'article" [busy]="requesting"
+    (confirm)="archive('#confirmArchiveModal',0)">
+    <p><strong>{{ currentItem?.name }}</strong> reviendra dans la liste des articles et à la vente.</p>
+</app-confirm>
 
 <!-- IMAGE MODAL -->
 <div class="modal fade" id="modal__file" data-backdrop="static">

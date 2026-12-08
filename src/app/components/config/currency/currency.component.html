@@ -123,7 +123,7 @@
                                                         Modifier
                                                     </a>
                                                     <div class="dropdown-divider"></div>
-                                                    <a (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                    <a (click)="initDelete(item, i);" data-toggle="modal"
                                                         data-target="#modal__flat" class="dropdown-item"><i
                                                             class="ti-trash mr-2"></i> Supprimer
                                                     </a>
@@ -147,7 +147,11 @@
             </div>
 
             <div class="col-xl-12 col-xxl-12">
-                <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+                <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucune devise"
+    message="Ajoutez la devise de vos ventes, par exemple le franc CFA (XOF)."
+    icon="fa-coins"
+    actionLabel="Ajouter une devise" (action)="initAddForm()" [locked]="true"></app-nodata>
                 <app-loading *ngIf="service.isLoading()"></app-loading>
             </div>
 
@@ -286,22 +290,8 @@
     </div>
 
     <!-- DELETE Modal-->
-    <div class="modal fade" id="modal__flat" data-backdrop="static" tabindex="-1" role="dialog"
-        aria-labelledby="modal__flat" aria-hidden="true">
-        <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-            <div class="modal-content">
-                <div class="modal-body py-4">
-                    <p class="text-center">
-                        Voulez-vous vraiment supprimer cet élement ?
-                    </p>
-                    <div class="mt-2 text-center">
-                        <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                        <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                            (click)="delete('#modal__flat')">
-                            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <app-confirm modalId="modal__flat" title="Supprimer la devise ?" action="Supprimer la devise" [danger]="true" [final]="true" [busy]="requesting"
+    (confirm)="delete('#modal__flat')">
+    <p>La devise <strong>{{ currentItem?.name }} ({{ currentItem?.symbol }})</strong> sera supprimée.</p>
+    <p>Si des caisses, des ventes ou des dépenses l'utilisent, la suppression sera refusée.</p>
+</app-confirm>

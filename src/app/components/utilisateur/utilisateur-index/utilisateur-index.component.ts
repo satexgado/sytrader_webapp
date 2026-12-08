@@ -103,7 +103,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
         }
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -156,7 +156,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
           }
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );
@@ -200,7 +200,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
         this.requesting = false;
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -243,7 +243,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
           this.requesting = false;
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );
@@ -288,7 +288,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
           this.requesting = false;
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );
@@ -318,7 +318,7 @@ export class UtilisateurIndexComponent extends BaseComponent implements OnInit {
           this.requesting = false;
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );

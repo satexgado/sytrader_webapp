@@ -56,8 +56,8 @@ export class LoginComponent implements OnInit {
           this.entering = null;
         }
       },
-      () => {
-        this.service.notify('warning', 'serverError', true, 5000);
+      (error) => {
+        this.service.notifyError(error);
         this.entering = null;
       }
     );

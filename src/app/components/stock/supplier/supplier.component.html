@@ -96,7 +96,7 @@
                                                         class="ti-pencil mr-2"></i>
                                                     Modifier</a>
                                                 <div class="dropdown-divider"></div>
-                                                <a (click)="initDelete(item?.id, i);" data-toggle="modal"
+                                                <a (click)="initDelete(item, i);" data-toggle="modal"
                                                     data-target="#confirmModal" class="dropdown-item"><i
                                                         class="ti-trash mr-2"></i> Supprimer</a>
                                             </div>
@@ -113,7 +113,11 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucun fournisseur"
+    message="Ajoutez vos fournisseurs pour enregistrer leurs livraisons."
+    icon="fa-truck"
+    actionLabel="Ajouter un fournisseur" (action)="initAddForm()"></app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 
@@ -268,22 +272,8 @@
 </div>
 
 
-<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="confirmModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment supprimer cet élément ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                        (click)="delete('#confirmModal')">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="confirmModal" title="Supprimer le fournisseur ?" action="Supprimer le fournisseur" [danger]="true" [final]="true" [busy]="requesting"
+    (confirm)="delete('#confirmModal')">
+    <p>Le fournisseur <strong>{{ currentItem?.name }}</strong> sera supprimé.</p>
+    <p>Si des entrées de stock le citent, la suppression sera refusée.</p>
+</app-confirm>

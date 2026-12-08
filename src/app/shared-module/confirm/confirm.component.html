@@ -1,0 +1,21 @@
+<div class="modal fade" [id]="modalId" data-backdrop="static" tabindex="-1" role="dialog"
+    [attr.aria-labelledby]="modalId + '-title'" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered bk-confirm" role="document">
+        <div class="modal-content">
+            <div class="modal-body">
+                <h5 class="bk-confirm-title" [id]="modalId + '-title'">{{ title }}</h5>
+                <div class="bk-confirm-text"><ng-content></ng-content></div>
+                <p *ngIf="final" class="bk-confirm-final">
+                    <i class="fas fa-exclamation-triangle" aria-hidden="true"></i> Action définitive : elle ne pourra pas être annulée.
+                </p>
+                <div class="bk-confirm-actions">
+                    <button type="button" class="btn btn-light" data-dismiss="modal" [disabled]="busy">Retour</button>
+                    <button type="button" class="btn" [ngClass]="danger ? 'btn-danger' : 'btn-primary'" [disabled]="busy"
+                        (click)="confirm.emit()">
+                        {{ action }} <i *ngIf="busy" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

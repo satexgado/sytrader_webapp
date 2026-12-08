@@ -16,6 +16,7 @@ import { AffectateurComponent } from './affectateur/affectateur.component';
 import { AgePipe } from '../pipes/age.pipe';
 import { HeaderComponent } from './header/header.component';
 import { NodataComponent } from './nodata/nodata.component';
+import { ConfirmComponent } from './confirm/confirm.component';
 import { OrderStatusComponent } from './order-status/order-status.component';
 import { LoadingComponent } from './loading/loading.component';
 import { TruncateStrPipe } from '../pipes/truncate-str.pipe';
@@ -66,6 +67,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
     AngularEditorModule
   ],
   declarations: [
+    ConfirmComponent,
     OrderStatusComponent,
     CardTableDirective,
     FormFieldsDirective,
@@ -111,6 +113,7 @@ import { PaginationNoServiceComponent } from './pagination-noservice/pagination.
   ],
 
   exports: [
+    ConfirmComponent,
     OrderStatusComponent,
     CardTableDirective,
     FormFieldsDirective,

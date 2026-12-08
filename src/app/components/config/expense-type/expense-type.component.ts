@@ -115,7 +115,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
         }
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -156,7 +156,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
           }
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );

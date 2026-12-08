@@ -98,7 +98,7 @@
                 <div *ngIf="item?.user_type.id != 1 && item?.id != profile?.personne?.id " class="dropdown-divider">
                 </div>
                 <a *ngIf="item?.user_type.id != 1 && item?.id != profile?.personne?.id " class="dropdown-item"
-                  data-toggle="modal" data-target="#confirmModal" (click)="initDelete(item?.id, i)">
+                  data-toggle="modal" data-target="#confirmModal" (click)="initDelete(item, i)">
                   <i class="ti-trash mr-2"></i> Supprimer
                 </a>
               </div>
@@ -107,7 +107,11 @@
         </div>
       </div>
     </div>
-    <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+    <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucun utilisateur"
+    message="Ajoutez les comptes de votre personnel : vendeurs, validateurs, administrateurs."
+    icon="fa-user-friends"
+    actionLabel="Ajouter un utilisateur" (action)="initAddForm()" [locked]="true"></app-nodata>
     <app-loading *ngIf="service.isLoading()"></app-loading>
   </div>
 
@@ -420,22 +424,7 @@
 </div>
 
 
-<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
-  aria-labelledby="confirmModal" aria-hidden="true">
-  <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-    <div class="modal-content">
-      <div class="modal-body py-4">
-        <p class="text-center">
-          Voulez-vous vraiment supprimer cet élément ?
-        </p>
-        <div class="mt-2 text-center">
-          <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-          <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-            (click)="delete('#confirmModal')">
-            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+<app-confirm modalId="confirmModal" title="Supprimer l'utilisateur ?" action="Supprimer l'utilisateur" [danger]="true" [final]="true" [busy]="requesting"
+    (confirm)="delete('#confirmModal')">
+    <p><strong>{{ currentItem?.first_name }} {{ currentItem?.name }}</strong> sera supprimé et ne pourra plus se connecter.</p>
+</app-confirm>

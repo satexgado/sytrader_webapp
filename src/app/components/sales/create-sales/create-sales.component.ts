@@ -430,7 +430,7 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
         }
       },
       (error: any) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );

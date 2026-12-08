@@ -316,12 +316,7 @@ export class BaseComponent implements OnInit {
       },
       (error) => {
         modalToClose ? this.baseService.closeModal(modalToClose) : null;
-        this.baseService.notify(
-          'warning',
-          'elementToDeleteNotFound',
-          true,
-          5000
-        );
+        this.baseService.notifyError(error, 'linkedData');
         this.requestings.delete = false;
         this.requesting = false;
       },
@@ -374,12 +369,7 @@ export class BaseComponent implements OnInit {
       },
       (error) => {
         modalToClose ? this.baseService.closeModal(modalToClose) : null;
-        this.baseService.notify(
-          'warning',
-          'elementToArchiveNotFound',
-          true,
-          5000
-        );
+        this.baseService.notifyError(error, 'elementToArchiveNotFound');
         this.requesting = false;
       },
       () => {
@@ -413,14 +403,9 @@ export class BaseComponent implements OnInit {
           this.requesting = false;
         }
       },
-      () => {
+      (error) => {
         this.baseService.closeModal('#confirmModal');
-        this.baseService.notify(
-          'warning',
-          'elementToDeleteNotFound',
-          true,
-          5000
-        );
+        this.baseService.notifyError(error, 'linkedData');
         this.requestings.delete = false;
         this.requesting = false;
       }

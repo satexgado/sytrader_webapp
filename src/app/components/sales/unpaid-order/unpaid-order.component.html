@@ -177,7 +177,11 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucune dette en cours"
+    message="Les commandes remises au client sans être entièrement payées apparaissent ici."
+    icon="fa-hand-holding-usd"
+    actionLabel="Ajouter une dette" (action)="initAddForm()"></app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 

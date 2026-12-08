@@ -212,7 +212,7 @@ sortColumn: string;
         }
       },
       (error: any) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -293,7 +293,7 @@ sortColumn: string;
           }
         },
         (error: any) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );
@@ -374,7 +374,7 @@ sortColumn: string;
         this.requesting = false;
       },
       (error: any) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );

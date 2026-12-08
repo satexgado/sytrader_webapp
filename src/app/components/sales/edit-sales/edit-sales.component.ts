@@ -396,7 +396,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
         }
       },
       (error: any) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );

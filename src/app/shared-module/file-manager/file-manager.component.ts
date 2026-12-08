@@ -166,7 +166,7 @@ export class FileManagerComponent implements OnInit {
         }
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requestings.image = false;
       }
     );
@@ -195,8 +195,7 @@ export class FileManagerComponent implements OnInit {
       },
       (error) => {
         this.service.closeModal('#confirmModal');
-        this.service.notify('default', 'serverError');
-        this.service.notify('default', 'elementToDeleteNotFound');
+        this.service.notifyError(error, 'linkedData');
         this.requestings.delete = false;
       }
     );
@@ -225,7 +224,7 @@ export class FileManagerComponent implements OnInit {
         }
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requestings['form' + this.currentIndex] = false;
       }
     );

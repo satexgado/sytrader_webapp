@@ -285,7 +285,7 @@ export class OrderHistoryComponent extends BaseComponent implements OnInit {
       (error) => {
         this.validating = false;
         this.service.toggleModal('#listAcceptModal');
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
       }
     );
   }

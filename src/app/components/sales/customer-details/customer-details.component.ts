@@ -370,7 +370,7 @@ export class CustomerDetailsComponent extends BaseComponent implements OnInit {
         this.onReloadReleve();
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );

@@ -1,25 +1,19 @@
 <div class="card">
-  <div class="card-body">
-    <div [ngClass]="{'row noData':true, 'mt-5': !searchKeyword?.length}">
-      <div class="col-md-12 text-center">
-        <h4>
-          <ng-container *ngIf="searchKeyword?.length">
-            Recherche: <span class="text-orange"> {{searchKeyword}} </span>
-          </ng-container>
-        </h4>
-        <img src="assets/images/no-data.jpg" alt="" class="bk-empty-image">
-        <h6 class="mt-3">
-          <ng-container *ngIf="message && !searchKeyword?.length">
-            {{message}}
-          </ng-container>
-          <ng-container *ngIf="!message && !searchKeyword?.length">
-            Aucune donnée disponible pour le moment
-          </ng-container>
-          <ng-container *ngIf="searchKeyword?.length">
-            Aucun résultat pour « {{searchKeyword}} »
-          </ng-container>
-        </h6>
-      </div>
-    </div>
+  <div class="card-body bk-stats-state">
+    <ng-container *ngIf="searchKeyword?.length; else plain">
+      <i class="fas fa-search" aria-hidden="true"></i>
+      <h3>Aucun résultat pour « {{ searchKeyword }} »</h3>
+      <p>Vérifiez l'orthographe ou essayez un autre mot.</p>
+    </ng-container>
+    <ng-template #plain>
+      <i class="fas" [ngClass]="icon" aria-hidden="true"></i>
+      <h3>{{ title || message || 'Aucune donnée pour le moment' }}</h3>
+      <p *ngIf="title && message">{{ message }}</p>
+      <ng-container *ngIf="actionLabel">
+        <a *ngIf="actionLink" [routerLink]="actionLink" class="btn btn-primary" [class.bk-demo-locked]="locked">{{ actionLabel }}</a>
+        <button *ngIf="!actionLink" type="button" class="btn btn-primary" [class.bk-demo-locked]="locked"
+          (click)="action.emit()">{{ actionLabel }}</button>
+      </ng-container>
+    </ng-template>
   </div>
 </div>

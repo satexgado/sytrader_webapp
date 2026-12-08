@@ -209,5 +209,12 @@
   "unsupporteWithdrawalMethod": "Mode de retrait non pris en charge",
   "insuficientMinimumAmount": "Les retraits sont acceptés à partir de 1000 FCFA",
   "insuficientProviderBalance": "Nous ne pouvons traiter votre demande pour le moment. ressayer plus tard.",
-  "paymentDone": "Paiement effectué"
+  "paymentDone": "Paiement effectué",
+  "networkError": "Le serveur ne répond pas. Vérifiez votre connexion internet, puis réessayez.",
+  "forbidden": "Votre compte n'a pas le droit de faire cette action. Demandez-la à un administrateur.",
+  "demoRestricted": "Cette action est désactivée dans la démonstration.",
+  "linkedData": "Impossible de supprimer : cet élément est encore utilisé ailleurs (ventes, stock, caisses…).",
+  "ARCHIVING": "Masquer l'article",
+  "elementToArchiveNotFound": "L'article n'a pas pu être masqué ou affiché. Rechargez la page, puis réessayez.",
+  "wrongFilterParameter": "Ce filtre n'est pas valide. Il a été retiré de la recherche."
 }

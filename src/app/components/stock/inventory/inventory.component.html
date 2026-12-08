@@ -11,9 +11,8 @@
 <div class="bk-page-actions">
 <div *ngIf="profile?.user_type_id == 1 && !service.isLoading()"  class="bk-page-action">
     <div class="dropdown">
-        <button title="Exporter" type="button" data-toggle="modal"
-        data-target="#confirmModal" class="btn btn-success ">
-            <i class="fas fa-lg fa-file-excel"></i> <span>Exporter en Excel</span>
+        <button title="Exporter" type="button" class="btn btn-success" (click)="onExport()" [disabled]="loadingExcel">
+            <i class="fas fa-lg" [ngClass]="loadingExcel ? 'fa-spinner fa-spin' : 'fa-file-excel'" aria-hidden="true"></i> <span>Exporter en Excel</span>
         </button>
     </div>
 </div>
@@ -115,7 +114,11 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"
+    title="Aucun article en stock"
+    message="Les articles apparaissent ici dès leur première entrée de stock."
+    icon="fa-boxes"
+    [actionLabel]="profile?.user_type_id == 1 ? 'Enregistrer une entrée' : null" actionLink="/stock/entrance"></app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 
@@ -124,25 +127,3 @@
 <!-- ACTION BUTTON -->
 
 
-<div class="modal fade" id="confirmModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="confirmModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <app-loading *ngIf="loadingExcel"></app-loading>
-                <ng-container *ngIf="!loadingExcel">
-                    <p class="text-center">
-                        Voulez-vous vraiment exporter les donnees?
-                    </p>
-                    <div class="mt-2 text-center">
-                        <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                        <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                            (click)="onExport()">
-                            Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                        </button>
-                    </div>
-                </ng-container>
-            </div>
-        </div>
-    </div>
-</div>

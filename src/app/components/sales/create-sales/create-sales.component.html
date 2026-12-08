@@ -200,21 +200,7 @@
 </div>
 
 
-<div class="modal fade" id="clearModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="clearModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment annuler cette commande ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" data-dismiss="modal" type="button" (click)="clear()">
-                        Oui
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="clearModal" title="Abandonner la vente en cours ?" action="Abandonner la vente" [danger]="true" [busy]="false"
+    (confirm)="clear(); service.closeModal('#clearModal')">
+    <p>Les {{ service.cart?.length }} article(s) du panier seront retirés. Rien n'a encore été enregistré.</p>
+</app-confirm>

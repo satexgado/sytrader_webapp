@@ -390,60 +390,17 @@
 <!-- PRINT VIEW -->
 <app-order-print [order]="service?.single"></app-order-print>
 
-<div class="modal fade" id="cancelModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="cancelModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment annuler cette commande ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button" (click)="cancel()">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="cancelModal" [title]="'Annuler la commande n° ' + service?.single?.id + ' ?'" action="Annuler la commande" [danger]="true" [final]="true" [busy]="requesting"
+    (confirm)="cancel()">
+    <p>Les articles de la commande sont remis en stock et elle passe « Annulée ».</p>
+</app-confirm>
 
-<div class="modal fade" id="acceptOrderModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="cancelModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Voulez-vous vraiment valider cette commande ?
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button" (click)="accept()">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="acceptOrderModal" [title]="'Valider la commande n° ' + service?.single?.id + ' ?'" action="Valider la commande" [busy]="requesting"
+    (confirm)="accept()">
+    <p>Elle passera « À encaisser » : le paiement pourra alors être enregistré.</p>
+</app-confirm>
 
-<div class="modal fade" id="deliveredModal" data-backdrop="static" tabindex="-1" role="dialog"
-    aria-labelledby="cancelModal" aria-hidden="true">
-    <div class="modal-dialog modal-sm modal-dialog-centered" role="document">
-        <div class="modal-content">
-            <div class="modal-body py-4">
-                <p class="text-center">
-                    Remettre cette commande au client ? Ce qui n'est pas encore payé passera en « Reste à payer ».
-                </p>
-                <div class="mt-2 text-center">
-                    <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>
-                    <button class="btn btn-primary btn-sm" [disabled]="requesting" type="button"
-                        (click)="setAsDelivered()">
-                        Oui <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                    </button>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
+<app-confirm modalId="deliveredModal" title="Remettre la commande au client ?" action="Remettre au client" [busy]="requesting"
+    (confirm)="setAsDelivered()">
+    <p>Ce qui n'est pas encore payé passera en « Reste à payer », à la charge du client.</p>
+</app-confirm>

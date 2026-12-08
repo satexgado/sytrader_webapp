@@ -121,7 +121,7 @@ sortColumn: string;
         }
       },
       (error) => {
-        this.service.notify('error', 'serverError');
+        this.service.notifyError(error);
         this.requesting = false;
       }
     );
@@ -166,7 +166,7 @@ sortColumn: string;
           }
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requesting = false;
         }
       );
@@ -191,7 +191,7 @@ sortColumn: string;
           }
         },
         (error) => {
-          this.service.notify('error', 'serverError');
+          this.service.notifyError(error);
           this.requestings['default' + index] = false;
         }
       );

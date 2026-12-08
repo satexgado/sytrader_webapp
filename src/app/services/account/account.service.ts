@@ -282,7 +282,7 @@ export class AccountService extends BaseService {
         }
       },
       (error) => {
-        this.notify('warning', 'serverError', true, 5000);
+        this.notifyError(error);
       }
     );
   }

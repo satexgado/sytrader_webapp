@@ -181,6 +181,13 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
   onSelectCustomer($client: any) {
     if ($client) {
       this.service.customer = this.utilService.findCustomer($client.id);
+      // prix déjà payés par ce client : arrivent juste après le choix ; les tuiles se recalculent alors
+      const chosen = this.service.customer;
+      this.utilService.loadPaidHistory(chosen).then(() => {
+        if (this.service.customer === chosen) {
+          this.historyCache = null;
+        }
+      });
       //update calculations
       if (this.service.cart.length) {
         this.service.cart.forEach((item: any) => {

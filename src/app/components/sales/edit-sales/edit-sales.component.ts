@@ -154,6 +154,7 @@ export class EditSalesComponent extends BaseComponent implements OnInit {
   onSelectCustomer(customer: any) {
     if (customer) {
       this.customer = this.utilService.findCustomer(customer?.id || customer);
+      this.utilService.loadPaidHistory(this.customer); // prix déjà payés : plus dans la liste des clients
       //update calculations
       if (this.cart.length) {
         this.cart.forEach((item: any) => {

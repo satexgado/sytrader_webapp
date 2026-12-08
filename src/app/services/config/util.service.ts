@@ -192,6 +192,19 @@ export class UtilService extends BaseService {
         this.get('company/all').subscribe((res: any) => (this.SHOPS = res?.data));
     }
 
+    /**
+     * Prix déjà payés par un client (dernier prix par article et conditionnement). « customer/all » ne les envoie plus :
+     * la vente les demande quand le client est choisi.
+     */
+    loadPaidHistory(customer: any): Promise<void> {
+        if (!customer?.id) {
+            return Promise.resolve();
+        }
+        return this.get('customer/paid-history/' + customer.id).toPromise()
+            .then((res: any) => { customer.product_paid_history = res?.data || []; })
+            .catch(() => { customer.product_paid_history = []; });
+    }
+
     getCustomers() {
         this.get('customer/all').subscribe((res: any) => {
             if (res?.data?.length) {

@@ -8,22 +8,62 @@
     <div class="container-fluid">
 <app-load-error [service]="service"></app-load-error>
 
-        <!-- Filtres : état (onglets), période, puis effacer. La recherche reste dans l'en-tête. -->
-        <div class="bk-orders-filters">
-            <div class="bk-tabs bk-tabs-wrap" role="group" aria-label="État des commandes">
-                <button *ngFor="let choice of statusChoices" type="button" [class.is-active]="status === choice.status"
-                    [attr.aria-pressed]="status === choice.status" (click)="setFilter('status', choice.status)">
-                    {{ choice.label }}
-                </button>
+        <!-- Filtres : menus « État » et « Période », filtres actifs en étiquettes. La recherche reste dans l'en-tête. -->
+        <div class="card bk-filterbar">
+            <div class="bk-filterbar-row">
+                <div class="bk-filterbar-tools">
+                    <div class="dropdown">
+                        <button type="button" class="btn bk-filterbar-btn" data-toggle="dropdown" aria-haspopup="true"
+                            [class.is-set]="selected.length">
+                            <i class="fas fa-filter" aria-hidden="true"></i> État
+                            <span *ngIf="selected.length" class="bk-filterbar-count">{{ selected.length }}</span>
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu bk-filterbar-menu" (click)="$event.stopPropagation()">
+                            <button type="button" class="dropdown-item" [class.active]="toHandle" (click)="setFilter('status', '18,23')">
+                                À traiter <small>à valider et à encaisser</small>
+                            </button>
+                            <div class="dropdown-divider"></div>
+                            <label *ngFor="let option of statusOptions" class="dropdown-item bk-filterbar-check">
+                                <input type="checkbox" [checked]="isSelected(option.id)" (change)="toggleStatus(option.id)">
+                                <app-order-status [status]="option.id"></app-order-status>
+                            </label>
+                        </div>
+                    </div>
+                    <div class="dropdown">
+                        <button type="button" class="btn bk-filterbar-btn" data-toggle="dropdown" aria-haspopup="true"
+                            [class.is-set]="from || to">
+                            <i class="far fa-calendar" aria-hidden="true"></i> {{ periodLabel || 'Période' }}
+                            <i class="fas fa-chevron-down" aria-hidden="true"></i>
+                        </button>
+                        <div class="dropdown-menu bk-filterbar-menu" (click)="$event.stopPropagation()">
+                            <button *ngFor="let period of periods" type="button" class="dropdown-item"
+                                [class.active]="knownPeriod === period" (click)="choosePeriod(period)">{{ period.label }}</button>
+                            <button type="button" class="dropdown-item" [class.active]="showDates"
+                                (click)="customPeriod = !customPeriod">Personnalisée…</button>
+                            <div *ngIf="showDates" class="bk-filterbar-dates">
+                                <label>Du <input type="date" class="form-control" [value]="from" [max]="to || null"
+                                        (change)="setPeriod($event.target.value, to)"></label>
+                                <label>Au <input type="date" class="form-control" [value]="to" [min]="from || null"
+                                        (change)="setPeriod(from, $event.target.value)"></label>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <span *ngIf="!service.isLoading()" class="bk-filterbar-total">{{ total }} commande{{ total > 1 ? 's' : '' }}</span>
             </div>
-            <div class="bk-orders-period">
-                <label>Du <input type="date" class="form-control" [value]="from" [max]="to || null"
-                        (change)="setFilter('from', $event.target.value)"></label>
-                <label>Au <input type="date" class="form-control" [value]="to" [min]="from || null"
-                        (change)="setFilter('to', $event.target.value)"></label>
-                <button *ngIf="hasFilters" type="button" class="btn btn-light" (click)="clearFilters()">
-                    <i class="fas fa-times" aria-hidden="true"></i> Effacer les filtres
-                </button>
+            <div *ngIf="selected.length || hasFilters" class="bk-filterbar-tags">
+                <span *ngIf="!selected.length && defaultStatus()" class="bk-filterbar-tag is-plain">Tous les états</span>
+                <span *ngFor="let id of selected" class="bk-filterbar-tag">
+                    {{ statusName(id) }}
+                    <button type="button" [attr.aria-label]="'Retirer le filtre ' + statusName(id)" (click)="toggleStatus(id)"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </span>
+                <span *ngIf="from || to" class="bk-filterbar-tag">
+                    {{ periodLabel }}
+                    <button type="button" aria-label="Retirer la période" (click)="setPeriod('', '')"><i class="fas fa-times" aria-hidden="true"></i></button>
+                </span>
+                <span *ngIf="searchKeyword" class="bk-filterbar-tag is-plain">« {{ searchKeyword }} »</span>
+                <button *ngIf="hasFilters" type="button" class="bk-filterbar-clear" (click)="clearFilters()">Tout effacer</button>
             </div>
         </div>
 

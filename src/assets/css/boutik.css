@@ -1494,19 +1494,39 @@ body[data-demo] .bk-auth-foot { display: block; }
   .bk-home-weeks li > i { grid-column: 1 / -1; grid-row: 2; }
 }
 
-/* Liste « Commandes » : onglets d'état qui passent à la ligne, période, bouton d'état vide. */
-.bk-tabs.bk-tabs-wrap { display: flex; flex-wrap: wrap; gap: 2px; margin: 0; }
-.bk-tabs.bk-tabs-wrap button { flex: 1 1 auto; padding: 0 14px; white-space: nowrap; }
-.bk-orders-filters { display: flex; flex-direction: column; gap: 12px; margin-bottom: 16px; }
-.bk-orders-period { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
-.content-body .bk-orders-period label { display: flex; align-items: center; gap: 8px; margin: 0; color: var(--bk-mute); font-weight: 600; }
-.bk-orders-period .form-control { width: auto; min-height: 40px; }
-.bk-orders-period .btn { min-height: 40px; }
+/* Liste « Commandes » : barre d'outils (menus « État » et « Période »), filtres actifs en étiquettes. */
+.card.bk-filterbar { margin-bottom: 16px; padding: 12px 14px; }
+.bk-filterbar-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+.bk-filterbar-tools { display: flex; flex-wrap: wrap; gap: 8px; }
+.bk-filterbar-btn { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; padding: 0 14px; border: 1px solid #d0d5dd; border-radius: 10px; background: #fff; color: var(--bk-text); font-weight: 600; }
+.bk-filterbar-btn:hover, .bk-filterbar-btn:focus { border-color: var(--bk-blue); color: var(--bk-blue); }
+.bk-filterbar-btn.is-set { border-color: var(--bk-blue); background: var(--bk-tint); color: var(--bk-blue-dark); }
+.bk-filterbar-btn .fa-chevron-down { font-size: 11px; color: var(--bk-field); }
+.bk-filterbar-count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: var(--bk-blue); color: #fff; font-size: 12px; line-height: 20px; text-align: center; }
+.bk-filterbar-total { color: var(--bk-mute); font-weight: 600; }
+.bk-filterbar-menu { min-width: 250px; padding: 6px; border: 1px solid var(--bk-line); border-radius: 12px; }
+.bk-filterbar-menu .dropdown-item { display: flex; align-items: center; gap: 10px; min-height: 40px; border-radius: 8px; cursor: pointer; }
+.bk-filterbar-menu .dropdown-item small { color: var(--bk-mute); }
+.bk-filterbar-menu .dropdown-item.active, .bk-filterbar-menu .dropdown-item:active { background: var(--bk-tint); color: var(--bk-blue-dark); }
+.bk-filterbar-check { margin: 0; font-weight: 500; }
+.bk-filterbar-check input { flex: none; margin: 0; }
+.bk-filterbar-dates { display: flex; flex-direction: column; gap: 8px; padding: 8px 10px 6px; border-top: 1px solid var(--bk-line); }
+.content-body .bk-filterbar-dates label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 0; color: var(--bk-mute); font-weight: 600; }
+.bk-filterbar-dates .form-control { width: 170px; min-height: 40px; }
+.bk-filterbar-tags { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid #f2f4f7; }
+.bk-filterbar-tag { display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0 4px 0 12px; border-radius: 8px; background: var(--bk-tint); color: var(--bk-blue-dark); font-weight: 600; font-size: 13px; }
+.bk-filterbar-tag button { width: 28px; height: 28px; border: 0; border-radius: 6px; background: transparent; color: inherit; }
+.bk-filterbar-tag button:hover { background: #dbe7ff; }
+.bk-filterbar-tag.is-plain { padding-right: 12px; }
+.bk-filterbar-clear { min-height: 32px; border: 0; background: transparent; color: var(--bk-blue); font-weight: 600; }
+.bk-filterbar-clear:hover { text-decoration: underline; }
 .bk-stats-state .btn { margin-top: 16px; }
 @media (max-width: 575px) {
-  .bk-tabs.bk-tabs-wrap button { flex: 1 1 30%; padding: 0 6px; font-size: 13px; }
-  .content-body .bk-orders-period label { flex: 1 1 45%; }
-  .bk-orders-period .form-control { flex: 1; min-width: 0; }
+  .bk-filterbar-tools { flex: 1 1 100%; }
+  .bk-filterbar-tools .dropdown { flex: 1 1 0; }
+  .bk-filterbar-btn { width: 100%; justify-content: center; }
+  .bk-filterbar-menu { min-width: 100%; }
+  .bk-filterbar-dates .form-control { width: auto; flex: 1; min-width: 0; }
 }
 
 /* Fenêtre « Encaisser » : le reste dû en tête. */
@@ -1521,3 +1541,7 @@ body[data-demo] .bk-auth-foot { display: block; }
   .header-right .notification_dropdown .nav-link { padding-left: 4px; padding-right: 4px; }
   .header-right .notification_dropdown .nav-link .badge { right: -2px; }
 }
+
+/* Cases à cocher du thème : la coche venait de la police « FontAwesome » 4, absente de l'application
+   (seule « Font Awesome 5 Free » est chargée), d'où un carré vide. Même coche, police chargée. */
+input[type="checkbox"]:checked:after { font-family: 'Font Awesome 5 Free'; font-weight: 900; font-size: 10px; line-height: 1rem; }

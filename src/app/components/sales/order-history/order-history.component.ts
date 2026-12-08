@@ -7,8 +7,8 @@ import { UtilService } from 'src/app/services/config/util.service';
 import { OrderService } from 'src/app/services/sales/order.service';
 import { ORDER_STATUSES, ORDER_STATUS_ORDER } from 'src/app/shared-module/order-status/order-status';
 
-/** Un choix du filtre d'état : « status » est la valeur envoyée au serveur (« all » : toutes, le serveur l'ignore). */
-export interface StatusChoice { label: string; status: string; }
+/** Une période toute faite : « range » donne [du, au] au format AAAA-MM-JJ. */
+export interface PeriodChoice { label: string; range: () => string[]; }
 
 @Component({
   selector: 'app-order-history',
@@ -20,11 +20,17 @@ export class OrderHistoryComponent extends BaseComponent implements OnInit {
   /** Les commandes à traiter : à valider ou à encaisser (filtre par défaut du validateur). */
   static readonly TO_HANDLE = '18,23';
 
-  readonly statusChoices: StatusChoice[] = [
-    { label: 'Toutes', status: 'all' },
-    { label: 'À traiter', status: OrderHistoryComponent.TO_HANDLE },
-    ...ORDER_STATUS_ORDER.map((id) => ({ label: ORDER_STATUSES[id].text, status: String(id) })),
+  /** États proposés dans le menu « État », dans l'ordre d'affichage. */
+  readonly statusOptions = ORDER_STATUS_ORDER.map((id) => ({ id, label: ORDER_STATUSES[id].text }));
+  /** Périodes toutes faites du menu « Période » (dates calculées au clic). */
+  readonly periods: PeriodChoice[] = [
+    { label: "Aujourd'hui", range: () => [OrderHistoryComponent.day(0), OrderHistoryComponent.day(0)] },
+    { label: '7 derniers jours', range: () => [OrderHistoryComponent.day(-6), OrderHistoryComponent.day(0)] },
+    { label: 'Ce mois', range: () => { const n = new Date(); return [OrderHistoryComponent.iso(new Date(n.getFullYear(), n.getMonth(), 1)), OrderHistoryComponent.day(0)]; } },
+    { label: 'Mois dernier', range: () => { const n = new Date(); return [OrderHistoryComponent.iso(new Date(n.getFullYear(), n.getMonth() - 1, 1)), OrderHistoryComponent.iso(new Date(n.getFullYear(), n.getMonth(), 0))]; } },
   ];
+  /** Le menu « Période » montre les deux dates. */
+  customPeriod = false;
   status = '';
   from = '';
   to = '';
@@ -160,6 +166,82 @@ export class OrderHistoryComponent extends BaseComponent implements OnInit {
       queryParams.status = null;
     }
     this.router.navigate([this.localUrl], { queryParams });
+  }
+
+  /** États cochés (aucun : toutes les commandes). */
+  get selected(): number[] {
+    return this.status.split(',').map(Number).filter((id) => !!ORDER_STATUSES[id]);
+  }
+
+  isSelected(id: number): boolean {
+    return this.selected.includes(id);
+  }
+
+  statusName(id: number): string {
+    return ORDER_STATUSES[id]?.text || '';
+  }
+
+  /** Coche ou décoche un état ; plus rien de coché : toutes. */
+  toggleStatus(id: number): void {
+    const next = this.isSelected(id) ? this.selected.filter((x) => x !== id) : [...this.selected, id];
+    this.setFilter('status', next.length ? ORDER_STATUS_ORDER.filter((x) => next.includes(x)).join(',') : 'all');
+  }
+
+  get toHandle(): boolean {
+    return this.status === OrderHistoryComponent.TO_HANDLE;
+  }
+
+  /** Change la période (du et au ensemble) ; vide : toute la période. */
+  setPeriod(from: string, to: string): void {
+    const queryParams = { ...this.routeObserver.snapshot.queryParams, from: from || null, to: to || null };
+    this.router.navigate([this.localUrl], { queryParams });
+  }
+
+  choosePeriod(period: PeriodChoice): void {
+    const [from, to] = period.range();
+    this.customPeriod = false;
+    this.setPeriod(from, to);
+  }
+
+  /** Période toute faite qui correspond aux dates de l'adresse. */
+  get knownPeriod(): PeriodChoice | undefined {
+    return this.periods.find((p) => { const [f, t] = p.range(); return f === this.from && t === this.to; });
+  }
+
+  /** Les dates restent visibles pour une période personnalisée. */
+  get showDates(): boolean {
+    return this.customPeriod || ((!!this.from || !!this.to) && !this.knownPeriod);
+  }
+
+  /** Nom de la période choisie : celui d'une période toute faite, sinon les dates. */
+  get periodLabel(): string {
+    if (!this.from && !this.to) {
+      return '';
+    }
+    if (this.knownPeriod) {
+      return this.knownPeriod.label;
+    }
+    const short = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' });
+    if (this.from && this.to) {
+      return this.from === this.to ? 'Le ' + short(this.from) : short(this.from) + ' → ' + short(this.to);
+    }
+    return this.from ? 'Depuis le ' + short(this.from) : "Jusqu'au " + short(this.to);
+  }
+
+  /** Nombre de commandes trouvées (toutes pages). */
+  get total(): number {
+    return Number(this.SOURCE?.data?.total) || 0;
+  }
+
+  private static iso(date: Date): string {
+    const pad = (n: number) => String(n).padStart(2, '0');
+    return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
+  }
+
+  private static day(offset: number): string {
+    const d = new Date();
+    d.setDate(d.getDate() + offset);
+    return OrderHistoryComponent.iso(d);
   }
 
   get hasFilters(): boolean {

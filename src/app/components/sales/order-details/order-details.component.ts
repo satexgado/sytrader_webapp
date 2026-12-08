@@ -1,3 +1,4 @@
+import { ORDER_STATUSES } from 'src/app/shared-module/order-status/order-status';
 import { BaseComponent } from 'src/app/shared-module/base.component';
 import { ActivatedRoute } from '@angular/router';
 import { FormBuilder, Validators, FormControl } from '@angular/forms';
@@ -18,13 +19,8 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
   /** Format de la date en tête de fiche : sans les secondes. */
   readonly dateFormat = "d MMM y 'à' HH:mm";
   /** Badge de chaque état de commande. */
-  readonly statusBadges: { [status: number]: SummaryBadge[] } = {
-    18: [{ text: 'En attente', tone: 'warn' }],
-    19: [{ text: 'Payé', tone: 'ok' }],
-    20: [{ text: 'Annulé', tone: 'mute' }],
-    21: [{ text: 'Impayé', tone: 'bad' }],
-    23: [{ text: 'Validée', tone: 'info' }],
-  };
+  readonly statusBadges: { [status: number]: SummaryBadge[] } = Object.keys(ORDER_STATUSES)
+    .reduce((all, id) => ({ ...all, [id]: [ORDER_STATUSES[id]] }), {});
   conversion_currency: any;
   selected_amount: number;
   debt_in_converted_currency: number = 0;
@@ -73,6 +69,27 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
 
     return Number(order?.remaining_debt) > 0 && order.status_id != 19 && order.status_id != 20
       && (type == 1 || (type == 2 && order.status_id == 23));
+  }
+
+  /** Valider, annuler une commande à valider, remettre au client (droits « orders.validate » et « orders.deliver »). */
+  get canValidate(): boolean {
+    return this.profile?.user_type_id == 1 || this.profile?.user_type_id == 2;
+  }
+
+  get canPrint(): boolean {
+    return this.service.single?.status_id != 20 && this.canValidate;
+  }
+
+  get canCancelOrder(): boolean {
+    return this.service.single?.status_id == 18 && this.canValidate;
+  }
+
+  /** Dette importée (sans article) et sans paiement : l'administrateur peut l'annuler. */
+  get canCancelDebt(): boolean {
+    const order = this.service.single;
+
+    return this.profile?.user_type_id == 1 && !order?.payments?.length && order?.details?.length == 0
+      && (order?.status_id == 19 || order?.status_id == 21);
   }
 
   get discount(): number {
@@ -188,7 +205,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
       (res: any) => {
         if (res.success) {
           this.requesting = false;
-          this.service.create_notification('success', 'Commande marquée comme livrée', true, 5000);
+          this.service.create_notification('success', 'Commande remise au client', true, 5000);
           this.service.getById(this.id, true);
           this.service.single = res.data;
           this.service.toggleModal('#deliveredModal');
@@ -204,71 +221,88 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
     );
   }
 
+  /**
+   * Encaisser : la devise du paiement, puis la caisse (principale ou une caisse créée dans cette devise), puis le
+   * montant reçu. Le montant ne dépasse pas le reste à payer, converti dans la devise choisie.
+   */
   initAddForm() {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
-    this.modalTitle = 'Nouveau versement';
+    this.modalTitle = 'Encaisser la commande n° ' + this.service.single.id;
     this.fund_id = null;
     this.forms.add = this.formBuilder.group({
       currency_id: [this.service.single.currency_id, Validators.required],
-      advanced_amount: [
-        this.service.single.remaining_debt,
-        [Validators.required, Validators.min(1), Validators.max(this.service.single.remaining_debt)]],
+      fund_id: [''],
+      advanced_amount: [this.service.single.remaining_debt, this.amountValidators(this.service.single.remaining_debt)],
     });
-    this.selected_amount = this.service.single.remaining_debt;
+    this.onSelectPayingCurrency(this.service.single.currency_id);
     this.service.toggleModal('#modal__form');
   }
 
-  onSelectPayingCurrency($event: any) {
-    let selected_conversion_currency: number = $event?.target?.value || $event;
-    if (selected_conversion_currency) {
-      if (selected_conversion_currency < 0) {
-        selected_conversion_currency = selected_conversion_currency * (-1);
-        let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == selected_conversion_currency);
-        selected_conversion_currency = caisse.currency_id;
-        this.fund_id = caisse.id;
-      }
-      else {
-        this.fund_id = null;
-      }
-      // recuperation d'infos supplementaires sur la devise selectionnée
-      this.conversion_currency = this.utilService.CURRENCIES.find(item => item?.id == selected_conversion_currency);
-      //conversion de la dette totale à la nouvelle devise
-      this.debt_in_converted_currency = parseFloat(this.utilService.convertToAnyCurrency(this.service.single.currency_id, this.service.single.remaining_debt, this.conversion_currency.id).toFixed(2));
-      //conversion du montant defini par défaut dans le champ de versement
-      this.selected_amount = this.debt_in_converted_currency;
-      this.convertAmountToSelectedCurrency();
-    }
+  private amountValidators(max: number) {
+    return [Validators.required, Validators.min(1), Validators.max(max)];
   }
 
+  /** Caisses créées dans la devise choisie (la caisse principale de la devise est toujours proposée). */
+  get fundsForCurrency(): any[] {
+    const currency = this.forms.add?.value?.currency_id;
+
+    return (this.utilService.FUNDS_LIST || []).filter((fund) => fund?.currency_id == currency);
+  }
+
+  onSelectPayingCurrency($event: any) {
+    const currencyId = Number($event?.target?.value || $event);
+    if (!currencyId) {
+      return;
+    }
+    this.conversion_currency = this.utilService.CURRENCIES.find(item => item?.id == currencyId)
+      || { id: this.service.single.currency_id, symbol: this.service.single.currency?.symbol };
+    this.forms.add.patchValue({ fund_id: '' });
+    this.fund_id = null;
+    this.debt_in_converted_currency = currencyId == this.service.single.currency_id
+      ? Number(this.service.single.remaining_debt)
+      : parseFloat(this.utilService.convertToAnyCurrency(this.service.single.currency_id, this.service.single.remaining_debt, currencyId).toFixed(2));
+    const amount = this.forms.add.get('advanced_amount');
+    amount.setValidators(this.amountValidators(this.debt_in_converted_currency));
+    amount.setValue(this.debt_in_converted_currency);
+    this.onSettingAmount(this.debt_in_converted_currency);
+  }
+
+  onSelectFund($event: any) {
+    this.fund_id = Number($event?.target?.value) || null;
+  }
+
+  /** Appelé à chaque saisie (clavier ou collage) : calcule ce qui restera à payer, dans la devise de la commande. */
   onSettingAmount($event: any) {
-    this.selected_amount = $event?.target?.value
+    this.selected_amount = Number($event?.target?.value ?? $event) || 0;
     this.convertAmountToSelectedCurrency(false);
   }
 
   convertAmountToSelectedCurrency(update_input: boolean = true) {
-    if (this.selected_amount && this.conversion_currency) {
-      //calcul de la dette restante en monaie initiale de l'achat
-      this.remaining_debt = parseFloat(this.utilService.convertToAnyCurrency(this.conversion_currency.id, (this.debt_in_converted_currency - this.selected_amount), this.service.single.currency_id).toFixed(2));
-      //update form input with converted amount
-      if (update_input) {
-        this.forms.add.removeControl('advanced_amount');
-        this.forms.add.addControl('advanced_amount',
-          new FormControl(this.debt_in_converted_currency,
-            [Validators.required, Validators.min(1), Validators.max(this.debt_in_converted_currency)])
-        );
-      }
-
-
+    if (!this.conversion_currency) {
+      return;
+    }
+    const left = Math.max(this.debt_in_converted_currency - this.selected_amount, 0);
+    this.remaining_debt = this.conversion_currency.id == this.service.single.currency_id
+      ? Math.round(left * 100) / 100
+      : parseFloat(this.utilService.convertToAnyCurrency(this.conversion_currency.id, left, this.service.single.currency_id).toFixed(2));
+    if (update_input) {
+      this.forms.add.get('advanced_amount').setValue(this.debt_in_converted_currency);
     }
   }
 
+  /** La devise du paiement diffère de celle de la commande. */
+  get paysInOtherCurrency(): boolean {
+    return !!this.conversion_currency && this.conversion_currency.id != this.service.single?.currency_id;
+  }
+
   add() {
-    const formValue = this.forms.add.value;
+    const formValue = { ...this.forms.add.value };
     formValue.order_id = this.id;
-    
-    if(this.fund_id){
-      let caisse = this.utilService.FUNDS_LIST.find(item => item?.id == this.fund_id);
+    delete formValue.fund_id;
+
+    if (this.fund_id) {
+      const caisse = this.utilService.FUNDS_LIST.find(item => item?.id == this.fund_id);
       formValue.currency_id = caisse.currency_id;
       formValue.fund_id = caisse.id;
     }
@@ -280,7 +314,8 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
       formValue.amount_in_converted_currency = formValue.advanced_amount;
       delete formValue.currency_id;
       //prise en compte du montant payé en monnaie d'achat initiale
-      let advanced_amount: number = this.service.single.remaining_debt - this.remaining_debt;
+      // Arrondi au centime : le serveur refuse plus que le reste dû.
+      let advanced_amount: number = Math.round((Number(this.service.single.remaining_debt) - this.remaining_debt) * 100) / 100;
       if (advanced_amount) {
         formValue.advanced_amount = advanced_amount;
       }

@@ -25,7 +25,7 @@ interface HomeData {
   cash?: { cashflow: number, remaining_debt: number };
 }
 
-interface TodoItem { text: string, strong?: string, link: string, action: string, warn?: boolean }
+interface TodoItem { text: string, strong?: string, link: string, queryParams?: { [name: string]: string | number }, action: string, warn?: boolean }
 
 @Component({
   selector: 'app-home',
@@ -35,14 +35,6 @@ interface TodoItem { text: string, strong?: string, link: string, action: string
 export class HomeComponent extends BaseComponent implements OnInit {
 
   readonly currencies: { [code: string]: number } = { XOF: 5, GMD: 6 };
-  /** Libellé et couleur de chaque état de commande (mêmes mots que la fiche commande). */
-  readonly statuses: { [status: number]: { text: string, tone: string } } = {
-    18: { text: 'En attente', tone: 'is-warn' },
-    19: { text: 'Payé', tone: 'is-ok' },
-    20: { text: 'Annulé', tone: 'is-mute' },
-    21: { text: 'Impayé', tone: 'is-bad' },
-    23: { text: 'Validée', tone: 'is-info' },
-  };
 
   currency = 'XOF';
   data: HomeData;
@@ -119,7 +111,7 @@ export class HomeComponent extends BaseComponent implements OnInit {
 
     const todo: TodoItem[] = [];
     if (data.new_orders > 0) {
-      todo.push({ strong: data.new_orders + ' commande' + (data.new_orders > 1 ? 's' : ''), text: ' en attente', link: '/sales/order', action: 'Traiter' });
+      todo.push({ strong: data.new_orders + ' commande' + (data.new_orders > 1 ? 's' : ''), text: ' à valider', link: '/sales/order', queryParams: { status: 18 }, action: 'Traiter' });
     }
     if (data.stock?.urgent) {
       const days = data.stock.urgent.cover_days;

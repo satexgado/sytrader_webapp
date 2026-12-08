@@ -33,78 +33,57 @@
                         <span>Total</span>
                         <strong>{{ service?.single?.final_amount | money }} {{ service?.single?.currency?.symbol }}</strong>
                     </div>
-                    <!-- Les actions restent à portée de main, quel que soit le nombre d'articles. -->
+                    <!-- Le geste attendu selon l'état est un bouton ; le menu « Actions » garde l'impression et l'annulation. -->
                     <div summaryAside class="bk-sum-actions">
-                            <div class="dropdown">
-                                <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
-                                    data-toggle="dropdown">
-                                    <i *ngIf="!requesting" class="ti-settings mr-2"></i>
-                                    <i *ngIf="requesting" class="mr-2 fas fa-spinner fa-spin"></i>
-                                    Actions
-                                </button>
-                                <div class="dropdown-menu dropdown-menu-right">
-                                    <!-- COMMANDE EN ATTENTE -->
-                                    <ng-container *ngIf="service?.single?.status_id == 18">
-                                        <a [routerLink]="'/sales/edit/'+service?.single?.id" class="dropdown-item">
-                                            <i class="text-danger ti-pencil mr-2"></i> Modifier la commande
-                                        </a>
-                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
-                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                                data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
-                                                <i class="text-warning ti-back-right mr-2"></i> Annuler la
-                                                commande
-                                            </a>
+                        <ng-container *ngIf="service?.single?.status_id == 18">
+                            <button *ngIf="canValidate" type="button" class="btn btn-primary" [disabled]="requesting"
+                                (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                data-toggle="modal" data-target="#acceptOrderModal">
+                                <i class="fas fa-check-circle" aria-hidden="true"></i> Valider la commande
+                            </button>
+                            <a [routerLink]="'/sales/edit/'+service?.single?.id"
+                                [ngClass]="canValidate ? 'btn btn-outline-primary' : 'btn btn-primary'">
+                                <i class="ti-pencil" aria-hidden="true"></i> Modifier
+                            </a>
+                        </ng-container>
+                        <button *ngIf="service?.single?.status_id == 23 && canValidate" type="button"
+                            class="btn btn-outline-primary" [disabled]="requesting"
+                            (click)="setPropertieValue('currentItem', service?.single?.id)"
+                            data-toggle="modal" data-target="#deliveredModal">
+                            <i class="fas fa-hand-holding" aria-hidden="true"></i> Remettre au client
+                        </button>
 
-                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                                data-toggle="modal" data-target="#acceptOrderModal" class="dropdown-item">
-                                                <i class="text-success fas fa-check-circle mr-2"></i> Valider la commande
-                                            </a>
-                                        </ng-container>
-
-                                    </ng-container>
-                                    <!-- COMMANDE VALIDEE -->
-                                    <ng-container *ngIf="service?.single?.status_id == 23">
-                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1,2]">
-                                            <a (click)="initAddForm()" class="dropdown-item">
-                                                <i class="text-info fas fa-money-bill-alt mr-2"></i> Initier un paiement
-                                            </a>
-
-                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                                data-toggle="modal" data-target="#deliveredModal" class="dropdown-item">
-                                                <i class="text-info fas fa-check-circle mr-2"></i> Marquer comme livrée
-                                            </a>
-                                        </ng-container>
-                                    </ng-container>
-
-                                    <!-- DETTE EN ATTENTE -->
-                                    <ng-container *ngIf="(!service?.single?.payments?.length) && (service?.single?.details?.length == 0) && (service?.single?.status_id == 19 || service?.single?.status_id == 21)">
-                                        <ng-container *ngIf="profile?.user_type_id | isAuthorized:[1]">
-                                            <a (click)="setPropertieValue('currentItem', service?.single?.id)"
-                                                data-toggle="modal" data-target="#cancelModal" class="dropdown-item">
-                                                <i class="text-warning ti-back-right mr-2"></i> Annuler la
-                                                dette
-                                            </a>
-                                        </ng-container>
-                                    </ng-container>
-
-                                    <ng-container
-                                        *ngIf="service?.single?.status_id != 20 && profile?.user_type_id | isAuthorized:[1,2] ">
-                                        <a (click)="printTicketBill('bill')" class="dropdown-item">
-                                            <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
-                                        </a>
-                                        <a (click)="printA4Bill('bill')" class="dropdown-item">
-                                            <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture au format A4
-                                        </a>
-                                        <li><hr class="dropdown-divider"></li>
-                                        <a (click)="printTicketBill('bill', false)" class="dropdown-item">
-                                            <i class="text-primary fas fa-print mr-2"></i> ticket de caisse (Sans prix)
-                                        </a>
-                                        <a (click)="printA4Bill('bill', false)" class="dropdown-item">
-                                            <i class="text-primary fas fa-print mr-2"></i> facture au format A4 (Sans prix)
-                                        </a>
-                                    </ng-container>
-                                </div>
+                        <div *ngIf="canPrint || canCancelOrder || canCancelDebt" class="dropdown">
+                            <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
+                                data-toggle="dropdown">
+                                <i *ngIf="!requesting" class="ti-more-alt mr-2" aria-hidden="true"></i>
+                                <i *ngIf="requesting" class="mr-2 fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                Actions
+                            </button>
+                            <div class="dropdown-menu dropdown-menu-right">
+                                <ng-container *ngIf="canPrint">
+                                    <a (click)="printTicketBill('bill')" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
+                                    </a>
+                                    <a (click)="printA4Bill('bill')" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture A4
+                                    </a>
+                                    <a (click)="printTicketBill('bill', false)" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Ticket sans les prix
+                                    </a>
+                                    <a (click)="printA4Bill('bill', false)" class="dropdown-item">
+                                        <i class="text-primary fas fa-print mr-2"></i> Facture A4 sans les prix
+                                    </a>
+                                </ng-container>
+                                <ng-container *ngIf="canCancelOrder || canCancelDebt">
+                                    <div *ngIf="canPrint" class="dropdown-divider"></div>
+                                    <a (click)="setPropertieValue('currentItem', service?.single?.id)"
+                                        data-toggle="modal" data-target="#cancelModal" class="dropdown-item text-danger">
+                                        <i class="ti-back-right mr-2"></i> {{ canCancelOrder ? 'Annuler la commande' : 'Annuler la dette' }}
+                                    </a>
+                                </ng-container>
                             </div>
+                        </div>
                     </div>
                 </app-summary-card>
             </div>
@@ -331,63 +310,49 @@
                 <div *ngIf="forms.add" class="col-md-12">
                     <div class="basic-form">
                         <form [formGroup]="forms.add" (ngSubmit)="add()">
+                            <div class="bk-pay-due">
+                                <span>Reste à payer</span>
+                                <strong>{{ service.single.remaining_debt | money }} {{ service?.single?.currency?.symbol }}</strong>
+                                <small *ngIf="paysInOtherCurrency">soit {{ debt_in_converted_currency | money }} {{ conversion_currency?.symbol }}</small>
+                            </div>
 
                             <div class="form-row">
-                                <div class="form-group col-md-12">
-                                    <label> Caisse </label>
-                                    <select formControlName="currency_id" (change)="onSelectPayingCurrency($event)"
-                                        class="form-control">
-                                        <optgroup label="CAISSES PRINCIPALES">
-                                            <ng-container *ngFor="let item of utilService.CURRENCIES">
-                                                <option [value]="item?.id">
-                                                    {{item?.name}} ({{item?.symbol}})
-                                                </option>
-                                            </ng-container>
-                                        </optgroup>
-                                        <optgroup label="CAISSES CREEES">
-                                            <ng-container *ngFor="let item of utilService.FUNDS_LIST">
-                                                <option [value]="'-'+item?.id">
-                                                    {{item?.name}} ({{item?.currency?.symbol}})
-                                                </option>
-                                            </ng-container>
-                                        </optgroup>
+                                <div class="form-group col-sm-6">
+                                    <label for="pay-currency">Devise du paiement</label>
+                                    <select id="pay-currency" formControlName="currency_id" (change)="onSelectPayingCurrency($event)" class="form-control">
+                                        <option *ngFor="let item of utilService.CURRENCIES" [value]="item?.id">{{ item?.name }} ({{ item?.symbol }})</option>
                                     </select>
                                 </div>
-                                <div class="form-group col-md-12 bg-light border text-center">
-                                    <h3>IMPAYE</h3>
-                                    {{service.single.remaining_debt | money}}
-                                    <b>{{service?.single?.currency?.symbol}}</b>
-                                    <span
-                                        *ngIf="debt_in_converted_currency && this.conversion_currency?.id != service?.single?.currency.id"
-                                        class="text-primary">
-                                        ===> {{debt_in_converted_currency | money}}
-                                        <b>{{conversion_currency.symbol}}</b>
-                                    </span>
+                                <div class="form-group col-sm-6">
+                                    <label for="pay-fund">Caisse</label>
+                                    <select id="pay-fund" formControlName="fund_id" (change)="onSelectFund($event)" class="form-control">
+                                        <option value="">Caisse générale ({{ conversion_currency?.symbol || service?.single?.currency?.symbol }})</option>
+                                        <option *ngFor="let fund of fundsForCurrency" [value]="fund?.id">{{ fund?.name }}</option>
+                                    </select>
                                 </div>
-                                <div class="form-group col-md-12">
-                                    <label>
-                                        Montant en
-                                        <span class="text-primary">
-                                            {{conversion_currency?.symbol || service?.single?.currency?.symbol}}
-                                        </span>
-                                    </label>
-                                    <input formControlName="advanced_amount" (keyup)="onSettingAmount($event)"
-                                        type="number" class="form-control">
-                                </div>
-                                <div *ngIf="remaining_debt" class="form-group col-md-12 bg-light border text-center">
-                                    <h3> RESTE A PAYER </h3>
-                                    {{remaining_debt | money}} <b>{{service?.single?.currency?.symbol}}</b>
+                                <div class="form-group col-12">
+                                    <label for="pay-amount">Montant reçu ({{ conversion_currency?.symbol || service?.single?.currency?.symbol }})</label>
+                                    <input id="pay-amount" formControlName="advanced_amount" (input)="onSettingAmount($event)"
+                                        type="number" inputmode="decimal" min="1" class="form-control"
+                                        [class.is-invalid]="forms.add.get('advanced_amount').invalid && forms.add.get('advanced_amount').dirty">
+                                    <small *ngIf="forms.add.get('advanced_amount').errors?.max" class="invalid-feedback d-block">
+                                        Le montant dépasse le reste à payer. Saisissez au plus {{ debt_in_converted_currency | money }} {{ conversion_currency?.symbol }}.
+                                    </small>
+                                    <small *ngIf="forms.add.get('advanced_amount').errors?.min || forms.add.get('advanced_amount').errors?.required" class="invalid-feedback d-block">
+                                        Saisissez le montant reçu (au moins 1).
+                                    </small>
+                                    <small *ngIf="forms.add.get('advanced_amount').valid" class="form-text text-muted">
+                                        <ng-container *ngIf="remaining_debt > 0">Restera à payer : {{ remaining_debt | money }} {{ service?.single?.currency?.symbol }}</ng-container>
+                                        <ng-container *ngIf="!(remaining_debt > 0)">La commande sera entièrement payée.</ng-container>
+                                    </small>
                                 </div>
                             </div>
 
-                            <div class="row">
-                                <div class="col-sm-12 text-center">
-                                    <button [disabled]="forms.add.invalid || requesting" type="submit"
-                                        class="btn btn-primary shadow-primary">
-                                        {{'VALIDATE' | translate}}
-                                        <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
-                                    </button>
-                                </div>
+                            <div class="d-flex justify-content-end">
+                                <button type="button" class="btn btn-light mr-2" data-dismiss="modal" [disabled]="requesting">Retour</button>
+                                <button [disabled]="forms.add.invalid || requesting" type="submit" class="btn btn-primary">
+                                    Enregistrer le paiement <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
+                                </button>
                             </div>
                         </form>
                     </div>
@@ -469,7 +434,7 @@
         <div class="modal-content">
             <div class="modal-body py-4">
                 <p class="text-center">
-                    Voulez-vous vraiment marquer cette commande comme livrée ?
+                    Remettre cette commande au client ? Ce qui n'est pas encore payé passera en « Reste à payer ».
                 </p>
                 <div class="mt-2 text-center">
                     <button class="btn btn-danger btn-sm mr-2" data-dismiss="modal">Non</button>

@@ -294,18 +294,7 @@
                                                                             </td>
 
                                                                             <td>
-                                                                                <span *ngIf="item?.status_id == 19">
-                                                                                    <i
-                                                                                        class="text-success fas fa-check-circle mr-2"></i>
-                                                                                    Payé
-                                                                                </span>
-                                                                                <span *ngIf="item?.status_id == 20"
-                                                                                    class="text-danger">
-                                                                                    Annulé
-                                                                                </span>
-                                                                                <span *ngIf="item.status_id == 23" class="text-warning">
-                                                                                    Validé/En attente
-                                                                                </span>
+                                                                                <app-order-status [status]="item?.status_id"></app-order-status>
                                                                             </td>
 
                                                                             <td class=" text-primary">
@@ -469,25 +458,7 @@
                                         <tr>
                                             <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" class="handMe" [routerLink]="'/sales/order/details/'+item?.id">
                                                 CMD-{{item?.id}} <br>
-                                                <span *ngIf="item.status_id == 19">
-                                                    <i class="text-success fas fa-check-circle mr-2"></i> Payé
-                                                </span>
-            
-                                                <span *ngIf="item.status_id == 21" class="text-danger">
-                                                    Impayé
-                                                </span>
-            
-                                                <span *ngIf="item.status_id == 18" class="text-warning">
-                                                    En attente
-                                                </span>
-            
-                                                <span *ngIf="item.status_id == 20" class="text-danger">
-                                                    Annulé
-                                                </span>
-            
-                                                <span *ngIf="item.status_id == 23" class="text-warning">
-                                                    Validé/En attente
-                                                </span>
+                                                <app-order-status [status]="item.status_id"></app-order-status>
                                             </td>
                                             <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >{{item?.created_at | date:'medium'}}</td>
                                             <td [attr.rowspan]="item.payments && item.payments.length > 1 ? item.payments.length : 1" >

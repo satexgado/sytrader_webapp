@@ -148,8 +148,7 @@
                                     </td>
 
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        <span class="bk-badge is-ok" *ngIf="item?.status_id ==19">Payée</span>
-                                        <span class="bk-badge is-bad" *ngIf="item?.status_id !=19">Non payée</span>
+                                        <app-order-status [status]="item?.status_id"></app-order-status>
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">

@@ -41,7 +41,7 @@
                             <span>{{ service?.single?.stock || 0 }} pièces</span>
                         </ng-container>
                         <strong *ngIf="!(service?.single?.article_per_package > 0)" [class.is-bad]="isLow">{{ service?.single?.stock || 0 }} pièces</strong>
-                        <button type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#confirmArchiveModal"
+                        <button *ngIf="profile?.user_type_id == 1" type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#confirmArchiveModal"
                             (click)="initArchive(service?.single?.id, 0)">
                             <i [class]="service?.single?.archive ? 'ti-eye' : 'ti-shield'" aria-hidden="true"></i>
                             {{ service?.single?.archive ? 'Exposer' : 'Masquer' }}
@@ -231,8 +231,8 @@
                                                             <a [routerLink]="'/sales/debt/search/'+service?.single?.name" class="dropdown-item">
                                                                 Consulter les dettes
                                                             </a>
-                                                            <a [routerLink]="'/sales/history/search/'+service?.single?.name" class="dropdown-item">
-                                                                Journal de ventes
+                                                            <a routerLink="/sales/order" [queryParams]="{ status: 'all', search: service?.single?.name }" class="dropdown-item">
+                                                                Commandes de cet article
                                                             </a>
                                                             <a [routerLink]="'/stock/entrance/search/'+service?.single?.name" class="dropdown-item">
                                                                 Entrées de stock
@@ -274,25 +274,7 @@
                                                                                         CMD-{{item?.order_id}}
                                                                                     </a>
                                                                                     <br>
-                                                                                    <span *ngIf="item.order.status_id == 19">
-                                                                                        <i class="text-success fas fa-check-circle mr-2"></i> Payé
-                                                                                    </span>
-                                                
-                                                                                    <span *ngIf="item.order.status_id == 21" class="text-danger">
-                                                                                        Impayé
-                                                                                    </span>
-                                                
-                                                                                    <span *ngIf="item.order.status_id == 18" class="text-warning">
-                                                                                        En attente
-                                                                                    </span>
-                                                
-                                                                                    <span *ngIf="item.order.status_id == 20" class="text-danger">
-                                                                                        Annulé
-                                                                                    </span>
-                                                
-                                                                                    <span *ngIf="item.order.status_id == 23" class="text-warning">
-                                                                                        Validé/En attente
-                                                                                    </span>
+                                                                                    <app-order-status [status]="item.order.status_id"></app-order-status>
                                                                                 </td>
                                                                                 <td class="handMe" >
                                                                                     <a [routerLink]="'/sales/customer/'+item?.order?.customer?.slug">

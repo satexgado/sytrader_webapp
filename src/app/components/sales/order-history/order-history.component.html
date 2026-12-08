@@ -1,4 +1,4 @@
-<app-header [title]="'Journal de vente'"></app-header>
+<app-header [title]="'Commandes'"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -7,6 +7,25 @@
 
     <div class="container-fluid">
 <app-load-error [service]="service"></app-load-error>
+
+        <!-- Filtres : état (onglets), période, puis effacer. La recherche reste dans l'en-tête. -->
+        <div class="bk-orders-filters">
+            <div class="bk-tabs bk-tabs-wrap" role="group" aria-label="État des commandes">
+                <button *ngFor="let choice of statusChoices" type="button" [class.is-active]="status === choice.status"
+                    [attr.aria-pressed]="status === choice.status" (click)="setFilter('status', choice.status)">
+                    {{ choice.label }}
+                </button>
+            </div>
+            <div class="bk-orders-period">
+                <label>Du <input type="date" class="form-control" [value]="from" [max]="to || null"
+                        (change)="setFilter('from', $event.target.value)"></label>
+                <label>Au <input type="date" class="form-control" [value]="to" [min]="from || null"
+                        (change)="setFilter('to', $event.target.value)"></label>
+                <button *ngIf="hasFilters" type="button" class="btn btn-light" (click)="clearFilters()">
+                    <i class="fas fa-times" aria-hidden="true"></i> Effacer les filtres
+                </button>
+            </div>
+        </div>
 
         <div class="col-xl-12 col-xxl-12">
             <div *ngIf="SOURCE?.data?.data.length>0 && !service.isLoading()" class="row">
@@ -69,7 +88,7 @@
                                             class="text-primary fas fa-sort-alpha-up-alt"></i>
                                         </a>
                                     </th>
-                                    <th>PAYE</th>
+                                    <th>ÉTAT</th>
                                     <th class="handMe" 
                                         (mouseenter)="hoveredColumn = 'article'" 
                                         (mouseleave)="hoveredColumn = null" 
@@ -130,10 +149,11 @@
                                     </td>
 
                                     <td [routerLink]="'/sales/order/details/'+item?.id">
-                                        <span class="bk-badge is-ok" *ngIf="item?.status_id ==19">Payée</span>
-                                        <span class="bk-badge is-bad" *ngIf="item?.status_id ==18 || item?.status_id ==21">Non payée</span>
-                                        <span class="bk-badge is-off" *ngIf="item?.status_id == 20">Annulée</span>
-                                        <span class="bk-badge is-warn" *ngIf="item.status_id == 23">Validée, à payer</span>
+                                        <app-order-status [status]="item?.status_id"></app-order-status>
+                                        <button *ngIf="item?.status_id == 18 && canValidate" type="button"
+                                            class="btn btn-sm btn-outline-primary ml-2" (click)="askValidate(item, $event)">
+                                            Valider
+                                        </button>
                                     </td>
                                     <td>
                                         <a class="handMe text-primary" (click)="showOrderItemInModal(item)">
@@ -162,12 +182,40 @@
             </div>
         </div>
 
-        <app-nodata *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()"></app-nodata>
+        <div *ngIf="SOURCE.data?.data?.length<=0 && !service.isLoading()" class="card">
+            <div class="card-body bk-stats-state">
+                <i class="fas fa-shopping-cart" aria-hidden="true"></i>
+                <h3>Aucune commande ici</h3>
+                <p *ngIf="hasFilters">Aucune commande ne correspond à ces filtres.</p>
+                <p *ngIf="!hasFilters">Les ventes enregistrées apparaissent dans cette liste.</p>
+                <button *ngIf="hasFilters" type="button" class="btn btn-outline-primary" (click)="clearFilters()">Effacer les filtres</button>
+                <a *ngIf="!hasFilters" routerLink="/sales/create" class="btn btn-primary">Nouvelle vente</a>
+            </div>
+        </div>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 
 </div>
 
+
+<!-- VALIDER DEPUIS LA LISTE -->
+<div class="modal fade" id="listAcceptModal" data-backdrop="static" tabindex="-1" role="dialog" aria-labelledby="listAcceptTitle" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered" role="document">
+        <div class="modal-content">
+            <div class="modal-body py-4" *ngIf="toValidate">
+                <h5 id="listAcceptTitle">Valider la commande n° {{ toValidate.id }} ?</h5>
+                <p class="mb-0">{{ toValidate.customer?.first_name }} {{ toValidate.customer?.name }},
+                    {{ toValidate.final_amount | money }} {{ toValidate.currency?.symbol }}. Elle passera « À encaisser ».</p>
+                <div class="mt-3 text-right">
+                    <button type="button" class="btn btn-light mr-2" data-dismiss="modal" [disabled]="validating">Retour</button>
+                    <button type="button" class="btn btn-primary" (click)="validate()" [disabled]="validating">
+                        Valider la commande <i *ngIf="validating" class="fas fa-spinner fa-spin"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
 
 <!-- ORDER ITEMS MODAL -->
 <div class="modal fade" id="modal_order" >

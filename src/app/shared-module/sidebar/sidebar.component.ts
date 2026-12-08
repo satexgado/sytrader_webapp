@@ -64,14 +64,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       this.MENU = [
         { name: 'Accueil', link: '/', icon: 'ti-home' },
         { name: 'Nouvelle vente', link: '/sales/create', icon: 'fas fa-cash-register' },
-        {
-          name: 'Commandes', icon: 'fas fa-shopping-cart', children: [
-            { name: 'Nouvelles', link: '/sales/order' },
-            { name: 'En attente', link: '/sales/pending' },
-            { name: 'Annulées', link: '/sales/canceled' },
-            { name: 'Journal', link: '/sales/history' },
-          ]
-        },
+        { name: 'Commandes', link: '/sales/order', icon: 'fas fa-shopping-cart' },
         {
           name: 'Clients et dettes', icon: 'fa fa-users', children: [
             { name: 'Clients', link: '/sales/customer' },

@@ -15,7 +15,7 @@
       </div>
       <div class="bk-home-actions">
         <app-currency-switch label="Montants en" [value]="currency" (valueChange)="changeCurrency($event)"></app-currency-switch>
-        <a *ngIf="data?.month && auth.access('order-index')" routerLink="/sales/order" class="btn bk-home-orders">
+        <a *ngIf="data?.month && auth.access('order-index')" routerLink="/sales/order" [queryParams]="{ status: 18 }" class="btn bk-home-orders">
           Commandes à traiter · {{ data.new_orders }}
         </a>
         <a *ngIf="auth.access('order-create')" routerLink="/sales/create" class="btn btn-primary bk-cta">
@@ -56,7 +56,7 @@
 
       <!-- Vendeur : ses propres chiffres seulement. -->
       <div *ngIf="!data.month" class="bk-home-mine">
-        <a routerLink="/sales/order" class="card">
+        <a routerLink="/sales/order" [queryParams]="{ status: 18 }" class="card">
           <span>À traiter</span>
           <strong>{{ data.new_orders }}</strong>
           <small>Commandes →</small>
@@ -99,7 +99,7 @@
           <ul class="bk-home-todo" *ngIf="todo.length; else nothingToDo">
             <li *ngFor="let item of todo">
               <span><b [class.is-warn]="item.warn">{{ item.strong }}</b>{{ item.text }}</span>
-              <a [routerLink]="item.link">{{ item.action }}</a>
+              <a [routerLink]="item.link" [queryParams]="item.queryParams">{{ item.action }}</a>
             </li>
           </ul>
           <ng-template #nothingToDo><p>Rien d'urgent pour l'instant.</p></ng-template>
@@ -109,7 +109,7 @@
       <section class="card bk-home-card" aria-labelledby="home-latest">
         <div class="bk-home-card-head">
           <h2 id="home-latest">{{ data.scope === 'mine' ? 'Mes dernières ventes' : 'Dernières ventes' }}</h2>
-          <a routerLink="/sales/order">Toutes les commandes</a>
+          <a routerLink="/sales/order" [queryParams]="{ status: 'all' }">Toutes les commandes</a>
         </div>
         <p *ngIf="!data.latest.length">Aucune vente en {{ currency }} pour l'instant.</p>
         <table *ngIf="data.latest.length" appCardTable cardTitle="2" class="table bk-home-latest">
@@ -127,7 +127,7 @@
               <td><a [routerLink]="['/sales/order/details', order.id]">N° {{ order.id }}</a></td>
               <td>{{ order.customer || 'Client de passage' }}</td>
               <td>{{ order.created_at | date:'d MMM HH:mm':undefined:'fr' }}</td>
-              <td><span class="bk-badge" [ngClass]="statuses[order.status_id]?.tone || 'is-mute'">{{ statuses[order.status_id]?.text || '—' }}</span></td>
+              <td><app-order-status [status]="order.status_id"></app-order-status></td>
               <td class="text-right"><b>{{ order.amount | money:0 }} {{ currency }}</b></td>
             </tr>
           </tbody>

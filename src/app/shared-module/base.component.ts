@@ -43,11 +43,15 @@ export class BaseComponent implements OnInit {
   public canGetAllSlugParamaterFromApi = false;
   public canSearchAndFilter = true;
   public canSearch = true;
+  /** Paramètres de l'adresse (?status=…) transmis tels quels au serveur, en plus de search, order et page. */
+  public forwardedQueryParams: string[] = [];
   public searhBy: string = null;
   public messages: any;
   //allow children (by inheritance) to process something if data were correctly initialized
   public baseSubject = new Subject<any>();
   public serverPaginationUrl = '';
+  /** Paramètres de la liste affichée (recherche, tri, filtres, page), gardés pour la recharger après une action. */
+  private currentListQuery = '';
   public currentRouteParam = '';
 
   // store all the forms
@@ -184,8 +188,16 @@ export class BaseComponent implements OnInit {
 
         //generate good link for pagination if exist
         
-       if (queryParamMap.has('search') || queryParamMap.has('order') || paramMap.has('page')) {
+       this.currentListQuery = '';
+       if (queryParamMap.has('search') || queryParamMap.has('order') || paramMap.has('page')
+          || this.forwardedQueryParams.some((name) => queryParamMap.has(name))) {
           const params: string[] = [];
+
+          this.forwardedQueryParams.forEach((name) => {
+            if (queryParamMap.get(name)) {
+              params.push(`${name}=${encodeURIComponent(queryParamMap.get(name))}`);
+            }
+          });
           
           if (queryParamMap.has('search')&& this.canSearch) {
             const searchValue = queryParamMap.get('search');
@@ -213,6 +225,7 @@ export class BaseComponent implements OnInit {
           
           if (params.length > 0) {
             this.serverPaginationUrl = '?' + params.join('&');
+            this.currentListQuery = this.serverPaginationUrl;
           }
         }
 
@@ -416,8 +429,10 @@ export class BaseComponent implements OnInit {
 
   // get data with complex param or not
   init(optionnalParam = '') {
+    // Rechargement après une action (sans paramètre) : même recherche, même tri, mêmes filtres, même page.
+    const query = this.serverPaginationUrl || (optionnalParam ? '' : this.currentListQuery);
     this.baseService.init(
-      this.serverUrlWithParam + optionnalParam + this.serverPaginationUrl,
+      this.serverUrlWithParam + optionnalParam + query,
       this.getDataAnyway
     );
   }

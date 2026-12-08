@@ -69,10 +69,11 @@ export class SearchService extends BaseService {
     this.canResetOriginData = value;
   }
 
+  /** Cloche de l'en-tête : commandes à valider que le compte voit (relue à chaque page). */
   set_notification() {
-    // NOTIFICATION
-    // this.get('commande/count-by-etat/25').subscribe((res: any) => {
-    //   this.notification = res.data;
-    // });
+    this.get('order/count/new').subscribe(
+      (res: any) => { this.notification = Number(res?.data) || 0; },
+      () => { this.notification = 0; }
+    );
   }
 }

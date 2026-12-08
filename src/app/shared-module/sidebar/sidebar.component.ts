@@ -89,7 +89,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { section: 'Gestion' },
         {
           name: 'Finances', icon: 'fas fa-donate', children: [
-            { name: 'Décaissements', link: '/finance/expense' },
+            { name: 'Dépenses', link: '/finance/expense' },
             { name: 'Trésorerie', link: '/finance/cashflow' },
           ]
         },
@@ -103,7 +103,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
             { name: 'Pays', link: '/config/country' },
             { name: 'Villes', link: '/config/city' },
             { name: 'Magasins', link: '/config/shop' },
-            { name: 'Dépenses', link: '/config/expense-type' },
+            { name: 'Types de dépenses', link: '/config/expense-type' },
           ]
         },
       ];

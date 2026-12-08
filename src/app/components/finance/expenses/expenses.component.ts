@@ -21,6 +21,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
   destination_fund: any;
   selected_amount: number;
   converted_amount: number = 0;
+  origin_is_fund = false;
 
   sortColumn: string;
   sortDirection: 'asc' | 'desc';
@@ -89,7 +90,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
         this.sortDirection = null;
       }
     });
-    this.service.setPageTitle('Décaissements');
+    this.service.setPageTitle('Dépenses');
 
     // UNIVERSAL SEARCH
     this.searchService.show = true;
@@ -136,24 +137,47 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     );
   }
 
-  initAddForm() {
+  /** Catégorie « transfert entre caisses » : reconnue par sa nature, pas par son numéro. */
+  get transferCategoryId(): number {
+    const types: any[] = this.utilService.EXPENSE_TYPES || [];
+    return (types.find((item: any) => item?.nature === 'transfer') || types.find((item: any) => /transfert/i.test(item?.name || '')))?.id;
+  }
+
+  /** Catégories proposées pour une dépense : toutes, sauf le transfert (il a son propre bouton). */
+  get expenseCategories(): any[] {
+    return (this.utilService.EXPENSE_TYPES || []).filter((item: any) => item?.id != this.transferCategoryId);
+  }
+
+  get isTransfer(): boolean {
+    return !!this.expense_category_id && this.expense_category_id == this.transferCategoryId;
+  }
+
+  /** Nouvelle dépense ; avec « transfer », transfert entre caisses. La caisse de la boutique est choisie par défaut. */
+  initAddForm(transfer = false) {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
-    this.modalTitle = 'Nouveau décaissement';
+    this.modalTitle = transfer ? 'Transfert entre caisses' : 'Nouvelle dépense';
+    const shopCurrency = this.utilService.CURRENCIES?.find((item: any) => item.id == this.utilService.DEFAULT_CURRENCY?.currency?.id);
     this.forms.add = this.formBuilder.group({
-      expense_category_id: [null, Validators.required],
-      amount: [null, Validators.min(1)],
-      currency_id: [null, Validators.required],
+      expense_category_id: [transfer ? this.transferCategoryId : null, Validators.required],
+      amount: [null, [Validators.required, Validators.min(1)]],
+      currency_id: [shopCurrency ? shopCurrency.id : null, Validators.required],
       period: [this.service.today(), Validators.required],
       description: [null]
     });
+    if (shopCurrency) {
+      this.onSelectFundOrigin(shopCurrency.id);
+    }
+    if (transfer) {
+      this.onSelectExpenseCategory(this.transferCategoryId);
+    }
     this.service.toggleModal('#modal__form');
   }
 
   // AFFICHE LE CHAMP QUI PERMET D'INDIQUER LA CAISSE DE DESTINATION DANS LE CAS D'UN TRANSFERT DE FOND
   onSelectExpenseCategory($event: any) {
-    this.expense_category_id = $event?.target?.value;
-    if (this.expense_category_id == 5) {
+    this.expense_category_id = $event?.target?.value ?? $event;
+    if (this.isTransfer) {
       this.forms.add.addControl('fund_id', new FormControl(null, Validators.required));
     }
     else {
@@ -169,10 +193,12 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
       if (selected_fund_id < 0) {
         selected_fund_id = selected_fund_id * (-1);
         this.origin_fund = this.utilService.FUNDS_LIST.find(item => item?.id == selected_fund_id);
+        this.origin_is_fund = true;
       }
       else {
         this.origin_fund = this.utilService.CURRENCIES.find(item => item?.id == selected_fund_id);
         this.origin_fund.currency_id = this.origin_fund.id;
+        this.origin_is_fund = false;
       }
       this.convertAmountToSelectedCurrency();
     }
@@ -206,9 +232,10 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
       return 0;
     }
 
-    //dans le cas d'un transfert de fond
-    if (this.expense_category_id == 5) {
-      if (this.destination_fund.id > this.origin_fund.id) {
+    //dans le cas d'un transfert de fond : les deux caisses doivent être différentes (une caisse principale est une
+    // devise, une caisse créée est un « fund » : leurs numéros ne se comparent que si l'origine est une caisse créée)
+    if (this.isTransfer) {
+      if (this.origin_is_fund && this.destination_fund?.id == this.origin_fund.id) {
         this.service.create_notification('simple', 'Désolé, les caisses doivent etre differentes', true, 7000);
         return 0;
       }
@@ -259,11 +286,11 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     this.destroyPreviousForms();
     this.cdRef.detectChanges();
     //set Modal Title Form
-    this.modalTitle = 'Modification du décaissement';
+    this.modalTitle = 'Modification de la dépense';
     //init our edit form
     this.forms.edit = this.formBuilder.group({
       expense_category_id: [item.expense_category_id, Validators.required],
-      amount: [item.amount, Validators.min(1)],
+      amount: [item.amount, [Validators.required, Validators.min(1)]],
       period: [item.period, Validators.required],
       description: [item.description]
     });
@@ -335,6 +362,7 @@ export class ExpensesComponent extends BaseComponent implements OnInit {
     this.forms.edit = null;
     this.expense_category_id = 0;
     this.origin_fund = null;
+    this.origin_is_fund = false;
     this.destination_fund = null;
     this.selected_amount = null;
     this.converted_amount = 0;

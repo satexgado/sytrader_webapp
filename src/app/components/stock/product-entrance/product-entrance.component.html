@@ -14,14 +14,14 @@
     <div class="dropdown">
         <button title="Créer ou ajouter" type="button" class="btn btn-primary " data-toggle="dropdown">
 
-            <i class="fas fa-plus-circle "></i> <span>Ajouter une entrée</span>
+            <i class="fas fa-plus-circle "></i> <span>Ajouter une livraison</span>
         </button>
         <div class="dropdown-menu">
             <a (click)="initAddForm()" class="dropdown-item">
-                <i class="text-primary fas fa-plus-circle mr-2"></i> Créer depuis le formulaire
+                <i class="text-primary fas fa-plus-circle mr-2"></i> Saisir les articles livrés
             </a>
             <a data-toggle="modal" (click)="initStockViaExcelImportForm()" class="dropdown-item">
-                <i class="text-success fas fa-hand-holding-usd mr-2"></i> Mettre à jour les quantités via import excel
+                <i class="text-success fas fa-file-excel mr-2"></i> Importer un fichier Excel
             </a>
         </div>
     </div>
@@ -131,7 +131,7 @@
                                         (mouseenter)="hoveredColumn = 'additional_fees'" 
                                         (mouseleave)="hoveredColumn = null" 
                                         (click)="sortByColumn('additional_fees', 'asc')"
-                                        title="Trier par colisage">
+                                        title="Trier par frais">
                                         FRAIS
                                         <a class="ml-2">
                                             <i *ngIf="sortColumn === 'additional_fees' && sortDirection === 'desc'"
@@ -200,7 +200,7 @@
     title="Aucune entrée de stock"
     message="Enregistrez chaque livraison de fournisseur pour suivre votre stock."
     icon="fa-truck-loading"
-    actionLabel="Ajouter une entrée" (action)="initAddForm()"></app-nodata>
+    actionLabel="Ajouter une livraison" (action)="initAddForm()"></app-nodata>
         <app-loading *ngIf="service.isLoading()"></app-loading>
     </div>
 
@@ -221,77 +221,6 @@
                 </button>
             </div>
             <div class="modal-body">
-                <div *ngIf="forms.add" class="col-md-12">
-                    <form [formGroup]="forms.add" (ngSubmit)="add()">
-
-                        <div class="form-row">
-                            <div class="form-group col-md-12">
-                                <label> Fournisseur </label>
-                                <ng-multiselect-dropdown id="supplier_id" #supplierDropdown  (onSelect)="whenSelectingSupplier($event)"
-                                    [placeholder]="'Choisissez'" [settings]="dropdownSettings"
-                                    [data]="utilService.SUPPLIERS">
-                                </ng-multiselect-dropdown>
-                            </div>
-                            <div class="form-group col-md-12">
-                                <label> Article </label>
-                                <ng-multiselect-dropdown id="product" #productDropdown (onSelect)="whenSelectingProduct($event)"
-                                    [settings]="dropdownSettings" [placeholder]="'Choisissez'"
-                                    [data]="utilService.PRODUCTS">
-                                </ng-multiselect-dropdown>
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label>
-                                    Prix d'achat
-                                    <b *ngIf="params?.currency" class="text-success">
-                                        ({{params.currency.symbol}})
-                                    </b>
-                                </label>
-                                <input formControlName="buying_price" (keyup)="whenSettingBuyingPrice($event)"
-                                    (change)="whenSettingBuyingPrice($event)" type="number" min="1"
-                                    class="form-control">
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label> Quantité (en cartons) </label>
-                                <input (change)="whenSettingPackageQuantity($event)"
-                                    (keyup)="whenSettingPackageQuantity($event)" formControlName="package_quantity"
-                                    type="number" min="1" class="form-control">
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label> Frais généraux (%) </label>
-                                <input formControlName="additional_fees" (change)="whenSettingAdditionalFees($event)"
-                                    (keyup)="whenSettingAdditionalFees($event)" type="numbre" min="1"
-                                    class="form-control">
-                            </div>
-
-                            <div class="form-group col-md-6">
-                                <label> Date d'approvisionnement </label>
-                                <input formControlName="entrance_date" type="date" class="form-control">
-                            </div>
-
-                            <div *ngIf="params?.average_price"
-                                class="form-group p-3 text-center col-12 bg-light text-primary">
-                                PRIX DE REVIENT MOYEN: {{ params?.average_price | money }}
-                                <b class="text-success">
-                                    {{params.currency.symbol}}
-                                </b>
-                            </div>
-                        </div>
-
-                        <div class="row">
-                            <div class="text-center col-12">
-                                <button type="submit" [disabled]="forms.add.invalid || requesting"
-                                    class="btn btn-primary btn-rounded mb-2">
-                                    <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i> Valider
-                                </button>
-                            </div>
-                        </div>
-
-                    </form>
-                </div>
-
                 <div *ngIf="forms.edit" class="col-md-12">
                     <form [formGroup]="forms.edit" (ngSubmit)="edit()" class="form" role="form" autocomplete="off">
                         <div class="form-row">
@@ -324,8 +253,8 @@
                             </div>
 
                             <div class="form-group col-md-12">
-                                <label> Frais généraux directs engagés (%) </label>
-                                <input formControlName="additional_fees" type="numbre" min="1" class="form-control">
+                                <label> Frais généraux (%) </label>
+                                <input formControlName="additional_fees" type="number" min="0" class="form-control">
                             </div>
 
                         </div>
@@ -352,32 +281,103 @@
 
 
 
-<!-- EXCEL IMPORT MODAL -->
-<div class="modal fade" id="modal__excel" data-backdrop="static">
-    <div class="modal-dialog modal-dialog-centered" role="document">
-        <div class="modal-content">
+<!-- LIVRAISON FOURNISSEUR : plusieurs articles, saisis ou importés d'Excel -->
+<div class="modal fade" id="modal__delivery" data-backdrop="static" aria-labelledby="deliveryTitle">
+    <div class="modal-dialog modal-dialog-centered modal-xl" role="document">
+        <div class="modal-content" *ngIf="delivery">
             <div class="modal-header">
-                <h5 class="modal-title" *ngIf="modalTitle"> {{ modalTitle }} </h5>
-                <button type="button" class="close" data-dismiss="modal"><span>&times;</span>
-                </button>
+                <h5 class="modal-title" id="deliveryTitle">Nouvelle livraison</h5>
+                <button type="button" class="close" data-dismiss="modal" aria-label="Fermer" [disabled]="requesting"><span>&times;</span></button>
             </div>
-            <div class="modal-body">
-                <div class="col-md-12">
-                    <div *ngIf="!requesting" class="basic-form">
-                        <form>
-                            <div class="form-row">
-
-                                <div *ngIf="params?.editStockViaExcelFileImport" class="form-group col-md-12">
-                                    <label for="stockInput"> Insérer le fichier Excel contenant les quantités </label>
-                                    <input class="form-control" type="file" (change)="editStockFromExcelFile()"
-                                        id="stockInput">
-                                </div>
-                            </div>
-                        </form>
+            <form class="modal-body bk-delivery" (ngSubmit)="saveDelivery()" novalidate id="deliveryForm">
+                <div class="bk-delivery-head">
+                    <label class="bk-delivery-date"><span>Date de la livraison</span>
+                        <input type="date" class="form-control" name="date" required [(ngModel)]="delivery.date">
+                    </label>
+                    <div class="bk-delivery-import">
+                        <label class="btn btn-light mb-0" for="deliveryFile">
+                            <i class="fas fa-file-excel text-success mr-1" aria-hidden="true"></i> Importer un fichier Excel
+                        </label>
+                        <input id="deliveryFile" type="file" class="sr-only" accept=".xlsx" (change)="importDeliveryFile($event)">
+                        <button type="button" class="btn btn-link" (click)="downloadTemplate()">
+                            <i class="fas fa-download mr-1" aria-hidden="true"></i> Télécharger le modèle
+                        </button>
                     </div>
-
-                    <app-loading *ngIf="requesting"></app-loading>
                 </div>
+
+                <p class="bk-delivery-help">
+                    Colonnes du fichier : <strong>{{ deliveryColumns.join(' · ') }}</strong>. Le modèle contient vos articles :
+                    remplissez « Cartons » pour ceux qui sont livrés. Les <strong>frais</strong> (transport, manutention) sont en %
+                    du prix d'achat : laissez 0 s'il n'y en a pas.
+                </p>
+
+                <p *ngIf="delivery.fileName" class="bk-delivery-file" role="status">
+                    Fichier lu : {{ delivery.fileName }}. Vérifiez les lignes avant d'enregistrer.
+                </p>
+                <div *ngIf="delivery.unknown.length" class="alert alert-warning bk-delivery-unknown" role="alert">
+                    {{ delivery.unknown.length > 1 ? delivery.unknown.length + ' articles du fichier sont introuvables' : 'Un article du fichier est introuvable' }} :
+                    <strong>{{ delivery.unknown.join(', ') }}</strong>. Vérifiez leur nom ou leur référence ; ils ne sont pas ajoutés.
+                </div>
+
+                <div class="bk-delivery-search">
+                    <app-product-search-input (product)="addLine($event)" aria-label="Ajouter un article"></app-product-search-input>
+                </div>
+
+                <div *ngIf="delivery.lines.length; else noLine" class="bk-delivery-lines" role="table" aria-label="Articles livrés">
+                    <div class="bk-delivery-row is-head" role="row">
+                        <span role="columnheader">Article</span>
+                        <span role="columnheader">Cartons</span>
+                        <span role="columnheader">Prix d'achat</span>
+                        <span role="columnheader">Frais (%)</span>
+                        <span role="columnheader">Reçu</span>
+                        <span role="columnheader">Prix de revient</span>
+                        <span role="columnheader"><span class="sr-only">Retirer</span></span>
+                    </div>
+                    <div *ngFor="let line of delivery.lines; let i = index" class="bk-delivery-row" role="row"
+                        [class.is-invalid]="delivery.tried && !lineIsValid(line)">
+                        <span role="cell" class="bk-delivery-name">
+                            <strong>{{ line.product.name }}</strong>
+                            <small>{{ line.product.article_per_package || 1 }} pièce(s) par carton · stock {{ line.product.stock || 0 }}</small>
+                        </span>
+                        <label role="cell"><span class="bk-delivery-label">Cartons</span>
+                            <input [id]="'delivery-qty-' + i" type="number" min="1" step="1" inputmode="numeric" class="form-control"
+                                [name]="'qty' + i" [(ngModel)]="line.package_quantity"
+                                [attr.aria-invalid]="delivery.tried && !(line.package_quantity >= 1)">
+                        </label>
+                        <label role="cell"><span class="bk-delivery-label">Prix d'achat {{ currencyOf(line.product) }}</span>
+                            <input type="number" min="0" step="any" inputmode="decimal" class="form-control" [name]="'price' + i"
+                                [(ngModel)]="line.buying_price" [attr.aria-invalid]="delivery.tried && line.buying_price == null">
+                        </label>
+                        <label role="cell"><span class="bk-delivery-label">Frais (%)</span>
+                            <input type="number" min="0" step="any" inputmode="decimal" class="form-control" [name]="'fees' + i"
+                                [(ngModel)]="line.additional_fees">
+                        </label>
+                        <span role="cell" class="bk-delivery-figure"><span class="bk-delivery-label">Reçu</span>{{ pieces(line) | money }} pcs</span>
+                        <span role="cell" class="bk-delivery-figure"><span class="bk-delivery-label">Prix de revient</span>
+                            {{ estimatedCost(line) != null ? (estimatedCost(line) | money) + ' ' + currencyOf(line.product) : '—' }}
+                        </span>
+                        <span role="cell">
+                            <button type="button" class="btn btn-light btn-sm" (click)="removeLine(i)" [attr.aria-label]="'Retirer ' + line.product.name">
+                                <i class="fas fa-times" aria-hidden="true"></i>
+                            </button>
+                        </span>
+                    </div>
+                </div>
+                <ng-template #noLine>
+                    <p class="bk-delivery-empty">Aucun article pour l'instant. Recherchez un article ci-dessus ou importez un fichier Excel.</p>
+                </ng-template>
+
+                <p *ngIf="delivery.tried && !deliveryValid" class="text-danger mb-0" role="alert">
+                    {{ delivery.lines.length ? 'Indiquez les cartons (1 ou plus) et le prix d\'achat de chaque ligne en rouge.' : 'Ajoutez au moins un article.' }}
+                </p>
+                <p class="bk-delivery-note">Le prix de revient affiché est une estimation ; il est recalculé à l'enregistrement.</p>
+            </form>
+            <div class="modal-footer bk-delivery-foot">
+                <span class="bk-delivery-total">{{ delivery.lines.length }} article{{ delivery.lines.length > 1 ? 's' : '' }} · {{ deliveryPieces | money }} pièces</span>
+                <button type="button" class="btn btn-light" data-dismiss="modal" [disabled]="requesting">Annuler</button>
+                <button type="submit" form="deliveryForm" class="btn btn-primary" [disabled]="requesting">
+                    <i *ngIf="requesting" class="fas fa-spinner fa-spin" aria-hidden="true"></i> Enregistrer la livraison
+                </button>
             </div>
         </div>
     </div>

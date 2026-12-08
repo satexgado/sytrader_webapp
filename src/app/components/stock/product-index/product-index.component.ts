@@ -178,7 +178,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
     this.dropdownSettings = this.utilService.DROPDOWN_SETTINGS;
     this.dropdownSettings.singleSelection = true;
     this.dropdownSettings.closeDropDownOnSelection = true;
-    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun elément disponible';
+    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun élément disponible';
 
     this.routeObserver.paramMap.subscribe((params: ParamMap) => {
       const sortParam = params.get('sort_by');
@@ -620,7 +620,7 @@ export class ProductIndexComponent extends BaseComponent implements OnInit {
           this.params.total_imported_file = null;
           this.params.editPricetViaExcelFileImport = false;
           this.init();
-          this.service.create_notification('success', 'Prix modifié avec succèss', true, 6000);
+          this.service.create_notification('success', 'Prix mis à jour.', true, 6000);
           this.service.toggleModal('#modal__excel');
           this.utilService.getProducts();
           this.utilService.getCustomers();

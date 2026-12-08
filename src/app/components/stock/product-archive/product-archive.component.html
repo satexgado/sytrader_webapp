@@ -1,5 +1,5 @@
-<app-header *ngIf="service.isLoading()" [title]="'Articles Masqués'"></app-header>
-<app-header *ngIf="!service.isLoading()" [title]="'Articles Masqués: '+(SOURCE?.data?.total | money)"></app-header>
+<app-header *ngIf="service.isLoading()" [title]="'Articles masqués'"></app-header>
+<app-header *ngIf="!service.isLoading()" [title]="'Articles masqués : '+(SOURCE?.data?.total | money)"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -99,7 +99,7 @@
                                         <img *ngIf="!item?.image" width="50" src="assets/images/no_image.jpg">
                                     </td> -->
                                     <td class="handMe" [routerLink]="'/stock/product/details/'+item?.slug">
-                                        {{item?.name}} [Masquer]
+                                        {{item?.name}}
                                     </td>
                                     <td>
                                         <!-- CARTON -->
@@ -179,7 +179,7 @@
                                                 </a>
                                                 <a (click)="initArchive(item, i);" data-toggle="modal"
                                                     data-target="#confirmArchiveModal" class="dropdown-item text-info">
-                                                    <i class="ti-eye mr-2"></i> Exposer
+                                                    <i class="ti-eye mr-2"></i> Afficher de nouveau
                                                 </a>
                                                 <div class="dropdown-divider"></div>
                                                 <a (click)="initDelete(item, i);" data-toggle="modal"

@@ -80,7 +80,7 @@ export class ExpenseTypeComponent extends BaseComponent implements OnInit {
         this.sortDirection = null;
       }
     });
-    this.service.setPageTitle('Types de decaissements');
+    this.service.setPageTitle('Types de dépenses');
 
     // DISABLE EARCH
     this.searchService.show = false;

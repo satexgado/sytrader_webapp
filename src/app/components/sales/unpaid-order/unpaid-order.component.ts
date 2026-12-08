@@ -92,7 +92,7 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     this.dropdownSettings = this.utilService.DROPDOWN_SETTINGS;
     this.dropdownSettings.singleSelection = true;
     this.dropdownSettings.closeDropDownOnSelection = true;
-    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun elément disponible';
+    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun élément disponible';
 
 
     // UNIVERSAL SEARCH
@@ -317,7 +317,7 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
     }
   
     storeImportedStockToApi() {
-      this.service.create_notification('info', 'Editition des dettes de  ' + this.params.total_imported_file + ' clients', true, 10000);
+      this.service.create_notification('info', 'Mise à jour des dettes de ' + this.params.total_imported_file + ' clients', true, 10000);
       const formValue = { orders: this.imported_debts };
       this.requesting = true;
   
@@ -328,7 +328,7 @@ export class UnpaidOrderComponent extends BaseComponent implements OnInit {
             this.params.editStockViaExcelFileImport = false;
             this.imported_debts = [];            
             this.init();
-            this.service.create_notification('success', 'Dettes modifié avec succèss', true, 6000);
+            this.service.create_notification('success', 'Dettes mises à jour.', true, 6000);
             this.service.toggleModal('#modal__excel');
           } else {
             this.service.notify('error', 'ERROR');

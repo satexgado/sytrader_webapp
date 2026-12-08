@@ -6,6 +6,18 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UtilService } from 'src/app/services/config/util.service';
 import { EntranceService } from 'src/app/services/stock/entrance.service';
 import readXlsxFile from 'read-excel-file';
+import { ExcelService } from 'src/app/services/base/excel.service';
+
+/** Une ligne de livraison : un article, ses cartons reçus, son prix d'achat et ses frais (en % du prix d'achat). */
+interface DeliveryLine {
+  product: any;
+  package_quantity: number;
+  buying_price: number;
+  additional_fees: number;
+}
+
+/** Colonnes du modèle Excel, dans l'ordre. */
+const DELIVERY_COLUMNS = ['Article', 'Cartons', "Prix d'achat", 'Frais (%)'];
 
 
 @Component({
@@ -16,7 +28,8 @@ import readXlsxFile from 'read-excel-file';
 export class ProductEntranceComponent extends BaseComponent implements OnInit {
 
   dropdownSettings: any = {};
-  imported_products: any[] = [];
+  delivery: { date: string, lines: DeliveryLine[], unknown: string[], fileName: string, tried: boolean } = null;
+  readonly deliveryColumns = DELIVERY_COLUMNS;
   @ViewChild('supplierDropdown') supplierDropdown: any;
   @ViewChild('productDropdown') productDropdown: any;
 
@@ -72,7 +85,8 @@ sortColumn: string;
     private formBuilder: FormBuilder,
     private routeObserver: ActivatedRoute,
     private router: Router,
-    private cdRef: ChangeDetectorRef
+    private cdRef: ChangeDetectorRef,
+    private excelService: ExcelService
   ) {
     super(service, 'stock/entrance', '', routeObserver);
   }
@@ -94,7 +108,7 @@ sortColumn: string;
     this.dropdownSettings = this.utilService.DROPDOWN_SETTINGS;
     this.dropdownSettings.singleSelection = true;
     this.dropdownSettings.closeDropDownOnSelection = true;
-    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun elément disponible';
+    this.dropdownSettings.noDataAvailablePlaceholderText = 'Aucun élément disponible';
 
     // UNIVERSAL SEARCH
     this.searchService.show = true;
@@ -133,25 +147,188 @@ sortColumn: string;
 
   }
 
+  // LIVRAISON FOURNISSEUR : plusieurs articles dans une seule fenêtre, saisis ou importés d'Excel, envoyés en une fois
+  // à « entrance/delivery » (tout ou rien, prix de revient recalculé par le serveur).
+
   initAddForm() {
-    this.destroyPreviousForms();
-    this.cdRef.detectChanges();
-
-    let today: any = this.service.today();
-
-    this.modalTitle = 'Nouvelle entrée';
-    this.forms.add = this.formBuilder.group({
-      buying_price: [null, Validators.required],
-      package_quantity: [null, [Validators.required, Validators.min(1)]],
-      additional_fees: [null, [Validators.required, Validators.min(0)]],
-      entrance_date: [today, Validators.required],
-    });
-
-    this.service.toggleModal('#modal__form');
+    this.delivery = { date: this.service.today(), lines: [], unknown: [], fileName: null, tried: false };
+    this.service.toggleModal('#modal__delivery');
   }
 
-  whenSelectingSupplier(supplier: any) {
-    this.params.supplier_id = supplier.id;
+  initStockViaExcelImportForm() {
+    this.initAddForm();
+    setTimeout(() => document.getElementById('deliveryFile')?.click(), 400);
+  }
+
+  addLine(product: any, values: any = {}) {
+    if (!product) {
+      return;
+    }
+    const known = this.delivery.lines.find((line: DeliveryLine) => line.product.id == product.id);
+    if (known && !values.package_quantity) {
+      this.focusLine(this.delivery.lines.indexOf(known));
+      return;
+    }
+    this.delivery.lines.push({
+      product,
+      package_quantity: values.package_quantity ?? null,
+      buying_price: values.buying_price ?? (product.buying_price != null ? Number(product.buying_price) : null),
+      additional_fees: values.additional_fees ?? 0,
+    });
+    if (!values.package_quantity) {
+      this.focusLine(this.delivery.lines.length - 1);
+    }
+  }
+
+  removeLine(index: number) {
+    this.delivery.lines.splice(index, 1);
+  }
+
+  private focusLine(index: number) {
+    setTimeout(() => (document.getElementById('delivery-qty-' + index) as HTMLInputElement)?.focus(), 50);
+  }
+
+  currencyOf(product: any): string {
+    return this.utilService.CURRENCIES?.find((item: any) => item.id == product?.buying_currency_id)?.symbol || '';
+  }
+
+  pieces(line: DeliveryLine): number {
+    return (Number(line.package_quantity) || 0) * (Number(line.product.article_per_package) || 1);
+  }
+
+  /** Aperçu du prix de revient moyen ; le serveur fait le calcul qui compte, avec la même formule. */
+  estimatedCost(line: DeliveryLine): number | null {
+    const received = this.pieces(line);
+    if (!received || line.buying_price == null || line.buying_price === ('' as any)) {
+      return null;
+    }
+    const stock = Math.max(0, Number(line.product.stock) || 0);
+    const unit = Number(line.buying_price) * (1 + (Number(line.additional_fees) || 0) / 100);
+    const old = line.product.cost_price != null ? Number(line.product.cost_price) : unit;
+    return Math.round(((old * stock + received * unit) / (stock + received)) * 100) / 100;
+  }
+
+  lineIsValid(line: DeliveryLine): boolean {
+    return Number(line.package_quantity) >= 1 && Number.isInteger(Number(line.package_quantity))
+      && line.buying_price != null && (line.buying_price as any) !== '' && Number(line.buying_price) >= 0
+      && Number(line.additional_fees) >= 0;
+  }
+
+  get deliveryValid(): boolean {
+    return !!this.delivery?.date && this.delivery.lines.length > 0 && this.delivery.lines.every((line) => this.lineIsValid(line));
+  }
+
+  get deliveryPieces(): number {
+    return (this.delivery?.lines || []).reduce((sum: number, line: DeliveryLine) => sum + this.pieces(line), 0);
+  }
+
+  saveDelivery() {
+    this.delivery.tried = true;
+    if (!this.deliveryValid || this.requesting) {
+      return;
+    }
+    const body = {
+      entrance_date: this.delivery.date,
+      lines: this.delivery.lines.map((line: DeliveryLine) => ({
+        product_id: line.product.id,
+        package_quantity: Number(line.package_quantity),
+        buying_price: Number(line.buying_price),
+        additional_fees: Number(line.additional_fees) || 0,
+      })),
+    };
+    this.requesting = true;
+    this.service.post(this.service.getServerUrl() + '/delivery', body).subscribe(
+      (res: any) => {
+        this.requesting = false;
+        if (res.success) {
+          const count = body.lines.length;
+          this.service.toggleModal('#modal__delivery');
+          this.delivery = null;
+          this.init();
+          this.utilService.getProducts();
+          this.service.create_notification('success', count > 1 ? `Livraison enregistrée : ${count} articles.` : 'Livraison enregistrée.', true, 5000);
+        } else {
+          this.service.notify('error', 'ERROR');
+        }
+      },
+      (error) => {
+        this.requesting = false;
+        this.service.notifyError(error);
+      }
+    );
+  }
+
+  /** Modèle Excel prérempli avec les articles de la boutique : on garde les lignes livrées et on remplit « Cartons ». */
+  downloadTemplate() {
+    const rows = (this.utilService.PRODUCTS || []).map((product: any) => ({
+      [DELIVERY_COLUMNS[0]]: product.name,
+      [DELIVERY_COLUMNS[1]]: null,
+      [DELIVERY_COLUMNS[2]]: product.buying_price != null ? Number(product.buying_price) : null,
+      [DELIVERY_COLUMNS[3]]: 0,
+    }));
+    this.excelService.exportToExcel(rows.length ? rows : [{ [DELIVERY_COLUMNS[0]]: '', [DELIVERY_COLUMNS[1]]: null, [DELIVERY_COLUMNS[2]]: null, [DELIVERY_COLUMNS[3]]: 0 }], 'modele_livraison');
+  }
+
+  /** Lit le fichier : colonnes reconnues par leur titre (Article, Cartons, Prix d'achat, Frais), sinon dans cet ordre. */
+  importDeliveryFile(event: any) {
+    const file: File = event?.target?.files?.[0];
+    if (!file) {
+      return;
+    }
+    this.delivery.fileName = file.name;
+    this.delivery.unknown = [];
+    readXlsxFile(file).then((rows: any[]) => {
+      event.target.value = '';
+      if (!rows?.length) {
+        this.service.create_notification('error', 'Le fichier est vide.', true, 8000);
+        return;
+      }
+      const header = rows[0].map((cell: any) => String(cell ?? '').toLowerCase());
+      const col = (words: RegExp, fallback: number) => {
+        const found = header.findIndex((title: string) => words.test(title));
+        return found >= 0 ? found : fallback;
+      };
+      const hasHeader = header.some((title: string) => /article|nom|r[ée]f|carton|quantit|prix|frais/.test(title));
+      const at = {
+        name: col(/article|nom|r[ée]f/, 0),
+        qty: col(/carton|quantit/, 1),
+        price: col(/prix/, 2),
+        fees: col(/frais/, 3),
+      };
+      let added = 0;
+      (hasHeader ? rows.slice(1) : rows).forEach((row: any[]) => {
+        const name = String(row[at.name] ?? '').trim();
+        const qty = Number(row[at.qty]);
+        if (!name || !qty) {
+          return; // ligne vide, ou article non livré (cartons vides) : ignorée
+        }
+        const product = this.findProductByName(name);
+        if (!product) {
+          this.delivery.unknown.push(name);
+          return;
+        }
+        const price = row[at.price];
+        const fees = row[at.fees];
+        this.addLine(product, {
+          package_quantity: qty,
+          buying_price: price != null && price !== '' ? Number(price) : undefined,
+          additional_fees: fees != null && fees !== '' ? Number(fees) : 0,
+        });
+        added++;
+      });
+      if (!added && !this.delivery.unknown.length) {
+        this.service.create_notification('info', 'Aucune ligne à importer : remplissez la colonne « Cartons » des articles livrés.', true, 8000);
+      }
+    }).catch(() => {
+      event.target.value = '';
+      this.service.create_notification('error', 'Ce fichier ne peut pas être lu. Utilisez un fichier Excel (.xlsx), par exemple le modèle.', true, 8000);
+    });
+  }
+
+  private findProductByName(name: string): any {
+    const wanted = name.trim().toLowerCase();
+    return (this.utilService.PRODUCTS || []).find((product: any) =>
+      String(product.name || '').trim().toLowerCase() === wanted || String(product.reference || '').trim().toLowerCase() === wanted);
   }
 
   whenSelectingProduct(product_item: any) {
@@ -222,39 +399,7 @@ sortColumn: string;
   }
 
 
-  add() {
-    const formValue = this.forms.add.value;
-    formValue.supplier_id = this.params.supplier_id;
-    formValue.product_id = this.params.product.id;
-    formValue.article_per_package = this.params.product.article_per_package;
-    formValue.total_received_quantity = parseInt(formValue.package_quantity) * parseInt(formValue.article_per_package);
-    formValue.average_cost_price = this.params.average_price;
-
-    this.requesting = true;
-
-    this.service.post(this.service.getServerUrl(), formValue).subscribe(
-      (res: any) => {
-        if (res.success) {
-          this.service.add(res.data);
-          this.utilService.getProducts();
-          this.utilService.getCustomers();
-          this.service.toggleModal('#modal__form');
-          this.service.notify('success', 'SUCCESS');
-          this.requesting = false;
-        } else {
-          this.service.notify('error', 'ERROR');
-          this.requesting = false;
-        }
-      },
-      (error) => {
-        this.service.notifyError(error);
-        this.requesting = false;
-      }
-    );
-  }
-
-
-  // MUST ADAPT IT LIKE ADD FORM LATER 
+  // MODIFICATION D'UNE ENTRÉE : désactivée à l'écran (*ngIf="false"), laissée telle quelle.
 
   initEditForm(item: any, index: any) {
     // destroy all previous forms
@@ -323,76 +468,6 @@ sortColumn: string;
     
   }
 
-
-
-  // EDIT PRICES VIA EXCEL FILE
-  initStockViaExcelImportForm() {
-    this.modalTitle = 'Mise à jour du stock via Excel';
-    this.params.editStockViaExcelFileImport = true;
-    this.service.toggleModal('#modal__excel');
-  }
-
-  editStockFromExcelFile() {
-    const input: any = document.getElementById('stockInput');
-    this.imported_products = [];
-    readXlsxFile(input.files[0]).then((rows: any) => {
-
-      if (rows?.length) {
-        //remove column label: they are first elements
-        rows.splice(0, 1);
-        //format data to product model
-        rows.every((row: any) => {
-
-          if (row?.length != 3) {
-            this.service.create_notification('info', 'Votre fichier ne doit contenir que 2 colonnes', true, 10000);
-            return false;
-          }
-          this.params.total_imported_file = rows.length;
-
-          if (row[0]) {
-            const product_item: any = {
-              name: row[0],
-              package_quantity: row[1],
-              additional_fees: row[2]
-            };
-            this.imported_products.push(product_item);
-            return true;
-          }
-        });
-        //send it to API
-        this.storeImportedStockToApi();
-      }
-      else {
-        this.service.create_notification('error', 'Fichier incorrect', true, 10000);
-      }
-    })
-
-  }
-
-  storeImportedStockToApi() {
-    this.service.create_notification('info', 'Editition du stock de  ' + this.params.total_imported_file + ' articles', true, 10000);
-    const formValue = { products: JSON.stringify(this.imported_products)};
-    this.requesting = true;
-
-    this.service.put(this.service.getServerUrl() + '/stock/many', formValue).subscribe(
-      (res: any) => {
-        if (res.success) {
-          this.params.total_imported_file = null;
-          this.params.editStockViaExcelFileImport = false;
-          this.init();
-          this.service.create_notification('success', 'Stock modifié avec succèss', true, 6000);
-          this.service.toggleModal('#modal__excel');
-        } else {
-          this.service.notify('error', 'ERROR');
-        }
-        this.requesting = false;
-      },
-      (error) => {
-        this.service.notifyError(error);
-        this.requesting = false;
-      }
-    );
-  }
 }
 
 

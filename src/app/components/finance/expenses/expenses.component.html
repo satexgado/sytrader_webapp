@@ -1,4 +1,4 @@
-<app-header [title]="'Décaissements'"></app-header>
+<app-header [title]="'Dépenses'"></app-header>
 
 <app-sidebar></app-sidebar>
 
@@ -10,9 +10,11 @@
 
 <div class="bk-page-actions">
 <div class="bk-page-action">
-        <button title="Créer ou ajouter" (click)="initAddForm()" type="button"
-            class="btn btn-primary ">
-            <i class="fas fa-plus-circle"></i> <span>Ajouter un décaissement</span>
+        <button (click)="initAddForm()" type="button" class="btn btn-primary">
+            <i class="fas fa-plus-circle" aria-hidden="true"></i> <span>Ajouter une dépense</span>
+        </button>
+        <button (click)="initAddForm(true)" type="button" class="btn btn-light" [disabled]="!transferCategoryId">
+            <i class="fas fa-exchange-alt" aria-hidden="true"></i> <span>Transfert entre caisses</span>
         </button>
     </div>
 </div>
@@ -26,7 +28,7 @@
                             <div class="col-md-3">
                                 <div class="widget-stat card">
                                     <div class="card-body p-4">
-                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h4 class="card-title">Déjà dépensé</h4>
                                         <h3> {{STATS.gmd | money}} GMD</h3>
                                         <div class="progress mb-2">
                                             <div class="progress-bar progress-animated bg-primary" style="width: 80%">
@@ -39,7 +41,7 @@
                             <div class="col-md-3">
                                 <div class="widget-stat card">
                                     <div class="card-body p-4">
-                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h4 class="card-title">Déjà dépensé</h4>
                                         <h3> {{STATS.xof | money}} XOF</h3>
                                         <div class="progress mb-2">
                                             <div class="progress-bar progress-animated bg-warning" style="width: 80%">
@@ -52,7 +54,7 @@
                             <div class="col-md-3">
                                 <div class="widget-stat card">
                                     <div class="card-body p-4">
-                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h4 class="card-title">Déjà dépensé</h4>
                                         <h3> {{STATS.euro | money}} Є</h3>
                                         <div class="progress mb-2">
                                             <div class="progress-bar progress-animated bg-info" style="width: 20%">
@@ -65,7 +67,7 @@
                             <div class="col-md-3">
                                 <div class="widget-stat card">
                                     <div class="card-body p-4">
-                                        <h4 class="card-title">Déjà décaissé</h4>
+                                        <h4 class="card-title">Déjà dépensé</h4>
                                         <h3> {{STATS.usd | money}} $</h3>
                                         <div class="progress mb-2">
                                             <div class="progress-bar progress-animated bg-primary" style="width: 15%">
@@ -162,7 +164,7 @@
                                             {{item?.description}}
                                         </td>
                                         <td>
-                                            <div *ngIf="item?.expense_category_id != 5" class="dropdown dropup">
+                                            <div *ngIf="item?.expense_category_id != transferCategoryId" class="dropdown dropup">
                                                 <button type="button" class="btn btn-light btn-lg"
                                                     data-toggle="dropdown">
                                                     <svg width="20px" height="20px" viewBox="0 0 24 24" version="1.1">
@@ -204,7 +206,7 @@
     title="Aucune dépense sur cette période"
     message="Enregistrez chaque sortie d'argent : loyer, transport, achats…"
     icon="fa-receipt"
-    actionLabel="Ajouter un décaissement" (action)="initAddForm()"></app-nodata>
+    actionLabel="Ajouter une dépense" (action)="initAddForm()"></app-nodata>
                 <app-loading *ngIf="service.isLoading()"></app-loading>
             </div>
 
@@ -232,12 +234,12 @@
                             <form [formGroup]="forms.add" (ngSubmit)="add()">
 
                                 <div class="form-row">
-                                    <div class="form-group col-md-6">
-                                        <label> Raison </label>
+                                    <div *ngIf="!isTransfer" class="form-group col-md-6">
+                                        <label> Catégorie </label>
                                         <select formControlName="expense_category_id"
                                             (change)="onSelectExpenseCategory($event)" class="form-control">
                                             <option></option>
-                                            <option *ngFor="let item of utilService.EXPENSE_TYPES" [value]="item?.id">
+                                            <option *ngFor="let item of expenseCategories" [value]="item?.id">
                                                 {{item?.name}}</option>
                                         </select>
                                     </div>
@@ -250,7 +252,7 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Provenance </label>
+                                        <label> {{ isTransfer ? 'Caisse de départ' : 'Caisse débitée' }} </label>
                                         <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
                                             class="form-control">
                                             <optgroup label="CAISSES PRINCIPALES">
@@ -278,14 +280,14 @@
                                             class="form-control">
                                     </div>
 
-                                    <ng-container *ngIf="expense_category_id == 5">
+                                    <ng-container *ngIf="isTransfer">
                                         <div class="form-group col-md-6">
                                             <label> Caisse de destination </label>
                                             <select formControlName="fund_id" (change)="onSelectFundDestination($event)"
                                                 class="form-control">
                                                 <option></option>
                                                 <ng-container *ngFor="let item of utilService.FUNDS_LIST">
-                                                    <option *ngIf="origin_fund?.id != item.id" [value]="item?.id">
+                                                    <option *ngIf="!(origin_is_fund && origin_fund?.id == item.id)" [value]="item?.id">
                                                         {{item?.name}} ({{item?.currency?.symbol}})
                                                     </option>
                                                 </ng-container>
@@ -309,7 +311,7 @@
                                     </div>
                                 </div>
 
-                                <div *ngIf="expense_category_id == 5" class="form-row">
+                                <div *ngIf="isTransfer" class="form-row">
                                     <div class="form-group col-md-12 bg-light p-1 text-center">
                                         <b class="text-bold">ATTENTION</b> <br>
                                         <span class="text-danger">
@@ -322,7 +324,7 @@
                                     <div class="col-sm-12 text-center">
                                         <button [disabled]="forms.add.invalid || requesting" type="submit"
                                             class="btn btn-primary shadow-primary">
-                                            {{'ADD' | translate}}
+                                            {{ isTransfer ? 'Enregistrer le transfert' : 'Enregistrer la dépense' }}
                                             <i *ngIf="requesting" class="fas fa-spinner fa-spin"></i>
                                         </button>
                                     </div>
@@ -337,12 +339,12 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Raison </label>
+                                        <label> Catégorie </label>
                                         <select formControlName="expense_category_id"
                                             (change)="onSelectExpenseCategory($event)" class="form-control">
                                             <option></option>
                                             <ng-container *ngFor="let item of utilService.EXPENSE_TYPES">
-                                                <option *ngIf="item?.id != 5" [value]="item?.id">
+                                                <option *ngIf="item?.id != transferCategoryId" [value]="item?.id">
                                                     {{item?.name}}
                                                 </option>
                                             </ng-container>
@@ -358,7 +360,7 @@
 
                                 <div class="form-row">
                                     <div class="form-group col-md-6">
-                                        <label> Provenance </label>
+                                        <label> {{ isTransfer ? 'Caisse de départ' : 'Caisse débitée' }} </label>
                                         <select formControlName="currency_id" (change)="onSelectFundOrigin($event)"
                                             class="form-control">
                                             <optgroup label="CAISSES PRINCIPALES">

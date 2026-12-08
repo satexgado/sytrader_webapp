@@ -44,7 +44,7 @@
                         <button *ngIf="profile?.user_type_id == 1" type="button" class="btn btn-outline-secondary" data-toggle="modal" data-target="#confirmArchiveModal"
                             (click)="initArchive(service?.single?.id, 0)">
                             <i [class]="service?.single?.archive ? 'ti-eye' : 'ti-shield'" aria-hidden="true"></i>
-                            {{ service?.single?.archive ? 'Exposer' : 'Masquer' }}
+                            {{ service?.single?.archive ? 'Afficher de nouveau' : 'Masquer' }}
                         </button>
                     </div>
                 </app-summary-card>

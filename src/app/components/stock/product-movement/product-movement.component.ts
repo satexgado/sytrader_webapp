@@ -363,7 +363,7 @@ sortColumn: string;
             this.service.toggleModal('#modal__excel_error');
           }
           else {
-            this.service.create_notification('success', 'Sortie de stock effectuée avec succèss', true, 6000);
+            this.service.create_notification('success', 'Sortie de stock enregistrée.', true, 6000);
             this.init();
           }
           this.utilService.getProducts();

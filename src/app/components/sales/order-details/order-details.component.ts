@@ -76,7 +76,14 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
     return this.profile?.user_type_id == 1 || this.profile?.user_type_id == 2;
   }
 
-  get canPrint(): boolean {
+  /** Ticket de caisse : tout le personnel qui voit la commande, l'émetteur compris (il remet le ticket au client). */
+  get canPrintTicket(): boolean {
+    const type = this.profile?.user_type_id;
+    return this.service.single?.status_id != 20 && (this.canValidate || type == 3);
+  }
+
+  /** Facture A4 : administrateur et validateur. */
+  get canPrintA4(): boolean {
     return this.service.single?.status_id != 20 && this.canValidate;
   }
 
@@ -159,7 +166,7 @@ export class OrderDetailsComponent extends BaseComponent implements OnInit {
           this.utilService.getProducts();
           this.utilService.getCustomers();
           this.requesting = false;
-          this.service.create_notification('success', 'Commande annulée', true, 5000);
+          this.service.create_notification('success', this.canCancelDebt ? 'Dette annulée' : 'Commande annulée', true, 5000);
           this.service.toggleModal('#cancelModal');
           this.service.getById(this.id, true);
         } else {

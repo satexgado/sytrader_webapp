@@ -197,7 +197,7 @@ export class UtilService extends BaseService {
             if (res?.data?.length) {
                 let temp: any[] = [];
                 res.data.forEach((item: any) => {
-                    item.name = item.first_name + ' ' + item.name;
+                    item.name = [item.first_name, item.name].filter(Boolean).join(' '); // prénom facultatif (client créé pendant la vente)
                     temp.push(item);
                 });
                 this.CUSTOMERS = temp;
@@ -211,7 +211,7 @@ export class UtilService extends BaseService {
              if (res?.data?.length) {
                 let temp: any[] = [];
                 res.data.forEach((item: any) => {
-                    item.name = item.first_name + ' ' + item.name;
+                    item.name = [item.first_name, item.name].filter(Boolean).join(' '); // prénom facultatif (client créé pendant la vente)
                     temp.push(item);
                 });
                 this.CUSTOMERS = temp;

@@ -85,6 +85,7 @@ export class ShopComponent extends BaseComponent implements OnInit {
     this.service.setPageTitle('Magasins');
 
     // UNIVERSAL SEARCH
+    this.searchService.show = true; // la page se sert de la recherche de l'en-tête
     this.searchService.activeComponent = 'shop';
     this.searchService.searchSubject.subscribe((searchKeyword: string) => {
       if (this.searchService.activeComponent == 'shop') {

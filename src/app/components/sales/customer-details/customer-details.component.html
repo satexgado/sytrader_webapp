@@ -12,7 +12,7 @@
             {{ service.setPageTitle(service?.single?.first_name +' '+ service?.single?.name) }}
             <!-- SERVICE INFOS -->
             <div class="col-12 bk-detail-side">
-                <app-summary-card [name]="service?.single?.first_name + ' ' + service?.single?.name"
+                <app-summary-card [name]="(service?.single?.first_name ? service?.single?.first_name + ' ' : '') + service?.single?.name"
                     [subtitle]="'Client depuis le ' + (service?.single?.created_at | date: 'd MMM y')"
                     [phone]="service?.single?.phone" [address]="service?.single?.address">
 
@@ -417,7 +417,7 @@
                     <button class="btn btn-outline-primary btn-sm mr-3" (click)="showReleve = false">
                         <i class="fas fa-arrow-left"></i>
                     </button>
-                     Relevé de compte Client: {{service?.single?.first_name+' '+service?.single?.name}}
+                     Relevé de compte Client: {{service?.single?.first_name}} {{service?.single?.name}}
                 </h2>
     
                 <div class="d-flex justify-content-between mb-3">

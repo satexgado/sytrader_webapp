@@ -53,7 +53,7 @@
                             <i class="fas fa-hand-holding" aria-hidden="true"></i> Remettre au client
                         </button>
 
-                        <div *ngIf="canPrint || canCancelOrder || canCancelDebt" class="dropdown">
+                        <div *ngIf="canPrintTicket || canCancelOrder || canCancelDebt" class="dropdown">
                             <button [disabled]="requesting" type="button" class="btn btn-light bg-white"
                                 data-toggle="dropdown">
                                 <i *ngIf="!requesting" class="ti-more-alt mr-2" aria-hidden="true"></i>
@@ -61,22 +61,22 @@
                                 Actions
                             </button>
                             <div class="dropdown-menu dropdown-menu-right">
-                                <ng-container *ngIf="canPrint">
+                                <ng-container *ngIf="canPrintTicket">
                                     <a (click)="printTicketBill('bill')" class="dropdown-item">
                                         <i class="text-primary fas fa-print mr-2"></i> Imprimer le ticket de caisse
                                     </a>
-                                    <a (click)="printA4Bill('bill')" class="dropdown-item">
+                                    <a *ngIf="canPrintA4" (click)="printA4Bill('bill')" class="dropdown-item">
                                         <i class="text-primary fas fa-print mr-2"></i> Imprimer la facture A4
                                     </a>
                                     <a (click)="printTicketBill('bill', false)" class="dropdown-item">
                                         <i class="text-primary fas fa-print mr-2"></i> Ticket sans les prix
                                     </a>
-                                    <a (click)="printA4Bill('bill', false)" class="dropdown-item">
+                                    <a *ngIf="canPrintA4" (click)="printA4Bill('bill', false)" class="dropdown-item">
                                         <i class="text-primary fas fa-print mr-2"></i> Facture A4 sans les prix
                                     </a>
                                 </ng-container>
                                 <ng-container *ngIf="canCancelOrder || canCancelDebt">
-                                    <div *ngIf="canPrint" class="dropdown-divider"></div>
+                                    <div *ngIf="canPrintTicket" class="dropdown-divider"></div>
                                     <a (click)="setPropertieValue('currentItem', service?.single?.id)"
                                         data-toggle="modal" data-target="#cancelModal" class="dropdown-item text-danger">
                                         <i class="ti-back-right mr-2"></i> {{ canCancelOrder ? 'Annuler la commande' : 'Annuler la dette' }}
@@ -390,9 +390,13 @@
 <!-- PRINT VIEW -->
 <app-order-print [order]="service?.single"></app-order-print>
 
-<app-confirm modalId="cancelModal" [title]="'Annuler la commande n° ' + service?.single?.id + ' ?'" action="Annuler la commande" [danger]="true" [final]="true" [busy]="requesting"
+<app-confirm modalId="cancelModal" [danger]="true" [final]="true" [busy]="requesting"
+    [title]="(canCancelDebt ? 'Annuler la dette n° ' : 'Annuler la commande n° ') + service?.single?.id + ' ?'"
+    [action]="canCancelDebt ? 'Annuler la dette' : 'Annuler la commande'"
     (confirm)="cancel()">
-    <p>Les articles de la commande sont remis en stock et elle passe « Annulée ».</p>
+    <p *ngIf="!canCancelDebt">Les articles de la commande sont remis en stock et elle passe « Annulée ».</p>
+    <p *ngIf="canCancelDebt">La dette de {{ service?.single?.remaining_debt | money }} {{ service?.single?.currency?.symbol }} passe « Annulée » :
+        elle ne compte plus dans ce que doit le client.</p>
 </app-confirm>
 
 <app-confirm modalId="acceptOrderModal" [title]="'Valider la commande n° ' + service?.single?.id + ' ?'" action="Valider la commande" [busy]="requesting"

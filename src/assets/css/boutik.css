@@ -1560,3 +1560,21 @@ input[type="checkbox"]:checked:after { font-family: 'Font Awesome 5 Free'; font-
   .bk-confirm-actions { flex-direction: column-reverse; }
   .bk-confirm-actions .btn { width: 100%; }
 }
+
+/* Vente : client absent créé sur place (sélecteur de client). */
+.customer-empty { margin: 10px 2px 0; color: var(--bk-mute); font-size: 14px; }
+.customer-create { display: flex; align-items: center; gap: 8px; width: 100%; min-height: 44px; margin-top: 8px; padding: 8px 10px;
+  border: 0; border-top: 1px solid var(--bk-line); border-radius: 0 0 8px 8px; background: transparent; color: var(--bk-blue); font-weight: 600; text-align: left; }
+.customer-create:hover { background: var(--bk-tint); }
+.customer-create.is-first { border: 1px dashed var(--bk-blue); border-radius: 8px; background: var(--bk-tint); }
+.customer-form { display: flex; flex-direction: column; gap: 10px; }
+.customer-form-title { margin: 2px 0 0; font-size: 16px; font-weight: 700; }
+.content-body .customer-form label { display: flex; flex-direction: column; gap: 4px; margin: 0; font-weight: 600; color: var(--bk-text); }
+.customer-form label small { color: var(--bk-mute); font-weight: 500; }
+.customer-form .form-control { min-height: 42px; }
+.customer-form .form-control[aria-invalid="true"] { border-color: #d92d20; }
+.customer-form-error { margin: 0; color: #b42318; font-weight: 600; font-size: 13px; }
+.customer-form-twin { margin: 0; padding: 8px 10px; border-radius: 8px; background: #fffaeb; color: #93370d; font-size: 13px; }
+.customer-form-help { margin: 0; color: var(--bk-mute); font-size: 13px; }
+.customer-form-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.customer-form-actions .btn { min-height: 40px; }

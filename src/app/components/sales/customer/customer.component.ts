@@ -83,6 +83,7 @@ export class CustomerComponent extends BaseComponent implements OnInit {
       }
     });
     // UNIVERSAL SEARCH
+    this.searchService.show = true; // la page se sert de la recherche de l'en-tête
     this.searchService.activeComponent = 'customer';
     this.searchService.searchSubject.subscribe((searchKeyword: string) => {
       if (this.searchService.activeComponent == 'customer') {

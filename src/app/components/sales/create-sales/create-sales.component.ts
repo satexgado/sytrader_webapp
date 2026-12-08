@@ -85,8 +85,8 @@ export class CreateSalesComponent extends BaseComponent implements OnInit, OnDes
     .subscribe((page:{event: any, product_index: number}) => this.onSelectQuantity(page.event, page.product_index));
 
     this.service.setPageTitle('Nouvelle vente');
-    // UNIVERSAL SEARCH
-    this.searchService.show = true;
+    // La vente a sa propre recherche d'articles et de clients : pas de recherche dans l'en-tête.
+    this.searchService.show = false;
 
     this.service.quantities = this.service.randomNumber(1, 1, 500);
     this.service.packagings_and_prices = {

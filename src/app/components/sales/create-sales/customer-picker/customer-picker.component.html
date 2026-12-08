@@ -9,20 +9,56 @@
 </button>
 
 <div *ngIf="opened" class="customer-panel">
-  <input #search type="search" class="form-control" autocomplete="off" placeholder="Rechercher un client"
-    aria-label="Rechercher un client" [value]="keyword" (input)="onKeywordChange($event.target.value)" (keydown)="onKey($event)">
+  <ng-container *ngIf="!creating; else createForm">
+    <input #search type="search" class="form-control" autocomplete="off" placeholder="Rechercher un client"
+      aria-label="Rechercher un client" [value]="keyword" (input)="onKeywordChange($event.target.value)" (keydown)="onKey($event)">
 
-  <p *ngIf="!matches.length" class="sale-note" role="status">
-    {{ utilService.CUSTOMERS?.length ? 'Aucun client trouvé.' : 'Veuillez patienter...' }}
-  </p>
+    <p *ngIf="!matches.length" class="customer-empty" role="status">
+      {{ utilService.CUSTOMERS?.length ? 'Aucun client trouvé.' : 'Veuillez patienter...' }}
+    </p>
 
-  <ul class="customer-options">
-    <li *ngFor="let item of matches; let i = index">
-      <button type="button" class="customer-option" [id]="'customer-option-' + i" [class.is-active]="i === active"
-        (click)="pick(item)">
-        <strong>{{ item.name }}</strong>
-        <small>{{ item.phone }}</small>
-      </button>
-    </li>
-  </ul>
+    <ul class="customer-options">
+      <li *ngFor="let item of matches; let i = index">
+        <button type="button" class="customer-option" [id]="'customer-option-' + i" [class.is-active]="i === active"
+          (click)="pick(item)">
+          <strong>{{ item.name }}</strong>
+          <small>{{ item.phone }}</small>
+        </button>
+      </li>
+    </ul>
+
+    <button type="button" class="customer-create" [class.is-first]="!matches.length" (click)="startCreate()">
+      <i class="fas fa-user-plus" aria-hidden="true"></i>
+      {{ keyword.trim() && !matches.length ? 'Créer le client « ' + keyword.trim() + ' »' : 'Nouveau client' }}
+    </button>
+  </ng-container>
+
+  <ng-template #createForm>
+    <form class="customer-form" (ngSubmit)="save()" (keydown.escape)="cancelCreate()" novalidate>
+      <h3 class="customer-form-title">Nouveau client</h3>
+      <label><span>Prénom <small>(facultatif)</small></span>
+        <input #firstField name="first_name" class="form-control" autocomplete="off" maxlength="100" [(ngModel)]="draft.first_name">
+      </label>
+      <label><span>Nom <span class="text-danger" aria-hidden="true">*</span></span>
+        <input name="name" class="form-control" autocomplete="off" maxlength="100" required [(ngModel)]="draft.name"
+          [attr.aria-invalid]="tried && !draft.name.trim()">
+      </label>
+      <label><span>Téléphone <span class="text-danger" aria-hidden="true">*</span></span>
+        <input name="phone" type="tel" class="form-control" autocomplete="off" maxlength="45" required [(ngModel)]="draft.phone"
+          [attr.aria-invalid]="tried && !draft.phone.trim()">
+      </label>
+      <p *ngIf="tried && !valid" class="customer-form-error" role="alert">Le nom et le téléphone sont obligatoires.</p>
+      <p *ngIf="twin" class="customer-form-twin" role="status">
+        Ce numéro est déjà celui de <strong>{{ twin.name }}</strong>.
+        <button type="button" class="btn btn-link p-0" (click)="pick(twin)">Choisir {{ twin.name }}</button>
+      </p>
+      <p class="customer-form-help">Le client est créé dans la devise de la boutique. Vous pourrez compléter sa fiche plus tard.</p>
+      <div class="customer-form-actions">
+        <button type="button" class="btn btn-light" (click)="cancelCreate()" [disabled]="saving">Retour</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          Créer et choisir <i *ngIf="saving" class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+        </button>
+      </div>
+    </form>
+  </ng-template>
 </div>
